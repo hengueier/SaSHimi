@@ -2,6 +2,7 @@
 name = "sashimi-core"
 version = "0.1.2"
 description = "Domain logic for SaSHimi (inventory, ssh, sudo, keys)"
+license = "PolyForm-Noncommercial-1.0.0"
 edition = "2021"
 
 [dependencies]
