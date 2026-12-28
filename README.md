@@ -20,7 +20,7 @@
   <img alt="Rust" src="https://img.shields.io/badge/Rust-SSH-000?logo=rust&logoColor=white" />
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" />
   <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" />
-  <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-ef7566" />
+  <img alt="Licença PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/licen%C3%A7a-PolyForm%20NC%201.0.0-ef7566" />
   <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">
     <img alt="GitHub Sponsors" src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white" />
   </a>
@@ -107,11 +107,11 @@ npm run tauri dev
 
 ## Apoie o projeto
 
-O SaSHimi é gratuito e de código aberto. Se ele economiza seu tempo, considere apoiar:
+O SaSHimi é gratuito para uso não-comercial e tem o código disponível. Se ele economiza seu tempo, considere apoiar:
 
 - 💖 **[Patrocine pelo GitHub Sponsors](https://github.com/sponsors/hengueier)**
 - ⭐ Deixe uma estrela no repositório e compartilhe com outros sysadmins
 
 ## Licença
 
-[MIT](LICENSE) © Hengueier
+[PolyForm Noncommercial 1.0.0](LICENSE) © Hengueier
