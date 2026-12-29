@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import type { Host, HostInput, LocalSshKey, Snippet } from "./types";
 
 
@@ -29,11 +30,11 @@ function hash(value: string): number {
 }
 
 function validate(input: HostInput): void {
-  if (!input.label.trim()) throw { message: "invalid input: label is required" };
-  if (!input.hostname.trim()) throw { message: "invalid input: hostname is required" };
-  if (!input.username.trim()) throw { message: "invalid input: username is required" };
+  if (!input.label.trim()) throw { message: i18n.t("mock.error_label_required") };
+  if (!input.hostname.trim()) throw { message: i18n.t("mock.error_hostname_required") };
+  if (!input.username.trim()) throw { message: i18n.t("mock.error_username_required") };
   if (!Number.isInteger(input.port) || input.port < 1 || input.port > 65535) {
-    throw { message: "invalid input: port must be between 1 and 65535" };
+    throw { message: i18n.t("mock.error_invalid_port") };
   }
 }
 
@@ -151,7 +152,7 @@ function writeDemoRemoteFs(entries: DemoRemoteEntry[]): void {
 
 function validateDemoName(name: string): void {
   if (!name.trim() || name === "." || name === ".." || name.includes("/")) {
-    throw { message: "nome inválido" };
+    throw { message: i18n.t("mock.error_invalid_name") };
   }
 }
 
@@ -176,12 +177,13 @@ function readTimedSudo(): Record<string, number> {
 }
 
 function sortHosts(hosts: Host[]): Host[] {
-  return [...hosts].sort((a, b) => a.label.localeCompare(b.label, "pt-BR", { sensitivity: "base" }));
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  return [...hosts].sort((a, b) => a.label.localeCompare(b.label, locale, { sensitivity: "base" }));
 }
 
 function renderSshConfig(hosts: Host[]): string {
   const used = new Set<string>();
-  let output = "# Gerado pelo SaSHimi (demo)\n";
+  let output = `# ${i18n.t("mock.generated_ssh_config")}\n`;
 
   for (const host of hosts) {
     const base =
@@ -215,7 +217,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
 
     case "get_host": {
       const host = hosts.find((item) => item.id === args?.id);
-      if (!host) throw { message: `host not found: ${String(args?.id)}` };
+      if (!host) throw { message: i18n.t("mock.error_host_not_found", { id: String(args?.id) }) };
       return host as T;
     }
 
@@ -239,7 +241,9 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const input = args?.input as HostInput;
       validate(input);
       const index = hosts.findIndex((item) => item.id === args?.id);
-      if (index === -1) throw { message: `host not found: ${String(args?.id)}` };
+      if (index === -1) {
+        throw { message: i18n.t("mock.error_host_not_found", { id: String(args?.id) }) };
+      }
       const updated: Host = {
         ...hosts[index],
         ...input,
@@ -253,7 +257,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case "delete_host": {
       const remaining = hosts.filter((item) => item.id !== args?.id);
       if (remaining.length === hosts.length) {
-        throw { message: `host not found: ${String(args?.id)}` };
+        throw { message: i18n.t("mock.error_host_not_found", { id: String(args?.id) }) };
       }
       writeHosts(remaining);
       return undefined as T;
@@ -295,11 +299,11 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
 
     case "check_host": {
       const host = hosts.find((item) => item.id === args?.id);
-      if (!host) throw { message: `host not found: ${String(args?.id)}` };
+      if (!host) throw { message: i18n.t("mock.error_host_not_found", { id: String(args?.id) }) };
       const seed = hash(host.id);
       await new Promise((resolve) => setTimeout(resolve, 250 + (seed % 450)));
       if (seed % 7 === 0) {
-        throw { message: "demo: conexão recusada" };
+        throw { message: i18n.t("mock.error_connection_refused") };
       }
       return {
         host_key_fingerprint: `SHA256:demo-${host.id.slice(0, 8)}`,
@@ -410,13 +414,14 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     }
 
     case "list_remote_jobs": {
+      const locale = i18n.resolvedLanguage ?? i18n.language;
       const jobs = readRemoteJobs().map((job) => ({
         id: job.id,
         name: job.name,
         command: job.command,
-        calendar: new Date(job.runAt * 1000).toLocaleString("pt-BR"),
+        calendar: new Date(job.runAt * 1000).toLocaleString(locale),
         active: true,
-        next_run: new Date(job.runAt * 1000).toLocaleString("pt-BR"),
+        next_run: new Date(job.runAt * 1000).toLocaleString(locale),
         last_result: null,
       }));
       return jobs as T;
@@ -445,7 +450,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return undefined as T;
 
     case "remote_job_logs":
-      return "demo: log do job no navegador\n$ comando executado\nok" as T;
+      return i18n.t("mock.demo_remote_log") as T;
 
     case "list_ssh_keys":
       return readDemoKeys() as T;
@@ -455,7 +460,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const comment = String(args?.comment ?? "");
       const keys = readDemoKeys();
       if (keys.some((key) => key.name === name)) {
-        throw { message: `já existe uma chave chamada ${name}` };
+        throw { message: i18n.t("mock.error_key_exists", { name }) };
       }
       const key: LocalSshKey = {
         name,
@@ -477,7 +482,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const keys = readDemoKeys();
       const remaining = keys.filter((key) => key.name !== name);
       if (remaining.length === keys.length) {
-        throw { message: `chave não encontrada: ${name}` };
+        throw { message: i18n.t("mock.error_key_not_found", { name }) };
       }
       localStorage.setItem(SSH_KEYS_KEY, JSON.stringify(remaining));
       return undefined as T;
@@ -507,7 +512,9 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const input = args?.input as { name: string; command: string };
       const snippets = readSnippets();
       const index = snippets.findIndex((snippet) => snippet.id === args?.id);
-      if (index === -1) throw { message: `snippet not found: ${String(args?.id)}` };
+      if (index === -1) {
+        throw { message: i18n.t("mock.error_snippet_not_found", { id: String(args?.id) }) };
+      }
       const updated: Snippet = {
         ...snippets[index],
         ...input,
@@ -545,7 +552,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case "read_remote_file": {
       const path = normalizeDemoRemotePath(String(args?.path ?? ""));
       const entry = readDemoRemoteFs().find((item) => item.path === path && item.kind === "file");
-      if (!entry) throw { message: "arquivo não encontrado" };
+      if (!entry) throw { message: i18n.t("mock.error_file_not_found") };
       return (entry.content ?? "") as T;
     }
 
@@ -579,7 +586,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const entries = readDemoRemoteFs();
       const path = demoJoin(parent, name);
       if (entries.some((entry) => entry.path === path)) {
-        throw { message: `já existe: ${name}` };
+        throw { message: i18n.t("mock.error_already_exists", { name }) };
       }
       entries.push({ name, path, kind: "file", size: 0, content: "" });
       writeDemoRemoteFs(entries);
@@ -593,7 +600,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const entries = readDemoRemoteFs();
       const path = demoJoin(parent, name);
       if (entries.some((entry) => entry.path === path)) {
-        throw { message: `já existe: ${name}` };
+        throw { message: i18n.t("mock.error_already_exists", { name }) };
       }
       entries.push({ name, path, kind: "dir", size: 4096 });
       writeDemoRemoteFs(entries);
@@ -606,11 +613,11 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       validateDemoName(newName);
       const entries = readDemoRemoteFs();
       const entry = entries.find((item) => item.path === resolved);
-      if (!entry) throw { message: "item não encontrado" };
+      if (!entry) throw { message: i18n.t("mock.error_item_not_found") };
       if (entry.name === newName) return entry.path as T;
       const destination = demoJoin(demoParentPath(resolved), newName);
       if (entries.some((item) => item.path === destination)) {
-        throw { message: `destino já existe: ${newName}` };
+        throw { message: i18n.t("mock.error_already_exists", { name: newName }) };
       }
       const prefix = `${resolved}/`;
       for (const item of entries) {
@@ -627,7 +634,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
 
     case "delete_remote_path": {
       const resolved = normalizeDemoRemotePath(String(args?.path ?? ""));
-      if (resolved === "/") throw { message: "caminho protegido" };
+      if (resolved === "/") throw { message: i18n.t("mock.error_protected_path") };
       const prefix = `${resolved}/`;
       const entries = readDemoRemoteFs();
       const remaining = entries.filter(
@@ -645,7 +652,9 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const entries = readDemoRemoteFs();
       const path = demoJoin(remoteDir, name);
       const existing = entries.find((entry) => entry.path === path);
-      if (existing?.kind === "dir") throw { message: `já existe uma pasta: ${name}` };
+      if (existing?.kind === "dir") {
+        throw { message: i18n.t("mock.error_folder_exists", { name }) };
+      }
       if (existing) {
         existing.size = 0;
         existing.content = "";
@@ -678,6 +687,6 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       ] as T;
 
     default:
-      throw { message: `comando não suportado no modo demo: ${command}` };
+      throw { message: i18n.t("mock.error_unsupported_command", { command }) };
   }
 }

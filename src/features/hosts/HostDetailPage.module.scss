@@ -30,6 +30,10 @@
   }
 }
 
+[dir="rtl"] .back svg {
+  transform: scaleX(-1);
+}
+
 .separator {
   color: var(--sashimi-text-faint);
 }

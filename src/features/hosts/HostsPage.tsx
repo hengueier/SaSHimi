@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Download, KeyRound, Pencil, Plus, RefreshCw, Server, Trash2, Upload } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
 import { Dialog } from "@/ui/Dialog/Dialog";
 import { EmptyState } from "@/ui/EmptyState/EmptyState";
+import { formatDateTime } from "@/i18n/locales";
 import { errorMessage } from "@/lib/ipc";
 import type { Host } from "@/lib/types";
 import { useDeleteHost, useDeleteHosts, useHosts } from "./api";
@@ -15,6 +17,7 @@ import { StatusPanel } from "./StatusPanel";
 import styles from "./HostsPage.module.scss";
 
 export function HostsPage() {
+  const { t, i18n } = useTranslation();
   const hosts = useHosts();
   const deleteHost = useDeleteHost();
   const deleteHosts = useDeleteHosts();
@@ -29,6 +32,7 @@ export function HostsPage() {
   const [selectedHostId, setSelectedHostId] = useState<string | null>(null);
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
+  const locale = i18n.resolvedLanguage ?? i18n.language;
 
   const data = useMemo(() => hosts.data ?? [], [hosts.data]);
 
@@ -113,55 +117,55 @@ export function HostsPage() {
     <section className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Máquinas</h1>
+          <h1 className={styles.title}>{t("hosts.title")}</h1>
           <p className={styles.subtitle}>
             {hosts.data
-              ? `${count} ${count === 1 ? "máquina registrada" : "máquinas registradas"}`
-              : "Inventário de hosts"}
+              ? t("hosts.subtitle_registered", { count })
+              : t("hosts.subtitle_inventory")}
           </p>
         </div>
         <div className={styles.headerActions}>
           <Button onClick={() => setImportOpen(true)}>
             <Download size={14} aria-hidden="true" />
-            Importar
+            {t("common.import")}
           </Button>
           <Button onClick={() => setExportOpen(true)}>
             <Upload size={14} aria-hidden="true" />
-            Exportar
+            {t("common.export")}
           </Button>
           <Button onClick={toggleSelectionMode} disabled={count === 0}>
-            {selectionMode ? "Sair da seleção" : "Selecionar"}
+            {selectionMode ? t("hosts.exit_selection") : t("hosts.select")}
           </Button>
           <Button variant="primary" onClick={openCreate}>
             <Plus size={14} aria-hidden="true" />
-            Nova máquina
+            {t("hosts.new")}
           </Button>
         </div>
       </header>
 
       {hosts.isError && (
         <div className={styles.error}>
-          <span>Não foi possível carregar o inventário: {errorMessage(hosts.error)}</span>
+          <span>{t("hosts.load_error", { error: errorMessage(hosts.error) })}</span>
           <Button size="sm" onClick={() => void hosts.refetch()}>
             <RefreshCw size={13} aria-hidden="true" />
-            Tentar de novo
+            {t("common.retry")}
           </Button>
         </div>
       )}
 
       <div className={styles.content}>
         <div className={styles.mainColumn}>
-          {hosts.isLoading && <p className={styles.loading}>Carregando inventário...</p>}
+          {hosts.isLoading && <p className={styles.loading}>{t("hosts.loading")}</p>}
 
           {hosts.data && count === 0 && (
             <EmptyState
               icon={Server}
-              title="Nenhuma máquina registrada"
-              description="Cadastre o primeiro host para começar a administrar suas máquinas por aqui."
+              title={t("hosts.empty_title")}
+              description={t("hosts.empty_description")}
               action={
                 <Button variant="primary" onClick={openCreate}>
                   <Plus size={14} aria-hidden="true" />
-                  Adicionar máquina
+                  {t("hosts.add")}
                 </Button>
               }
             />
@@ -181,13 +185,13 @@ export function HostsPage() {
                   }}
                   onChange={toggleAll}
                 />
-                todas
+                {t("hosts.select_all")}
               </label>
               <span className={styles.selectionCount}>
-                {selected.size} {selected.size === 1 ? "selecionada" : "selecionadas"}
+                {t("hosts.selected_count", { count: selected.size })}
               </span>
               <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
-                Limpar seleção
+                {t("hosts.clear_selection")}
               </Button>
               <Button
                 size="sm"
@@ -199,7 +203,7 @@ export function HostsPage() {
                 }}
               >
                 <Trash2 size={13} aria-hidden="true" />
-                Excluir
+                {t("common.delete")}
               </Button>
             </div>
           )}
@@ -220,7 +224,7 @@ export function HostsPage() {
                         className={styles.checkbox}
                         checked={selected.has(host.id)}
                         onChange={() => toggle(host.id)}
-                        aria-label={`Selecionar ${host.label}`}
+                        aria-label={t("hosts.select_host", { label: host.label })}
                       />
                     )}
 
@@ -240,7 +244,7 @@ export function HostsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        aria-label={`Editar ${host.label}`}
+                        aria-label={t("hosts.edit_host", { label: host.label })}
                         onClick={() => openEdit(host)}
                       >
                         <Pencil size={14} aria-hidden="true" />
@@ -248,7 +252,7 @@ export function HostsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        aria-label={`Remover ${host.label}`}
+                        aria-label={t("hosts.remove_host", { label: host.label })}
                         onClick={() => openDelete(host)}
                       >
                         <Trash2 size={14} aria-hidden="true" />
@@ -261,10 +265,10 @@ export function HostsPage() {
                     <Badge tone={host.auth_method === "key" ? "accent" : "neutral"}>
                       {host.auth_method === "key" ? (
                         <>
-                          <KeyRound size={10} aria-hidden="true" /> chave
+                          <KeyRound size={10} aria-hidden="true" /> {t("hosts.auth_key")}
                         </>
                       ) : (
-                        "senha"
+                        t("hosts.auth_password")
                       )}
                     </Badge>
                     {host.tags.map((tag) => (
@@ -274,8 +278,8 @@ export function HostsPage() {
 
                   <span className={styles.lastSeen}>
                     {host.last_seen_at
-                      ? new Date(host.last_seen_at).toLocaleString("pt-BR")
-                      : "nunca conectada"}
+                      ? formatDateTime(host.last_seen_at, locale)
+                      : t("hosts.never_connected")}
                   </span>
                 </article>
               ))}
@@ -303,26 +307,26 @@ export function HostsPage() {
         onOpenChange={(open) => {
           if (!open) setDeleting(null);
         }}
-        title="Remover máquina"
-        description="Essa ação remove o host do inventário local."
+        title={t("hosts.delete_title")}
+        description={t("hosts.delete_description")}
         size="sm"
         footer={
           <>
             <Button onClick={() => setDeleting(null)} disabled={deleteHost.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="danger"
               onClick={() => void confirmDelete()}
               loading={deleteHost.isPending}
             >
-              Remover
+              {t("common.remove")}
             </Button>
           </>
         }
       >
         <p className={styles.confirmText}>
-          Tem certeza que deseja remover <strong>{deleting?.label}</strong>?
+          {t("hosts.delete_confirm", { label: deleting?.label ?? "" })}
         </p>
         {deleteError && <p className={styles.dialogError}>{deleteError}</p>}
       </Dialog>
@@ -330,25 +334,25 @@ export function HostsPage() {
       <Dialog
         open={batchOpen}
         onOpenChange={setBatchOpen}
-        title="Excluir máquinas"
-        description={`${selected.size} ${selected.size === 1 ? "máquina será removida" : "máquinas serão removidas"} do inventário local.`}
+        title={t("hosts.batch_delete_title")}
+        description={t("hosts.batch_delete_description", { count: selected.size })}
         size="sm"
         footer={
           <>
             <Button onClick={() => setBatchOpen(false)} disabled={deleteHosts.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="danger"
               onClick={() => void confirmBatchDelete()}
               loading={deleteHosts.isPending}
             >
-              Excluir {selected.size}
+              {t("hosts.delete_button_count", { count: selected.size })}
             </Button>
           </>
         }
       >
-        <p className={styles.confirmText}>Essa ação não pode ser desfeita.</p>
+        <p className={styles.confirmText}>{t("hosts.batch_delete_confirm")}</p>
         {batchError && <p className={styles.dialogError}>{batchError}</p>}
       </Dialog>
     </section>

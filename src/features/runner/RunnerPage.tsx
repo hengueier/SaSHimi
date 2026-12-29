@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { Play, Square, TerminalSquare } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
@@ -50,6 +51,7 @@ function emptyRun(label: string): HostRun {
 }
 
 export function RunnerPage() {
+  const { t } = useTranslation();
   const hosts = useHosts();
   const snippets = useSnippets();
   const [command, setCommand] = useState("");
@@ -197,19 +199,17 @@ export function RunnerPage() {
     <section className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Execuções</h1>
-          <p className={styles.subtitle}>Rode um comando em uma ou várias máquinas.</p>
+          <h1 className={styles.title}>{t("runner.title")}</h1>
+          <p className={styles.subtitle}>{t("runner.subtitle")}</p>
         </div>
       </header>
 
-      {!isTauri() && (
-        <div className={styles.notice}>Modo demo: execuções reais só funcionam no app desktop.</div>
-      )}
+      {!isTauri() && <div className={styles.notice}>{t("runner.demo_notice")}</div>}
 
       <div className={styles.layout}>
         <div className={styles.formCard}>
           {snippets.data && snippets.data.length > 0 && (
-            <Field label="Snippet" htmlFor="runner-snippet">
+            <Field label={t("runner.snippet")} htmlFor="runner-snippet">
               <Select
                 id="runner-snippet"
                 value=""
@@ -218,7 +218,7 @@ export function RunnerPage() {
                   if (snippet) setCommand(snippet.command);
                 }}
               >
-                <option value="">Carregar comando salvo...</option>
+                <option value="">{t("runner.load_snippet")}</option>
                 {snippets.data.map((snippet) => (
                   <option key={snippet.id} value={snippet.id}>
                     {snippet.name}
@@ -229,9 +229,9 @@ export function RunnerPage() {
           )}
 
           <Field
-            label="Comando"
+            label={t("runner.command")}
             htmlFor="runner-command"
-            hint="Executado via shell remoto do usuário SSH."
+            hint={t("runner.command_hint")}
           >
             <Textarea
               id="runner-command"
@@ -247,10 +247,10 @@ export function RunnerPage() {
           <div className={styles.picker}>
             <div className={styles.pickerHeader}>
               <span className={styles.pickerTitle}>
-                Máquinas ({selected.size}/{count})
+                {t("runner.hosts", { selected: selected.size, count })}
               </span>
               <Button size="sm" variant="ghost" onClick={toggleAll} disabled={count === 0}>
-                {allSelected ? "Limpar" : "Todas"}
+                {allSelected ? t("runner.clear") : t("runner.all")}
               </Button>
             </div>
             <div className={styles.hostList}>
@@ -266,7 +266,7 @@ export function RunnerPage() {
                   <span className={styles.hostAddress}>{host.hostname}</span>
                 </label>
               ))}
-              {count === 0 && <p className={styles.pickerEmpty}>Nenhuma máquina registrada.</p>}
+              {count === 0 && <p className={styles.pickerEmpty}>{t("runner.empty_hosts")}</p>}
             </div>
           </div>
 
@@ -281,12 +281,12 @@ export function RunnerPage() {
                 disabled={cancelling}
               >
                 <Square size={13} aria-hidden="true" />
-                Cancelar
+                {t("common.cancel")}
               </Button>
             ) : (
               <Button variant="primary" onClick={() => void start()} disabled={!canRun}>
                 <Play size={13} aria-hidden="true" />
-                Executar
+                {t("runner.run")}
               </Button>
             )}
           </div>
@@ -296,8 +296,8 @@ export function RunnerPage() {
           {order.length === 0 ? (
             <EmptyState
               icon={TerminalSquare}
-              title="Nenhuma execução ainda"
-              description="Selecione as máquinas, escreva um comando e clique em executar."
+              title={t("runner.empty_title")}
+              description={t("runner.empty_description")}
             />
           ) : (
             order.map((id) => <HostResult key={id} run={hostRuns[id]} />)
@@ -309,16 +309,18 @@ export function RunnerPage() {
 }
 
 function HostResult({ run }: { run: HostRun | undefined }) {
+  const { t, i18n } = useTranslation();
   if (!run) return null;
+  const locale = i18n.resolvedLanguage ?? i18n.language;
 
   const statusLabel =
     run.status === "pending"
-      ? "na fila"
+      ? t("runner.status_pending")
       : run.status === "running"
-        ? "executando"
+        ? t("runner.status_running")
         : run.status === "error"
-          ? "erro"
-          : "concluído";
+          ? t("runner.status_error")
+          : t("runner.status_done");
   const tone: "neutral" | "accent" | "danger" | "warning" =
     run.status === "error"
       ? "danger"
@@ -344,13 +346,19 @@ function HostResult({ run }: { run: HostRun | undefined }) {
           <Badge tone={run.exitCode === 0 ? "accent" : "danger"}>exit {run.exitCode}</Badge>
         )}
         {run.durationMs !== null && (
-          <span className={styles.duration}>{(run.durationMs / 1000).toFixed(2)}s</span>
+          <span className={styles.duration}>
+            {new Intl.NumberFormat(locale, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }).format(run.durationMs / 1000)}
+            s
+          </span>
         )}
       </header>
       {run.error && <p className={styles.resultError}>{run.error}</p>}
       <pre className={styles.output}>
         {run.chunks.length === 0 ? (
-          <span className={styles.emptyOutput}>sem saída</span>
+          <span className={styles.emptyOutput}>{t("runner.no_output")}</span>
         ) : (
           run.chunks.map((chunk, index) => (
             <span

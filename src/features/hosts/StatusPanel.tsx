@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { RotateCw, Settings } from "lucide-react";
 import { Button } from "@/ui/Button/Button";
@@ -22,6 +23,7 @@ interface StatusPanelProps {
 }
 
 export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [statuses, setStatuses] = useState<Record<string, HostStatus>>({});
   const [running, setRunning] = useState(false);
@@ -95,17 +97,21 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
     };
   }, [statuses]);
 
+  const summaryParts = [t("status.machines_count", { count: hosts.length })];
+  if (summary.online > 0) summaryParts.push(t("status.online_count", { count: summary.online }));
+  if (summary.offline > 0) {
+    summaryParts.push(t("status.offline_count", { count: summary.offline }));
+  }
+  if (summary.checking > 0) {
+    summaryParts.push(t("status.checking_count", { count: summary.checking }));
+  }
+
   return (
-    <aside className={styles.panel} aria-label="Status das máquinas">
+    <aside className={styles.panel} aria-label={t("status.aria")}>
       <header className={styles.header}>
         <div>
-          <h2 className={styles.title}>Status</h2>
-          <p className={styles.summary}>
-            {hosts.length} máquinas
-            {summary.online > 0 ? ` · ${summary.online} online` : ""}
-            {summary.offline > 0 ? ` · ${summary.offline} offline` : ""}
-            {summary.checking > 0 ? ` · ${summary.checking} verificando` : ""}
-          </p>
+          <h2 className={styles.title}>{t("status.title")}</h2>
+          <p className={styles.summary}>{summaryParts.join(" · ")}</p>
         </div>
         <Button
           size="sm"
@@ -113,12 +119,12 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
           loading={running}
           disabled={hosts.length === 0}
         >
-          Verificar
+          {t("status.check")}
         </Button>
       </header>
 
       <div className={styles.list}>
-        {hosts.length === 0 && <p className={styles.empty}>Nenhuma máquina registrada.</p>}
+        {hosts.length === 0 && <p className={styles.empty}>{t("status.empty")}</p>}
         {hosts.map((host) => {
           const status: HostStatus = statuses[host.id] ?? { state: "unknown" };
           return (
@@ -131,19 +137,19 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
                   title={status.state === "offline" ? status.error : undefined}
                 >
                   {status.state === "online"
-                    ? `online · ${status.latencyMs} ms`
+                    ? t("status.state_online", { latency: status.latencyMs })
                     : status.state === "offline"
-                      ? "offline"
+                      ? t("status.state_offline")
                       : status.state === "checking"
-                        ? "verificando..."
-                        : "desconhecido"}
+                        ? t("status.state_checking")
+                        : t("status.state_unknown")}
                 </span>
               </div>
               <button
                 type="button"
                 className={styles.recheck}
-                title={status.state === "offline" ? status.error : "Verificar novamente"}
-                aria-label={`Verificar ${host.label}`}
+                title={status.state === "offline" ? status.error : t("status.recheck")}
+                aria-label={t("status.recheck_label", { label: host.label })}
                 onClick={() => void recheck(host)}
                 disabled={status.state === "checking"}
               >
@@ -152,8 +158,8 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
               <button
                 type="button"
                 className={styles.recheck}
-                title="Configurar máquina"
-                aria-label={`Configurar ${host.label}`}
+                title={t("status.configure")}
+                aria-label={t("status.configure_label", { label: host.label })}
                 onClick={() => onConfigure(host.id)}
               >
                 <Settings size={13} aria-hidden="true" />

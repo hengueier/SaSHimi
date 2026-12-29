@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pencil, Plus, RefreshCw, ScrollText, Trash2 } from "lucide-react";
 import { Button } from "@/ui/Button/Button";
 import { Dialog } from "@/ui/Dialog/Dialog";
@@ -16,6 +17,7 @@ import {
 import styles from "./SnippetsPage.module.scss";
 
 export function SnippetsPage() {
+  const { t } = useTranslation();
   const snippets = useSnippets();
   const createSnippet = useCreateSnippet();
   const updateSnippet = useUpdateSnippet();
@@ -78,23 +80,23 @@ export function SnippetsPage() {
     <section className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Snippets</h1>
-          <p className={styles.subtitle}>Comandos salvos para reutilizar no runner.</p>
+          <h1 className={styles.title}>{t("snippets.title")}</h1>
+          <p className={styles.subtitle}>{t("snippets.subtitle")}</p>
         </div>
         <Button variant="primary" onClick={openCreate}>
           <Plus size={14} aria-hidden="true" />
-          Novo snippet
+          {t("snippets.new")}
         </Button>
       </header>
 
-      {snippets.isLoading && <p className={styles.muted}>Carregando snippets...</p>}
+      {snippets.isLoading && <p className={styles.muted}>{t("snippets.loading")}</p>}
 
       {snippets.isError && (
         <div className={styles.errorBox}>
-          <span>Não foi possível listar: {errorMessage(snippets.error)}</span>
+          <span>{t("common.error_list", { error: errorMessage(snippets.error) })}</span>
           <Button size="sm" onClick={() => void snippets.refetch()}>
             <RefreshCw size={13} aria-hidden="true" />
-            Tentar de novo
+            {t("common.retry")}
           </Button>
         </div>
       )}
@@ -102,12 +104,12 @@ export function SnippetsPage() {
       {snippets.data && snippets.data.length === 0 && (
         <EmptyState
           icon={ScrollText}
-          title="Nenhum snippet salvo"
-          description="Salve comandos frequentes para não digitar de novo."
+          title={t("snippets.empty_title")}
+          description={t("snippets.empty_description")}
           action={
             <Button variant="primary" onClick={openCreate}>
               <Plus size={14} aria-hidden="true" />
-              Criar snippet
+              {t("snippets.create")}
             </Button>
           }
         />
@@ -123,12 +125,12 @@ export function SnippetsPage() {
             <div className={styles.actions}>
               <Button size="sm" variant="ghost" onClick={() => openEdit(snippet)}>
                 <Pencil size={13} aria-hidden="true" />
-                Editar
+                {t("common.edit")}
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
-                aria-label={`Excluir ${snippet.name}`}
+                aria-label={t("snippets.delete_label", { name: snippet.name })}
                 onClick={() => {
                   setDeleteError(null);
                   setDeleting(snippet);
@@ -144,12 +146,12 @@ export function SnippetsPage() {
       <Dialog
         open={formOpen}
         onOpenChange={setFormOpen}
-        title={editing ? "Editar snippet" : "Novo snippet"}
+        title={editing ? t("snippets.edit_title") : t("snippets.new")}
         size="sm"
         footer={
           <>
             <Button onClick={() => setFormOpen(false)} disabled={saving}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="primary"
@@ -157,13 +159,13 @@ export function SnippetsPage() {
               loading={saving}
               disabled={!name.trim() || !command.trim()}
             >
-              Salvar
+              {t("common.save")}
             </Button>
           </>
         }
       >
         <div className={styles.form}>
-          <Field label="Nome" htmlFor="snippet-name">
+          <Field label={t("snippets.name")} htmlFor="snippet-name">
             <Input
               id="snippet-name"
               value={name}
@@ -171,7 +173,7 @@ export function SnippetsPage() {
               placeholder="uptime"
             />
           </Field>
-          <Field label="Comando" htmlFor="snippet-command">
+          <Field label={t("snippets.command")} htmlFor="snippet-command">
             <Textarea
               id="snippet-command"
               rows={4}
@@ -191,25 +193,27 @@ export function SnippetsPage() {
         onOpenChange={(open) => {
           if (!open) setDeleting(null);
         }}
-        title="Excluir snippet"
-        description={deleting ? `Remover "${deleting.name}"?` : undefined}
+        title={t("snippets.delete_title")}
+        description={
+          deleting ? t("snippets.delete_description", { name: deleting.name }) : undefined
+        }
         size="sm"
         footer={
           <>
             <Button onClick={() => setDeleting(null)} disabled={deleteSnippet.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="danger"
               onClick={() => void confirmDelete()}
               loading={deleteSnippet.isPending}
             >
-              Excluir
+              {t("common.delete")}
             </Button>
           </>
         }
       >
-        <p className={styles.muted}>Essa ação não pode ser desfeita.</p>
+        <p className={styles.muted}>{t("snippets.delete_hint")}</p>
         {deleteError && <p className={styles.errorText}>{deleteError}</p>}
       </Dialog>
     </section>

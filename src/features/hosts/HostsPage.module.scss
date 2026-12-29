@@ -24,7 +24,7 @@
 }
 
 .selectionCount {
-  margin-right: auto;
+  margin-inline-end: auto;
   color: var(--sashimi-text);
 }
 
@@ -165,7 +165,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 
   &:hover .hostName {
@@ -217,7 +217,8 @@
   flex: none;
   justify-content: flex-end;
   gap: 2px;
-  margin: -4px -6px 0 0;
+  margin-block-start: -4px;
+  margin-inline-end: -6px;
 }
 
 .hostTop .checkbox {

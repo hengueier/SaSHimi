@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   FolderOpen,
   KeyRound,
@@ -15,18 +16,18 @@ import styles from "./AppShell.module.scss";
 
 interface NavItem {
   id: string;
-  label: string;
+  labelKey: "nav.hosts" | "nav.runner" | "nav.keys" | "nav.files" | "nav.snippets" | "nav.settings";
   icon: LucideIcon;
   enabled: boolean;
 }
 
 const navItems: NavItem[] = [
-  { id: "hosts", label: "Máquinas", icon: Server, enabled: true },
-  { id: "runner", label: "Execuções", icon: TerminalSquare, enabled: true },
-  { id: "keys", label: "Chaves SSH", icon: KeyRound, enabled: true },
-  { id: "files", label: "Arquivos", icon: FolderOpen, enabled: false },
-  { id: "snippets", label: "Snippets", icon: ScrollText, enabled: true },
-  { id: "settings", label: "Configurações", icon: Settings, enabled: true },
+  { id: "hosts", labelKey: "nav.hosts", icon: Server, enabled: true },
+  { id: "runner", labelKey: "nav.runner", icon: TerminalSquare, enabled: true },
+  { id: "keys", labelKey: "nav.keys", icon: KeyRound, enabled: true },
+  { id: "files", labelKey: "nav.files", icon: FolderOpen, enabled: false },
+  { id: "snippets", labelKey: "nav.snippets", icon: ScrollText, enabled: true },
+  { id: "settings", labelKey: "nav.settings", icon: Settings, enabled: true },
 ];
 
 interface AppShellProps {
@@ -36,6 +37,7 @@ interface AppShellProps {
 }
 
 export function AppShell({ active, onNavigate, children }: AppShellProps) {
+  const { t } = useTranslation();
   const [theme, setTheme] = useState<ThemeId>(() => getStoredTheme());
 
   return (
@@ -46,21 +48,21 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
           <span>SaSHimi</span>
         </div>
 
-        <nav className={styles.nav} aria-label="Seções">
-          {navItems.map(({ id, label, icon: Icon, enabled }) => (
+        <nav className={styles.nav} aria-label={t("nav.sections")}>
+          {navItems.map(({ id, labelKey, icon: Icon, enabled }) => (
             <button
               key={id}
               type="button"
               className={`${styles.navItem} ${id === active ? styles.navItemActive : ""}`}
               disabled={!enabled}
-              title={enabled ? undefined : "Em breve"}
+              title={enabled ? undefined : t("app.soon")}
               onClick={() => {
                 if (enabled) onNavigate(id);
               }}
             >
               <Icon size={15} aria-hidden="true" />
-              <span>{label}</span>
-              {!enabled && <span className={styles.soon}>em breve</span>}
+              <span>{t(labelKey)}</span>
+              {!enabled && <span className={styles.soon}>{t("app.soon_lower")}</span>}
             </button>
           ))}
         </nav>
@@ -68,7 +70,7 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
         <div className={styles.footer}>
           <div className={styles.footerMeta}>
             <span className={styles.version}>v0.1.0</span>
-            {!isTauri() && <span className={styles.demo}>modo demo</span>}
+            {!isTauri() && <span className={styles.demo}>{t("app.demo_mode")}</span>}
           </div>
           <select
             className={styles.themeSelect}
@@ -78,11 +80,11 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
               setTheme(id);
               applyTheme(id);
             }}
-            aria-label="Tema"
+            aria-label={t("app.theme")}
           >
             {themes.map(({ id, label, mode }) => (
               <option key={id} value={id}>
-                {label} · {mode === "dark" ? "escuro" : "claro"}
+                {label} · {mode === "dark" ? t("app.theme_dark") : t("app.theme_light")}
               </option>
             ))}
           </select>

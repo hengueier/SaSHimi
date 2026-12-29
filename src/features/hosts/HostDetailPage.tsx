@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronLeft, KeyRound } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
+import { formatDateTime } from "@/i18n/locales";
 import type { Host } from "@/lib/types";
 import { HostSchedulesTab } from "./HostSchedulesTab";
 import { HostFilesTab } from "./HostFilesTab";
@@ -10,11 +12,11 @@ import styles from "./HostDetailPage.module.scss";
 
 type Tab = "overview" | "users" | "files" | "schedules";
 
-const tabs: { id: Tab; label: string }[] = [
-  { id: "overview", label: "Visão geral" },
-  { id: "users", label: "Usuários" },
-  { id: "files", label: "Arquivos" },
-  { id: "schedules", label: "Agendamentos" },
+const tabs: { id: Tab; labelKey: "host_detail.tabs_overview" | "host_detail.tabs_users" | "host_detail.tabs_files" | "host_detail.tabs_schedules" }[] = [
+  { id: "overview", labelKey: "host_detail.tabs_overview" },
+  { id: "users", labelKey: "host_detail.tabs_users" },
+  { id: "files", labelKey: "host_detail.tabs_files" },
+  { id: "schedules", labelKey: "host_detail.tabs_schedules" },
 ];
 
 interface HostDetailPageProps {
@@ -23,14 +25,16 @@ interface HostDetailPageProps {
 }
 
 export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
+  const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<Tab>("overview");
+  const locale = i18n.resolvedLanguage ?? i18n.language;
 
   return (
     <section className={styles.page}>
-      <nav className={styles.breadcrumb} aria-label="Navegação">
+      <nav className={styles.breadcrumb} aria-label={t("host_detail.nav_label")}>
         <button type="button" className={styles.back} onClick={onBack}>
           <ChevronLeft size={14} aria-hidden="true" />
-          Máquinas
+          {t("hosts.title")}
         </button>
         <span className={styles.separator}>/</span>
         <span className={styles.current}>{host.label}</span>
@@ -49,10 +53,10 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
           <Badge tone="accent">
             {host.auth_method === "key" ? (
               <>
-                <KeyRound size={10} aria-hidden="true" /> chave
+                <KeyRound size={10} aria-hidden="true" /> {t("hosts.auth_key")}
               </>
             ) : (
-              "senha"
+              t("hosts.auth_password")
             )}
           </Badge>
           {host.tags.map((tag) => (
@@ -61,8 +65,8 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
         </div>
       </header>
 
-      <div className={styles.tabs} role="tablist" aria-label="Seções da máquina">
-        {tabs.map(({ id, label }) => (
+      <div className={styles.tabs} role="tablist" aria-label={t("host_detail.tabs_label")}>
+        {tabs.map(({ id, labelKey }) => (
           <button
             key={id}
             type="button"
@@ -71,7 +75,7 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
             className={`${styles.tab} ${tab === id ? styles.tabActive : ""}`}
             onClick={() => setTab(id)}
           >
-            {label}
+            {t(labelKey)}
           </button>
         ))}
       </div>
@@ -79,18 +83,28 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
       {tab === "overview" && (
         <div className={styles.panel}>
           <dl className={styles.grid}>
-            <Field label="Host" value={<span className={styles.mono}>{host.hostname}</span>} />
-            <Field label="Porta" value={<span className={styles.mono}>{host.port}</span>} />
             <Field
-              label="Usuário SSH"
+              label={t("host_detail.host")}
+              value={<span className={styles.mono}>{host.hostname}</span>}
+            />
+            <Field
+              label={t("host_detail.port")}
+              value={<span className={styles.mono}>{host.port}</span>}
+            />
+            <Field
+              label={t("host_detail.username")}
               value={<span className={styles.mono}>{host.username}</span>}
             />
             <Field
-              label="Autenticação"
-              value={host.auth_method === "key" ? "Chave SSH" : "Senha"}
+              label={t("host_detail.auth")}
+              value={
+                host.auth_method === "key"
+                  ? t("host_detail.auth_key")
+                  : t("host_detail.auth_password")
+              }
             />
             <Field
-              label="Chaves"
+              label={t("host_detail.keys")}
               value={
                 host.identity_files.length > 0 ? (
                   <span className={styles.mono}>{host.identity_files.join(", ")}</span>
@@ -100,33 +114,36 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
               }
             />
             <Field
-              label="Host key"
+              label={t("host_detail.host_key")}
               value={
                 host.host_key_fingerprint ? (
                   <span className={styles.mono}>{host.host_key_fingerprint}</span>
                 ) : (
-                  "não verificada"
+                  t("host_detail.unverified")
                 )
               }
             />
             <Field
-              label="Última conexão"
+              label={t("host_detail.last_connection")}
               value={
                 host.last_seen_at
-                  ? new Date(host.last_seen_at).toLocaleString("pt-BR")
-                  : "nunca"
+                  ? formatDateTime(host.last_seen_at, locale)
+                  : t("host_detail.never")
               }
             />
-            <Field label="Cadastrada em" value={new Date(host.created_at).toLocaleString("pt-BR")} />
+            <Field
+              label={t("host_detail.created_at")}
+              value={formatDateTime(host.created_at, locale)}
+            />
           </dl>
 
           <CredentialCard
             hostId={host.id}
-            title="Credencial sudo"
-            missingText="Nenhuma senha de sudo configurada"
-            dialogTitle="Credencial sudo"
-            dialogDescription="Senha usada para operações privilegiadas nesta máquina."
-            passwordHint="Armazenada apenas no keyring do sistema, nunca no banco."
+            title={t("host_detail.sudo_credential")}
+            missingText={t("host_detail.sudo_missing")}
+            dialogTitle={t("host_detail.sudo_credential")}
+            dialogDescription={t("host_detail.sudo_description")}
+            passwordHint={t("host_detail.password_hint")}
             hasCommand="has_sudo_password"
             setCommand="set_sudo_password"
             clearCommand="clear_sudo_password"
@@ -135,11 +152,11 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
           {host.auth_method === "password" && (
             <CredentialCard
               hostId={host.id}
-              title="Senha SSH"
-              missingText="Nenhuma senha SSH configurada"
-              dialogTitle="Senha SSH"
-              dialogDescription="Senha usada para autenticar a conexão com esta máquina."
-              passwordHint="Armazenada apenas no keyring do sistema, nunca no banco."
+              title={t("host_detail.ssh_credential")}
+              missingText={t("host_detail.ssh_missing")}
+              dialogTitle={t("host_detail.ssh_credential")}
+              dialogDescription={t("host_detail.ssh_description")}
+              passwordHint={t("host_detail.password_hint")}
               hasCommand="has_ssh_password"
               setCommand="set_ssh_password"
               clearCommand="clear_ssh_password"
@@ -148,7 +165,7 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
 
           {host.notes && (
             <div className={styles.notes}>
-              <span className={styles.fieldLabel}>Observações</span>
+              <span className={styles.fieldLabel}>{t("host_detail.notes")}</span>
               <p className={styles.notesText}>{host.notes}</p>
             </div>
           )}

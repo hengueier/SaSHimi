@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { KeyRound, Trash2 } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
@@ -31,6 +32,7 @@ export function CredentialCard({
   setCommand,
   clearCommand,
 }: CredentialCardProps) {
+  const { t } = useTranslation();
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -91,9 +93,9 @@ export function CredentialCard({
         </span>
         <span className={styles.status}>
           {configured === null
-            ? "verificando..."
+            ? t("credential.verifying")
             : configured
-              ? "Senha armazenada no keyring do sistema"
+              ? t("credential.stored")
               : missingText}
         </span>
         {error && <span className={styles.error}>{error}</span>}
@@ -101,7 +103,7 @@ export function CredentialCard({
 
       <div className={styles.actions}>
         <Badge tone={configured ? "accent" : "neutral"}>
-          {configured ? "configurada" : "ausente"}
+          {configured ? t("credential.configured") : t("credential.missing")}
         </Badge>
         <Button
           size="sm"
@@ -111,14 +113,14 @@ export function CredentialCard({
             setOpen(true);
           }}
         >
-          Configurar
+          {t("credential.configure")}
         </Button>
         {configured && (
           <Button
             size="sm"
             variant="ghost"
             onClick={() => void clear()}
-            aria-label={`Remover ${title.toLowerCase()}`}
+            aria-label={t("credential.remove", { title })}
           >
             <Trash2 size={13} aria-hidden="true" />
           </Button>
@@ -134,7 +136,7 @@ export function CredentialCard({
         footer={
           <>
             <Button onClick={() => setOpen(false)} disabled={saving}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="primary"
@@ -142,12 +144,12 @@ export function CredentialCard({
               loading={saving}
               disabled={!password}
             >
-              Salvar
+              {t("common.save")}
             </Button>
           </>
         }
       >
-        <Field label="Senha" htmlFor="credential-password" hint={passwordHint}>
+        <Field label={t("credential.password")} htmlFor="credential-password" hint={passwordHint}>
           <Input
             id="credential-password"
             type="password"

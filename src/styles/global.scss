@@ -1,8 +1,8 @@
 @use "./themes";
 
 :root {
-  --sashimi-font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --sashimi-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  --sashimi-font-sans: "IBM Plex Sans", "Noto Sans", "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", "Noto Sans Thai", "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Sans CJK KR", system-ui, -apple-system, sans-serif;
+  --sashimi-font-mono: "JetBrains Mono", "Noto Sans Mono", ui-monospace, "SF Mono", monospace;
 
   --sashimi-radius-sm: 4px;
   --sashimi-radius-md: 6px;

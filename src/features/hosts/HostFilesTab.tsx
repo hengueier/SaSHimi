@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import {
@@ -46,6 +47,8 @@ interface TransferState {
 }
 
 export function HostFilesTab({ hostId }: { hostId: string }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
   const [path, setPath] = useState("~");
   const dir = useRemoteDir(hostId, path);
 
@@ -144,11 +147,11 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
     if (!nameDialog) return;
     const value = nameValue.trim();
     if (!value) {
-      setNameError("Informe um nome.");
+      setNameError(t("files.error_name_required"));
       return;
     }
     if (value === "." || value === ".." || value.includes("/")) {
-      setNameError("Use um nome sem / e diferente de . ou ..");
+      setNameError(t("files.error_name_invalid"));
       return;
     }
     setNameError(null);
@@ -206,13 +209,13 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
       const selected = await open({
         multiple: false,
         directory: false,
-        title: "Escolher arquivo para enviar",
+        title: t("files.choose_upload"),
       });
       if (typeof selected !== "string") return;
       const name = fileNameFromPath(selected);
       const existing = listing?.entries.find((entry) => entry.name === name);
       if (existing?.kind === "dir") {
-        setActionError("Já existe uma pasta com esse nome.");
+        setActionError(t("files.folder_exists_error"));
         return;
       }
       if (existing) {
@@ -243,7 +246,7 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
     try {
       const target = await save({
         defaultPath: entry.name,
-        title: "Salvar arquivo como",
+        title: t("files.save_as"),
       });
       if (typeof target !== "string") return;
       const transferId = crypto.randomUUID();
@@ -270,20 +273,20 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
 
   const nameTitle =
     nameDialog?.kind === "mkdir"
-      ? "Nova pasta"
+      ? t("files.dialog_new_folder")
       : nameDialog?.kind === "newFile"
-        ? "Novo arquivo"
-        : "Renomear";
+        ? t("files.dialog_new_file")
+        : t("files.dialog_rename");
   const nameLabel =
     nameDialog?.kind === "mkdir"
-      ? "Nome da pasta"
+      ? t("files.name_folder")
       : nameDialog?.kind === "newFile"
-        ? "Nome do arquivo"
-        : "Novo nome";
+        ? t("files.name_file")
+        : t("files.name_new");
   const nameDescription =
     nameDialog?.kind === "rename"
-      ? `Renomear "${nameDialog.entry.name}" em ${currentPath}`
-      : `Criado em ${currentPath}`;
+      ? t("files.rename_description", { name: nameDialog.entry.name, path: currentPath })
+      : t("files.create_description", { path: currentPath });
 
   return (
     <div className={styles.wrapper}>
@@ -293,13 +296,13 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
           variant="ghost"
           onClick={() => parent && setPath(parent)}
           disabled={!parent || busy}
-          title="Subir diretório"
+          title={t("files.up_title")}
         >
           <ChevronUp size={14} aria-hidden="true" />
-          Subir
+          {t("files.up")}
         </Button>
 
-        <nav className={styles.breadcrumb} aria-label="Caminho">
+        <nav className={styles.breadcrumb} aria-label={t("files.path")}>
           {breadcrumbs(currentPath).map((crumb) => (
             <button
               key={crumb.path}
@@ -319,30 +322,30 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
             variant="ghost"
             onClick={() => openNameDialog({ kind: "mkdir" })}
             disabled={busy || dir.isLoading}
-            title="Criar pasta"
+            title={t("files.create_folder")}
           >
             <FolderPlus size={14} aria-hidden="true" />
-            Nova pasta
+            {t("files.new_folder")}
           </Button>
           <Button
             size="sm"
             variant="ghost"
             onClick={() => openNameDialog({ kind: "newFile" })}
             disabled={busy || dir.isLoading}
-            title="Criar arquivo"
+            title={t("files.create_file")}
           >
             <FilePlus size={14} aria-hidden="true" />
-            Novo arquivo
+            {t("files.new_file")}
           </Button>
           <Button
             size="sm"
             variant="ghost"
             onClick={() => void startUpload()}
             disabled={!isTauri() || busy || dir.isLoading}
-            title={isTauri() ? "Enviar arquivo" : "Disponível no app desktop"}
+            title={isTauri() ? t("files.upload_title") : t("files.upload_disabled")}
           >
             <Upload size={14} aria-hidden="true" />
-            Enviar
+            {t("files.upload")}
           </Button>
           <Button
             size="sm"
@@ -350,8 +353,8 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
             onClick={() => void dir.refetch()}
             loading={dir.isFetching}
             disabled={busy}
-            aria-label="Atualizar diretório"
-            title="Atualizar diretório"
+            aria-label={t("files.refresh_dir")}
+            title={t("files.refresh_dir")}
           >
             <RefreshCw size={13} aria-hidden="true" />
           </Button>
@@ -364,24 +367,24 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
         <div className={styles.errorBox}>
           <span>{actionError}</span>
           <Button size="sm" onClick={() => setActionError(null)}>
-            Fechar
+            {t("common.close")}
           </Button>
         </div>
       )}
 
       {dir.isError && (
         <div className={styles.errorBox}>
-          <span>Não foi possível listar: {errorMessage(dir.error)}</span>
+          <span>{t("files.list_error", { error: errorMessage(dir.error) })}</span>
           <Button size="sm" onClick={() => void dir.refetch()}>
-            Tentar de novo
+            {t("common.retry")}
           </Button>
         </div>
       )}
 
-      {dir.isLoading && <p className={styles.muted}>Listando {path}...</p>}
+      {dir.isLoading && <p className={styles.muted}>{t("files.listing", { path })}</p>}
 
       {listing && listing.entries.length === 0 && (
-        <p className={styles.muted}>Diretório vazio.</p>
+        <p className={styles.muted}>{t("files.empty_dir")}</p>
       )}
 
       {listing && listing.entries.length > 0 && (
@@ -402,7 +405,7 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
                   {entry.name}
                 </span>
                 <span className={styles.size}>
-                  {entry.kind === "dir" ? "" : formatSize(entry.size)}
+                  {entry.kind === "dir" ? "" : formatSize(entry.size, locale)}
                 </span>
               </button>
               <div className={styles.rowActions}>
@@ -410,8 +413,8 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
                   <button
                     type="button"
                     className={styles.iconAction}
-                    title={isTauri() ? "Baixar arquivo" : "Disponível no app desktop"}
-                    aria-label={`Baixar ${entry.name}`}
+                    title={isTauri() ? t("files.download") : t("files.upload_disabled")}
+                    aria-label={t("files.download_label", { name: entry.name })}
                     disabled={!isTauri() || busy}
                     onClick={() => void startDownload(entry)}
                   >
@@ -421,8 +424,8 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
                 <button
                   type="button"
                   className={styles.iconAction}
-                  title="Renomear"
-                  aria-label={`Renomear ${entry.name}`}
+                  title={t("files.rename")}
+                  aria-label={t("files.rename_label", { name: entry.name })}
                   disabled={busy}
                   onClick={() => openNameDialog({ kind: "rename", entry })}
                 >
@@ -431,8 +434,8 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
                 <button
                   type="button"
                   className={`${styles.iconAction} ${styles.dangerAction}`}
-                  title="Excluir"
-                  aria-label={`Excluir ${entry.name}`}
+                  title={t("common.delete")}
+                  aria-label={t("files.delete_label", { name: entry.name })}
                   disabled={busy}
                   onClick={() => {
                     setDeleteError(null);
@@ -458,14 +461,14 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
         footer={
           <>
             <Button onClick={closeNameDialog} disabled={nameBusy}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="primary"
               onClick={() => void submitNameDialog()}
               loading={nameBusy}
             >
-              {nameDialog?.kind === "rename" ? "Renomear" : "Criar"}
+              {nameDialog?.kind === "rename" ? t("files.rename") : t("common.create")}
             </Button>
           </>
         }
@@ -493,24 +496,28 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
         onOpenChange={(open) => {
           if (!open && !deletePath.isPending) setDeleting(null);
         }}
-        title={deleting?.kind === "dir" ? "Excluir pasta" : "Excluir arquivo"}
+        title={
+          deleting?.kind === "dir"
+            ? t("files.delete_folder_title")
+            : t("files.delete_file_title")
+        }
         description={
           deleting?.kind === "dir"
-            ? `"${deleting?.name}" e todo o conteúdo dentro dela serão excluídos permanentemente.`
-            : `"${deleting?.name}" será excluído permanentemente.`
+            ? t("files.delete_folder_description", { name: deleting.name })
+            : t("files.delete_file_description", { name: deleting?.name ?? "" })
         }
         size="sm"
         footer={
           <>
             <Button onClick={() => setDeleting(null)} disabled={deletePath.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="danger"
               onClick={() => void confirmDelete()}
               loading={deletePath.isPending}
             >
-              Excluir
+              {t("common.delete")}
             </Button>
           </>
         }
@@ -523,24 +530,27 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
         onOpenChange={(open) => {
           if (!open && !uploadFile.isPending) setOverwrite(null);
         }}
-        title="Substituir arquivo"
+        title={t("files.overwrite_title")}
         description={
           overwrite
-            ? `Já existe "${overwrite.name}" em ${overwrite.remoteDir}. Deseja sobrescrever?`
+            ? t("files.overwrite_description", {
+                name: overwrite.name,
+                path: overwrite.remoteDir,
+              })
             : ""
         }
         size="sm"
         footer={
           <>
             <Button onClick={() => setOverwrite(null)} disabled={uploadFile.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="danger"
               onClick={() => void confirmOverwrite()}
               loading={uploadFile.isPending}
             >
-              Substituir
+              {t("files.overwrite")}
             </Button>
           </>
         }
@@ -554,11 +564,11 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
           if (!open) closeEditor();
         }}
         title={editingPath ?? ""}
-        description="Editor remoto. O arquivo é sobrescrito ao salvar."
+        description={t("files.editor_description")}
         footer={
           <>
             <Button onClick={closeEditor} disabled={writeFile.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="primary"
@@ -566,12 +576,12 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
               loading={writeFile.isPending}
               disabled={draft === null}
             >
-              Salvar
+              {t("common.save")}
             </Button>
           </>
         }
       >
-        {file.isLoading && <p className={styles.muted}>Lendo arquivo...</p>}
+        {file.isLoading && <p className={styles.muted}>{t("files.editor_loading")}</p>}
         {file.isError && <p className={styles.errorText}>{errorMessage(file.error)}</p>}
         {file.data !== undefined && (
           <Textarea
@@ -589,8 +599,9 @@ export function HostFilesTab({ hostId }: { hostId: string }) {
 }
 
 function TransferBanner({ transfer }: { transfer: TransferState }) {
+  const { t } = useTranslation();
   const progress = transferPercent(transfer);
-  const label = transfer.direction === "upload" ? "Enviando" : "Baixando";
+  const label = transfer.direction === "upload" ? t("files.uploading") : t("files.downloading");
   return (
     <div className={styles.transferBanner} role="status" aria-live="polite">
       <div className={styles.transferMeta}>
@@ -636,8 +647,9 @@ function fileNameFromPath(path: string): string {
   return parts[parts.length - 1] || path;
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+function formatSize(bytes: number, locale: string): string {
+  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  if (bytes < 1024) return `${format.format(bytes)} B`;
+  if (bytes < 1024 * 1024) return `${format.format(bytes / 1024)} KB`;
+  return `${format.format(bytes / (1024 * 1024))} MB`;
 }
