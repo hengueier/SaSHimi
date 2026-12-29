@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, KeyRound, Pencil, Plus, RefreshCw, Server, Trash2, Upload } from "lucide-react";
-import { Badge } from "@/ui/Badge/Badge";
+import { Download, Plus, RefreshCw, Server, Trash2, Upload } from "lucide-react";
 import { Button } from "@/ui/Button/Button";
 import { Dialog } from "@/ui/Dialog/Dialog";
 import { EmptyState } from "@/ui/EmptyState/EmptyState";
-import { formatDateTime } from "@/i18n/locales";
 import { errorMessage } from "@/lib/ipc";
 import type { Host } from "@/lib/types";
 import { useDeleteHost, useDeleteHosts, useHosts } from "./api";
 import { ExportSshConfigDialog } from "./ExportSshConfigDialog";
+import { HostCard } from "./HostCard";
 import { HostDetailPage } from "./HostDetailPage";
 import { HostFormDialog } from "./HostFormDialog";
 import { ImportSshConfigDialog } from "./ImportSshConfigDialog";
@@ -211,77 +210,17 @@ export function HostsPage() {
           {hosts.data && count > 0 && (
             <div className={styles.hostList}>
               {hosts.data.map((host) => (
-                <article
+                <HostCard
                   key={host.id}
-                  className={`${styles.hostCard} ${
-                    selectionMode && selected.has(host.id) ? styles.hostCardSelected : ""
-                  }`}
-                >
-                  <div className={styles.hostTop}>
-                    {selectionMode && (
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={selected.has(host.id)}
-                        onChange={() => toggle(host.id)}
-                        aria-label={t("hosts.select_host", { label: host.label })}
-                      />
-                    )}
-
-                    <button
-                      type="button"
-                      className={styles.hostLink}
-                      onClick={() => setSelectedHostId(host.id)}
-                    >
-                      <span className={styles.hostName}>{host.label}</span>
-                      <span className={styles.hostAddress}>
-                        {host.hostname}
-                        {host.port !== 22 ? `:${host.port}` : ""}
-                      </span>
-                    </button>
-
-                    <div className={styles.actions}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label={t("hosts.edit_host", { label: host.label })}
-                        onClick={() => openEdit(host)}
-                      >
-                        <Pencil size={14} aria-hidden="true" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label={t("hosts.remove_host", { label: host.label })}
-                        onClick={() => openDelete(host)}
-                      >
-                        <Trash2 size={14} aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className={styles.hostMeta}>
-                    <span className={styles.mono}>{host.username}</span>
-                    <Badge tone={host.auth_method === "key" ? "accent" : "neutral"}>
-                      {host.auth_method === "key" ? (
-                        <>
-                          <KeyRound size={10} aria-hidden="true" /> {t("hosts.auth_key")}
-                        </>
-                      ) : (
-                        t("hosts.auth_password")
-                      )}
-                    </Badge>
-                    {host.tags.map((tag) => (
-                      <Badge key={tag}>{tag}</Badge>
-                    ))}
-                  </div>
-
-                  <span className={styles.lastSeen}>
-                    {host.last_seen_at
-                      ? formatDateTime(host.last_seen_at, locale)
-                      : t("hosts.never_connected")}
-                  </span>
-                </article>
+                  host={host}
+                  locale={locale}
+                  onEdit={openEdit}
+                  onDelete={openDelete}
+                  onSelect={toggle}
+                  onOpen={() => setSelectedHostId(host.id)}
+                  selected={selected}
+                  selectionMode={selectionMode}
+                />
               ))}
             </div>
           )}

@@ -89,3 +89,15 @@ export function formatDateTime(value: string | number | Date, locale: string): s
     timeStyle: "medium",
   }).format(date);
 }
+
+export function formatBytes(bytes: number, locale: string): string {
+  if (bytes === 0) return "0 B";
+  const sizes = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  const size = parseFloat((bytes / Math.pow(1024, i)).toFixed(1));
+  return new Intl.NumberFormat(locale, {
+    style: "decimal",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(size) + " " + sizes[i];
+}

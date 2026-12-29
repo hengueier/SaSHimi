@@ -1,6 +1,7 @@
 pub mod audit;
 pub mod credentials;
 pub mod inventory;
+pub mod disk;
 pub mod keys;
 pub mod remote;
 pub mod runner;

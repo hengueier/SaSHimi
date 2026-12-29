@@ -7,7 +7,7 @@ use std::{
 
 use sashimi_core::Inventory;
 use tauri::Manager;
-use tokio::sync::watch;
+use tokio::sync::{Semaphore, watch};
 
 use commands::terminal::TerminalState;
 
@@ -15,6 +15,7 @@ pub struct AppState {
     pub inventory: Inventory,
     pub runs: Arc<Mutex<HashMap<String, watch::Sender<bool>>>>,
     pub terminal_sessions: TerminalState,
+    pub demand_pool: Arc<Semaphore>,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -31,6 +32,7 @@ pub fn run() {
                 inventory,
                 runs: Arc::new(Mutex::new(HashMap::new())),
                 terminal_sessions: TerminalState::default(),
+                demand_pool: Arc::new(Semaphore::new(2)),
             });
             Ok(())
         })
@@ -86,6 +88,7 @@ pub fn run() {
             commands::terminal::terminal_input,
             commands::terminal::terminal_close,
             commands::terminal::terminal_list,
+            commands::disk::get_disk_usage,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -1,13 +1,16 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, KeyRound } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { formatDateTime } from "@/i18n/locales";
+import { ipc } from "@/lib/ipc";
 import type { Host } from "@/lib/types";
 import { HostSchedulesTab } from "./HostSchedulesTab";
 import { HostFilesTab } from "./HostFilesTab";
 import { HostUsersTab } from "./HostUsersTab";
 import { CredentialCard } from "./CredentialCard";
+import { DiskUsageBar } from "./components/DiskUsageBar";
 import styles from "./HostDetailPage.module.scss";
 
 type Tab = "overview" | "users" | "files" | "schedules";
@@ -28,6 +31,16 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
   const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<Tab>("overview");
   const locale = i18n.resolvedLanguage ?? i18n.language;
+
+  const { data: diskUsage, isError: diskError } = useQuery({
+    queryKey: ["disk-usage", host.id],
+    queryFn: () =>
+      ipc<{ total: number; used: number; available: number; percent: number }>(
+        "get_disk_usage",
+        { id: host.id },
+      ),
+    refetchInterval: 30 * 60 * 1000,
+  });
 
   return (
     <section className={styles.page}>
@@ -136,6 +149,11 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
               value={formatDateTime(host.created_at, locale)}
             />
           </dl>
+
+          <DiskUsageBar
+            usage={diskUsage ?? null}
+            error={diskError}
+          />
 
           <CredentialCard
             hostId={host.id}

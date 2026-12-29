@@ -132,6 +132,13 @@ export interface TransferProgressEvent {
   total: number;
 }
 
+export interface DiskUsage {
+  total: number;
+  used: number;
+  available: number;
+  percent: number;
+}
+
 export type TerminalType = "local" | "ssh";
 
 export interface TerminalSession {

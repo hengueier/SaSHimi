@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  FolderOpen,
   KeyRound,
   ScrollText,
   Server,
@@ -17,7 +16,7 @@ import styles from "./AppShell.module.scss";
 
 interface NavItem {
   id: string;
-  labelKey: "nav.hosts" | "nav.runner" | "nav.keys" | "nav.files" | "nav.snippets" | "nav.settings" | "nav.terminals";
+  labelKey: "nav.hosts" | "nav.runner" | "nav.keys" | "nav.snippets" | "nav.settings" | "nav.terminals";
   icon: LucideIcon;
   enabled: boolean;
 }
@@ -26,7 +25,6 @@ const navItems: NavItem[] = [
   { id: "hosts", labelKey: "nav.hosts", icon: Server, enabled: true },
   { id: "runner", labelKey: "nav.runner", icon: TerminalSquare, enabled: true },
   { id: "keys", labelKey: "nav.keys", icon: KeyRound, enabled: true },
-  { id: "files", labelKey: "nav.files", icon: FolderOpen, enabled: false },
   { id: "snippets", labelKey: "nav.snippets", icon: ScrollText, enabled: true },
   { id: "settings", labelKey: "nav.settings", icon: Settings, enabled: true },
   { id: "terminals", labelKey: "nav.terminals", icon: Terminal, enabled: true },

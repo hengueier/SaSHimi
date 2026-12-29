@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ipc } from "@/lib/ipc";
 import type {
+  DiskUsage,
   Host,
   HostInput,
   RemoteDir,
@@ -271,5 +272,13 @@ export function useDownloadRemoteFile(hostId: string) {
       localPath: string;
       transferId: string;
     }) => ipc<number>("download_remote_file", { hostId, remotePath, localPath, transferId }),
+  });
+}
+
+export function useDiskUsage(hostId: string) {
+  return useQuery({
+    queryKey: ["disk-usage", hostId],
+    queryFn: () => ipc<DiskUsage>("get_disk_usage", { id: hostId }),
+    refetchInterval: 30 * 60 * 1000,
   });
 }
