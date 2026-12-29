@@ -10,6 +10,7 @@ pub mod snippets;
 pub mod ssh;
 pub mod ssh_config;
 pub mod sudo;
+pub mod terminal;
 pub mod users;
 
 use serde::Serialize;

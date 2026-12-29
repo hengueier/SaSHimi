@@ -131,3 +131,25 @@ export interface TransferProgressEvent {
   transferred: number;
   total: number;
 }
+
+export type TerminalType = "local" | "ssh";
+
+export interface TerminalSession {
+  id: string;
+  type: TerminalType;
+  label: string;
+}
+
+export interface TerminalSpawnPayload {
+  type: TerminalType;
+  hostId?: string;
+}
+
+export interface TerminalInputPayload {
+  sessionId: string;
+  data: string;
+}
+
+export interface TerminalClosePayload {
+  sessionId: string;
+}

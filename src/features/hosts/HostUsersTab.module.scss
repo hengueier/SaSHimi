@@ -125,6 +125,20 @@
 .rowActions {
   display: flex;
   justify-content: flex-end;
+  gap: var(--sashimi-space-2);
+}
+
+.selfBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--sashimi-border);
+  border-radius: var(--sashimi-radius-sm);
+  background: var(--sashimi-surface);
+  color: var(--sashimi-text-muted);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .dialogText {

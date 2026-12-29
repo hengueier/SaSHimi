@@ -6,6 +6,7 @@ import {
   ScrollText,
   Server,
   Settings,
+  Terminal,
   TerminalSquare,
   type LucideIcon,
 } from "lucide-react";
@@ -16,7 +17,7 @@ import styles from "./AppShell.module.scss";
 
 interface NavItem {
   id: string;
-  labelKey: "nav.hosts" | "nav.runner" | "nav.keys" | "nav.files" | "nav.snippets" | "nav.settings";
+  labelKey: "nav.hosts" | "nav.runner" | "nav.keys" | "nav.files" | "nav.snippets" | "nav.settings" | "nav.terminals";
   icon: LucideIcon;
   enabled: boolean;
 }
@@ -28,6 +29,7 @@ const navItems: NavItem[] = [
   { id: "files", labelKey: "nav.files", icon: FolderOpen, enabled: false },
   { id: "snippets", labelKey: "nav.snippets", icon: ScrollText, enabled: true },
   { id: "settings", labelKey: "nav.settings", icon: Settings, enabled: true },
+  { id: "terminals", labelKey: "nav.terminals", icon: Terminal, enabled: true },
 ];
 
 interface AppShellProps {

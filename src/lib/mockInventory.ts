@@ -686,6 +686,22 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         },
       ] as T;
 
+    case "terminal_spawn":
+      return {
+        id: crypto.randomUUID(),
+        type: args?.type,
+        label: args?.type === "ssh" ? "SSH: demo-host" : "Local shell",
+      } as T;
+
+    case "terminal_input":
+      return undefined as T;
+
+    case "terminal_close":
+      return undefined as T;
+
+    case "terminal_list":
+      return [] as T;
+
     default:
       throw { message: i18n.t("mock.error_unsupported_command", { command }) };
   }

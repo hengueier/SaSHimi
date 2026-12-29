@@ -57,6 +57,10 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
   }
 
   function openTimed(user: SystemUser) {
+    if (user.name === hostUsername) {
+      setTimedError(t("users.cannot_modify_self"));
+      return;
+    }
     const grant = grantFor(user.name);
     setTimedError(null);
     setTimedMinutes(grant ? Math.max(1, Math.ceil(grant.remaining_seconds / 60)) : 60);
@@ -65,6 +69,10 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
 
   async function confirmTimedGrant() {
     if (!timedUser) return;
+    if (timedUser.name === hostUsername) {
+      setTimedError(t("users.cannot_modify_self"));
+      return;
+    }
     setTimedError(null);
     try {
       await grantTimed.mutateAsync({ username: timedUser.name, minutes: timedMinutes });
@@ -76,6 +84,10 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
 
   async function confirmTimedCancel() {
     if (!timedUser) return;
+    if (timedUser.name === hostUsername) {
+      setTimedError(t("users.cannot_modify_self"));
+      return;
+    }
     setTimedError(null);
     try {
       await cancelTimed.mutateAsync(timedUser.name);
@@ -207,16 +219,17 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
                 </td>
                 <td>
                   <div className={styles.rowActions}>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={t("users.grant_timed_label", { name: user.name })}
-                      title={t("users.grant_timed_title")}
-                      onClick={() => openTimed(user)}
-                    >
-                      <Clock3 size={13} aria-hidden="true" />
-                    </Button>
-                    {user.sudo_allowed === true || user.in_sudo_group ? (
+                    {user.name === hostUsername ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled
+                        title={t("users.cannot_modify_self")}
+                        aria-label={t("users.cannot_modify_self")}
+                      >
+                        <span className={styles.selfBadge}>{t("users.self")}</span>
+                      </Button>
+                    ) : user.sudo_allowed === true || user.in_sudo_group ? (
                       <Button size="sm" variant="ghost" onClick={() => openAction(user, false)}>
                         {t("users.revoke")}
                       </Button>
@@ -229,6 +242,24 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
                         {t("users.grant")}
                       </Button>
                     )}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={user.name === hostUsername}
+                      title={
+                        user.name === hostUsername
+                          ? t("users.cannot_modify_self")
+                          : t("users.grant_timed_title")
+                      }
+                      aria-label={
+                        user.name === hostUsername
+                          ? t("users.cannot_modify_self")
+                          : t("users.grant_timed_label", { name: user.name })
+                      }
+                      onClick={() => (user.name === hostUsername ? undefined : openTimed(user))}
+                    >
+                      <Clock3 size={13} aria-hidden="true" />
+                    </Button>
                   </div>
                 </td>
               </tr>
@@ -288,6 +319,7 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
             {activeGrant && (
               <Button
                 variant="danger"
+                disabled={timedUser?.name === hostUsername}
                 onClick={() => void confirmTimedCancel()}
                 loading={cancelTimed.isPending}
               >
@@ -299,6 +331,7 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
             </Button>
             <Button
               variant="primary"
+              disabled={timedUser?.name === hostUsername}
               onClick={() => void confirmTimedGrant()}
               loading={grantTimed.isPending}
             >

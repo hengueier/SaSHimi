@@ -5,10 +5,11 @@ import { KeysPage } from "./features/keys/KeysPage";
 import { RunnerPage } from "./features/runner/RunnerPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { SnippetsPage } from "./features/snippets/SnippetsPage";
+import { TerminalsPage } from "./features/terminals/TerminalsPage";
 
-type Section = "hosts" | "runner" | "keys" | "snippets" | "settings";
+type Section = "hosts" | "runner" | "keys" | "snippets" | "settings" | "terminals";
 
-const sections: Section[] = ["hosts", "runner", "keys", "snippets", "settings"];
+const sections: Section[] = ["hosts", "runner", "keys", "snippets", "settings", "terminals"];
 
 function App() {
   const [section, setSection] = useState<Section>("hosts");
@@ -27,6 +28,7 @@ function App() {
       {section === "keys" && <KeysPage />}
       {section === "snippets" && <SnippetsPage />}
       {section === "settings" && <SettingsPage />}
+      {section === "terminals" && <TerminalsPage />}
     </AppShell>
   );
 }

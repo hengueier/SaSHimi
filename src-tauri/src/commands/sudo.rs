@@ -1,4 +1,4 @@
-use sashimi_core::{inventory::Host, system_users, sudo::SudoAuth};
+use sashimi_core::{inventory::Host, system_users};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 
