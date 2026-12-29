@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="nl" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documentatie · SaSHimi</title>
+    <meta name="description" content="SaSHimi gebruiksgids: SSH-inventaris, runner, sudo, schema's, sleutels, fragmenten en SFTP." />
+    <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
+    <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
+    <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
+    <link rel="alternate" hreflang="es-ES" href="https://hengueier.github.io/sashimi/es-ES/docs/" />
+    <link rel="alternate" hreflang="es-MX" href="https://hengueier.github.io/sashimi/es-MX/docs/" />
+    <link rel="alternate" hreflang="es-AR" href="https://hengueier.github.io/sashimi/es-AR/docs/" />
+    <link rel="alternate" hreflang="es-CO" href="https://hengueier.github.io/sashimi/es-CO/docs/" />
+    <link rel="alternate" hreflang="es-CL" href="https://hengueier.github.io/sashimi/es-CL/docs/" />
+    <link rel="alternate" hreflang="es-419" href="https://hengueier.github.io/sashimi/es-419/docs/" />
+    <link rel="alternate" hreflang="fr" href="https://hengueier.github.io/sashimi/fr/docs/" />
+    <link rel="alternate" hreflang="de" href="https://hengueier.github.io/sashimi/de/docs/" />
+    <link rel="alternate" hreflang="it" href="https://hengueier.github.io/sashimi/it/docs/" />
+    <link rel="alternate" hreflang="nl" href="https://hengueier.github.io/sashimi/nl/docs/" />
+    <link rel="alternate" hreflang="ru" href="https://hengueier.github.io/sashimi/ru/docs/" />
+    <link rel="alternate" hreflang="uk" href="https://hengueier.github.io/sashimi/uk/docs/" />
+    <link rel="alternate" hreflang="pl" href="https://hengueier.github.io/sashimi/pl/docs/" />
+    <link rel="alternate" hreflang="cs" href="https://hengueier.github.io/sashimi/cs/docs/" />
+    <link rel="alternate" hreflang="ro" href="https://hengueier.github.io/sashimi/ro/docs/" />
+    <link rel="alternate" hreflang="el" href="https://hengueier.github.io/sashimi/el/docs/" />
+    <link rel="alternate" hreflang="hu" href="https://hengueier.github.io/sashimi/hu/docs/" />
+    <link rel="alternate" hreflang="sv" href="https://hengueier.github.io/sashimi/sv/docs/" />
+    <link rel="alternate" hreflang="tr" href="https://hengueier.github.io/sashimi/tr/docs/" />
+    <link rel="alternate" hreflang="ar" href="https://hengueier.github.io/sashimi/ar/docs/" />
+    <link rel="alternate" hreflang="he" href="https://hengueier.github.io/sashimi/he/docs/" />
+    <link rel="alternate" hreflang="fa" href="https://hengueier.github.io/sashimi/fa/docs/" />
+    <link rel="alternate" hreflang="ur" href="https://hengueier.github.io/sashimi/ur/docs/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hengueier.github.io/sashimi/zh-CN/docs/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://hengueier.github.io/sashimi/zh-TW/docs/" />
+    <link rel="alternate" hreflang="ja" href="https://hengueier.github.io/sashimi/ja/docs/" />
+    <link rel="alternate" hreflang="ko" href="https://hengueier.github.io/sashimi/ko/docs/" />
+    <link rel="alternate" hreflang="hi" href="https://hengueier.github.io/sashimi/hi/docs/" />
+    <link rel="alternate" hreflang="th" href="https://hengueier.github.io/sashimi/th/docs/" />
+    <link rel="alternate" hreflang="id" href="https://hengueier.github.io/sashimi/id/docs/" />
+    <link rel="alternate" hreflang="vi" href="https://hengueier.github.io/sashimi/vi/docs/" />
+    <link rel="alternate" hreflang="x-default" href="https://hengueier.github.io/sashimi/docs/" />
+    <link rel="canonical" href="https://hengueier.github.io/sashimi/nl/docs/" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../../assets/sashimi-mark.svg" alt="" />
+        SaSHimi
+      </a>
+      <nav>
+        <a href="../">Begin</a>
+        <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">Steun</a>
+        <label class="lang-switcher">
+          <span class="visually-hidden">Taal</span>
+          <select aria-label="Taal" onchange="location.href=this.value">
+            <option value="../../docs/">Português (Brasil)</option>
+            <option value="../../pt-PT/docs/">Português (Portugal)</option>
+            <option value="../../en/docs/">English</option>
+            <option value="../../es-ES/docs/">Español (España)</option>
+            <option value="../../es-MX/docs/">Español (México)</option>
+            <option value="../../es-AR/docs/">Español (Argentina)</option>
+            <option value="../../es-CO/docs/">Español (Colombia)</option>
+            <option value="../../es-CL/docs/">Español (Chile)</option>
+            <option value="../../es-419/docs/">Español (Latinoamérica)</option>
+            <option value="../../fr/docs/">Français</option>
+            <option value="../../de/docs/">Deutsch</option>
+            <option value="../../it/docs/">Italiano</option>
+            <option value="../../nl/docs/" selected>Nederlands</option>
+            <option value="../../ru/docs/">Русский</option>
+            <option value="../../uk/docs/">Українська</option>
+            <option value="../../pl/docs/">Polski</option>
+            <option value="../../cs/docs/">Čeština</option>
+            <option value="../../ro/docs/">Română</option>
+            <option value="../../el/docs/">Ελληνικά</option>
+            <option value="../../hu/docs/">Magyar</option>
+            <option value="../../sv/docs/">Svenska</option>
+            <option value="../../tr/docs/">Türkçe</option>
+            <option value="../../ar/docs/">العربية</option>
+            <option value="../../he/docs/">עברית</option>
+            <option value="../../fa/docs/">فارسی</option>
+            <option value="../../ur/docs/">اردو</option>
+            <option value="../../zh-CN/docs/">简体中文</option>
+            <option value="../../zh-TW/docs/">繁體中文</option>
+            <option value="../../ja/docs/">日本語</option>
+            <option value="../../ko/docs/">한국어</option>
+            <option value="../../hi/docs/">हिन्दी</option>
+            <option value="../../th/docs/">ไทย</option>
+            <option value="../../id/docs/">Bahasa Indonesia</option>
+            <option value="../../vi/docs/">Tiếng Việt</option>
+          </select>
+        </label>
+      </nav>
+    </header>
+
+    <main class="docs-layout">
+      <nav class="docs-nav" aria-label="Documentatiesecties">
+        <strong>Documentatie</strong>
+        <a href="#instalacao">Installatie</a>
+        <a href="#primeiro-host">Eerste gastheer</a>
+        <a href="#ssh-config">Importeren ~/.ssh/config</a>
+        <a href="#runner">Executies</a>
+        <a href="#usuarios">Gebruikers en sudo</a>
+        <a href="#agendamentos">Afspraken</a>
+        <a href="#chaves">SSH-sleutels</a>
+        <a href="#snippets">Fragmenten</a>
+        <a href="#arquivos">Bestanden (SFTP)</a>
+        <a href="#seguranca">Beveiliging</a>
+        <a href="#fonte">Compileer vanuit de bron</a>
+      </nav>
+
+      <article class="prose">
+        <h1>Documentatie</h1>
+        <p>
+          SaSHimi is een Linux-desktopconsole voor het beheren van op Debian gebaseerde machines via SSH. Deze pagina behandelt de dagelijkse stroom; bijdrage en interne conventies staan ​​in de <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> van de repository.
+        </p>
+
+        <h2 id="instalacao">Installatie</h2>
+        <h3>APT-repository (aanbevolen)</h3>
+        <p>
+          Voeg de openbare sleutel en de ondertekende repository van SaSHimi toe; installeer en update vervolgens met APT zelf.
+        </p>
+        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
+sudo apt update
+sudo apt install sashimi
+sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        <p>
+          Repository ondertekend met sleutel SaSHimi Archief, vingerafdruk <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>.
+        </p>
+
+        <h3>Direct downloaden</h3>
+        <p>Download de <code>.deb</code> of AppImage van de Releases-pagina.</p>
+        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+
+chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
+./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        <p>Vereisten: Linux met WebKitGTK 4.1 (de .deb lost de afhankelijkheden op) en <code>openssh-client</code>.</p>
+
+        <h2 id="primeiro-host">Eerste gastheer</h2>
+        <ol>
+          <li>Open <strong>Machines</strong> en klik op <strong>Nieuwe machine</strong>.</li>
+          <li>Voer bijnaam, host (IP of domein), poort, SSH-gebruiker en authenticatiemethode in.</li>
+          <li>Geef voor sleutel een of meer sleutelbestanden op (één per regel) of laat leeg om <code>ssh-agent</code> te gebruiken.</li>
+          <li>Klik op de machinenaam om het detail te openen; Er zijn de tabbladen gebruikers, bestanden en planningen.</li>
+        </ol>
+        <p>
+          Het statuspaneel aan de rechterkant controleert de verbinding bij het inloggen en elke 30 seconden. De hostsleutel wordt bij de eerste toegang vertrouwd en bij volgende verbindingen vergeleken.
+        </p>
+
+        <h2 id="ssh-config">Importeren <code>~/.ssh/config</code></h2>
+        <p>
+          In <strong>Machines → Importeren</strong> leest de app uw <code>~/.ssh/config</code> en lost elke concrete alias op met OpenSSH-semantiek:
+        </p>
+        <ul>
+          <li>Voorvoegsel-/jokertekenblokken (<code>Host prod-*</code>) zijn van toepassing op overeenkomende hosts.</li>
+          <li>De eerste verkregen waarde wint (bestandsvolgorde is belangrijk), zoals in <code>ssh</code>.</li>
+          <li><code>Include</code> wordt recursief gevolgd, met klodders.</li>
+          <li><code>Match</code> blokken worden genegeerd.</li>
+        </ul>
+        <p>Kies wat u wilt importeren; bestaande vermeldingen in de inventaris verschijnen als “bestaat al”.</p>
+
+        <h2 id="runner">Executies</h2>
+        <p>
+          Selecteer een of meerdere machines, schrijf de opdracht en voer deze uit. De output wordt live uitgezonden door de host, met exitcode, duur en annulering. Er kunnen maximaal 4 hosts parallel draaien.
+        </p>
+        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <p>U kunt ook een opgeslagen fragment in het opdrachtveld laden.</p>
+
+        <h2 id="usuarios">Gebruikers en sudo</h2>
+        <p>
+          Op het tabblad <strong>Gebruikers</strong> worden de menselijke accounts van de host weergegeven (UID ≥ 1000, login shell) met groepen en feitelijke sudo-status (<code>sudo -l -U</code>).
+        </p>
+        <ul>
+          <li><strong>Toestaan/intrekken</strong>: wijzigt groep <code>sudo</code> via <code>gpasswd</code>. Geldig voor nieuwe sessies.</li>
+          <li><strong>Sudo voor tijd</strong>: geef nu toestemming en plan de intrekking met een permanente systeemtimer op de host, die afloopt zelfs als de app gesloten is en opnieuw opstarten overleeft.</li>
+          <li>Als u handmatig intrekt, wordt ook de lopende timer verwijderd.</li>
+        </ul>
+        <div class="note">
+          Bevoorrechte bewerkingen gebruiken het sudo-wachtwoord van de host, opgeslagen in de systeemsleutelhanger (tabblad Overzicht → Sudo-referentie). Het gaat nooit naar argv, database of logs.
+        </div>
+
+        <h2 id="agendamentos">Afspraken</h2>
+        <p>
+          Op het tabblad <strong>Planningen</strong> plant u een specifieke opdracht die op de machine moet worden uitgevoerd. De taak wordt door systemd uitgevoerd als de beheerder van de host, met persistentie (als de machine was uitgeschakeld, wordt deze uitgevoerd wanneer deze wordt ingeschakeld). U kunt logboeken bekijken, nu uitvoeren en annuleren.
+        </p>
+        <div class="note">
+          Geplande opdrachten waarvoor privileges vereist zijn, werken alleen met <code>sudo -n</code> (NOPASSWD), omdat er geen interactie is om een ​​wachtwoord in te voeren.
+        </div>
+
+        <h2 id="chaves">SSH-sleutels</h2>
+        <p>
+          De pagina <strong>SSH-sleutels</strong> vermeldt de sleutels voor <code>~/.ssh</code>, toont vingerafdrukken en op welke machines ze worden gebruikt. Acties:
+        </p>
+        <ul>
+          <li><strong>Genereer</strong> een paar ed25519 (zonder wachtwoordzin).</li>
+          <li><strong>Kopieer</strong> de openbare sleutel.</li>
+          <li><strong>Test</strong> de sleutel tegen een specifieke host.</li>
+          <li><strong>Installeer</strong> op een of meerdere machines (idempotente geautoriseerde_sleutels, 700/600 rechten).</li>
+          <li><strong>Verwijderen</strong>, alleen als geen enkele host het gebruikt.</li>
+        </ul>
+
+        <h2 id="snippets">Fragmenten</h2>
+        <p>
+          Bewaar frequente opdrachten met naam en opdracht. In de runner vult de fragmentselector het opdrachtveld in dat moet worden bewerkt voordat het wordt uitgevoerd.
+        </p>
+
+        <h2 id="arquivos">Bestanden (SFTP)</h2>
+        <p>
+          In het hostdetail navigeert het tabblad <strong>Bestanden</strong> door het externe systeem via SFTP: broodkruimel, lijst met formaten, aanmaken van mappen en bestanden, verzenden met voortgang, downloaden, hernoemen en verwijderen met bevestiging. Als u een bestand opent, wordt de editor weergegeven; opslaan overschrijft de inhoud. Bestanden groter dan 512 KB worden niet geopend in de editor.
+        </p>
+
+        <h2 id="seguranca">Beveiliging</h2>
+        <ul>
+          <li>Wachtwoorden (SSH en sudo) bevinden zich in de systeemsleutelhanger, nooit in SQLite.</li>
+          <li>Hostsleutels worden gecontroleerd (TOFU) en een mismatch blokkeert de verbinding.</li>
+          <li>Het Sudo-wachtwoord wordt via stdin verzonden en na gebruik uit het geheugen gereset.</li>
+          <li>Bevoorrechte bewerkingen worden vastgelegd in de lokale audit (Instellingen → Audit).</li>
+          <li>De lokale bank bevindt zich op <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
+        </ul>
+
+        <h2 id="fonte">Compileer vanuit de bron</h2>
+        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+  libayatana-appindicator3-dev librsvg2-dev openssh-client
+npm install
+npm run tauri dev
+npm run tauri build</code></pre>
+        <p>
+          Codeer op <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>. Bijdragen zijn welkom: lees eerst <code>AGENTS.md</code> en <code>docs/</code>.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="../">Begin</a> ·
+      <a href="https://github.com/sponsors/hengueier">Steun</a>
+    </footer>
+  </body>
+</html>

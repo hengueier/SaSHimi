@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-PT" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SaSHimi · consola SSH para sysadmins</title>
+    <meta name="description" content="Consola desktop para administrar máquinas baseadas em Debian via SSH: inventário, comandos batch, sudo, agendamentos, chaves, snippets e SFTP." />
+    <link rel="icon" type="image/svg+xml" href="../assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="../assets/style.css" />
+    <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/" />
+    <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/" />
+    <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/" />
+    <link rel="alternate" hreflang="es-ES" href="https://hengueier.github.io/sashimi/es-ES/" />
+    <link rel="alternate" hreflang="es-MX" href="https://hengueier.github.io/sashimi/es-MX/" />
+    <link rel="alternate" hreflang="es-AR" href="https://hengueier.github.io/sashimi/es-AR/" />
+    <link rel="alternate" hreflang="es-CO" href="https://hengueier.github.io/sashimi/es-CO/" />
+    <link rel="alternate" hreflang="es-CL" href="https://hengueier.github.io/sashimi/es-CL/" />
+    <link rel="alternate" hreflang="es-419" href="https://hengueier.github.io/sashimi/es-419/" />
+    <link rel="alternate" hreflang="fr" href="https://hengueier.github.io/sashimi/fr/" />
+    <link rel="alternate" hreflang="de" href="https://hengueier.github.io/sashimi/de/" />
+    <link rel="alternate" hreflang="it" href="https://hengueier.github.io/sashimi/it/" />
+    <link rel="alternate" hreflang="nl" href="https://hengueier.github.io/sashimi/nl/" />
+    <link rel="alternate" hreflang="ru" href="https://hengueier.github.io/sashimi/ru/" />
+    <link rel="alternate" hreflang="uk" href="https://hengueier.github.io/sashimi/uk/" />
+    <link rel="alternate" hreflang="pl" href="https://hengueier.github.io/sashimi/pl/" />
+    <link rel="alternate" hreflang="cs" href="https://hengueier.github.io/sashimi/cs/" />
+    <link rel="alternate" hreflang="ro" href="https://hengueier.github.io/sashimi/ro/" />
+    <link rel="alternate" hreflang="el" href="https://hengueier.github.io/sashimi/el/" />
+    <link rel="alternate" hreflang="hu" href="https://hengueier.github.io/sashimi/hu/" />
+    <link rel="alternate" hreflang="sv" href="https://hengueier.github.io/sashimi/sv/" />
+    <link rel="alternate" hreflang="tr" href="https://hengueier.github.io/sashimi/tr/" />
+    <link rel="alternate" hreflang="ar" href="https://hengueier.github.io/sashimi/ar/" />
+    <link rel="alternate" hreflang="he" href="https://hengueier.github.io/sashimi/he/" />
+    <link rel="alternate" hreflang="fa" href="https://hengueier.github.io/sashimi/fa/" />
+    <link rel="alternate" hreflang="ur" href="https://hengueier.github.io/sashimi/ur/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hengueier.github.io/sashimi/zh-CN/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://hengueier.github.io/sashimi/zh-TW/" />
+    <link rel="alternate" hreflang="ja" href="https://hengueier.github.io/sashimi/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://hengueier.github.io/sashimi/ko/" />
+    <link rel="alternate" hreflang="hi" href="https://hengueier.github.io/sashimi/hi/" />
+    <link rel="alternate" hreflang="th" href="https://hengueier.github.io/sashimi/th/" />
+    <link rel="alternate" hreflang="id" href="https://hengueier.github.io/sashimi/id/" />
+    <link rel="alternate" hreflang="vi" href="https://hengueier.github.io/sashimi/vi/" />
+    <link rel="alternate" hreflang="x-default" href="https://hengueier.github.io/sashimi/" />
+    <link rel="canonical" href="https://hengueier.github.io/sashimi/pt-PT/" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="../assets/sashimi-mark.svg" alt="" />
+        SaSHimi
+      </a>
+      <nav>
+        <a href="docs/">Docs</a>
+        <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="#apoie">Apoie</a>
+        <label class="lang-switcher">
+          <span class="visually-hidden">Idioma</span>
+          <select aria-label="Idioma" onchange="location.href=this.value">
+            <option value="../">Português (Brasil)</option>
+            <option value="../pt-PT/" selected>Português (Portugal)</option>
+            <option value="../en/">English</option>
+            <option value="../es-ES/">Español (España)</option>
+            <option value="../es-MX/">Español (México)</option>
+            <option value="../es-AR/">Español (Argentina)</option>
+            <option value="../es-CO/">Español (Colombia)</option>
+            <option value="../es-CL/">Español (Chile)</option>
+            <option value="../es-419/">Español (Latinoamérica)</option>
+            <option value="../fr/">Français</option>
+            <option value="../de/">Deutsch</option>
+            <option value="../it/">Italiano</option>
+            <option value="../nl/">Nederlands</option>
+            <option value="../ru/">Русский</option>
+            <option value="../uk/">Українська</option>
+            <option value="../pl/">Polski</option>
+            <option value="../cs/">Čeština</option>
+            <option value="../ro/">Română</option>
+            <option value="../el/">Ελληνικά</option>
+            <option value="../hu/">Magyar</option>
+            <option value="../sv/">Svenska</option>
+            <option value="../tr/">Türkçe</option>
+            <option value="../ar/">العربية</option>
+            <option value="../he/">עברית</option>
+            <option value="../fa/">فارسی</option>
+            <option value="../ur/">اردو</option>
+            <option value="../zh-CN/">简体中文</option>
+            <option value="../zh-TW/">繁體中文</option>
+            <option value="../ja/">日本語</option>
+            <option value="../ko/">한국어</option>
+            <option value="../hi/">हिन्दी</option>
+            <option value="../th/">ไทย</option>
+            <option value="../id/">Bahasa Indonesia</option>
+            <option value="../vi/">Tiếng Việt</option>
+          </select>
+        </label>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <img class="hero-logo" src="../assets/sashimi-mark.svg" alt="Logo do SaSHimi" />
+        <p class="eyebrow">Tauri · Rust · React · SSH</p>
+        <h1>Administre as suas máquinas<br />como um chef.</h1>
+        <p class="lead">
+          Inventário SSH, comandos batch, gestão de sudo, agendamentos, chaves, snippets e ficheiros remotos numa consola desktop só sua. Tudo local, nada passa por servidor intermédio.
+        </p>
+        <div class="cta">
+          <a class="button primary" href="#instalacao">Instalar</a>
+          <a class="button" href="docs/">Ler a documentação</a>
+          <a class="button" href="https://github.com/hengueier/sashimi">Ver no GitHub</a>
+        </div>
+
+        <pre class="terminal"><span class="prompt">$</span> sashimi --check prod-*
+<span class="ok">✔</span> prod-web-01     online · 42 ms
+<span class="ok">✔</span> prod-db-01      online · 87 ms
+<span class="warn">▲</span> prod-cache-01   sudo expira em 12m
+<span class="prompt">$</span> <span class="cursor">▌</span></pre>
+      </section>
+
+      <section id="features">
+        <h2>O dia a dia de infra num só lugar</h2>
+        <p class="section-lead">
+          Feito para quem vive entre terminais, chaves e servidores baseados em Debian.
+        </p>
+        <div class="grid">
+          <article class="card">
+            <span class="icon">[ssh]</span>
+            <h3>Inventário de máquinas</h3>
+            <p>Registe hosts com tags, notas e estado online/offline com latência.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[config]</span>
+            <h3>Importa ~/.ssh/config</h3>
+            <p>Resolve blocos por prefixo, wildcards, negações e Include como o OpenSSH.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[run]</span>
+            <h3>Comandos em lote</h3>
+            <p>Execute em várias máquinas em paralelo com saída ao vivo e cancelamento.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[sudo]</span>
+            <h3>Sudo sob controlo</h3>
+            <p>Conceda/revogue o sudo e agende a revogação automática por tempo.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[cron]</span>
+            <h3>Agendamentos remotos</h3>
+            <p>Comandos pontuais via systemd que correm mesmo com a app fechada.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[keys]</span>
+            <h3>Chaves SSH</h3>
+            <p>Gere, teste, instale em hosts e apague chaves com proteção de utilização.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[sftp]</span>
+            <h3>Arquivos remotos</h3>
+            <p>Navegue, edite, envie, descarregue e organize ficheiros via SFTP sem sair da consola.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[audit]</span>
+            <h3>Auditoria local</h3>
+            <p>Histórico das operações privilegiadas, com segredos fora do banco.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="instalacao">
+        <h2>Instalação</h2>
+        <p class="section-lead">
+          Linux Debian-based (Debian 12+, Ubuntu 22.04/24.04). Instale através do repositório APT ou descarregue os artefactos em Releases.
+        </p>
+        <div class="card">
+          <h3>Debian/Ubuntu via APT</h3>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
+sudo apt update
+sudo apt install sashimi</code></pre>
+          <p class="muted" style="margin-top: 12px">
+            Repositório assinado pela chave SaSHimi Arquivo · impressão digital <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>. Atualize com <code>sudo apt update &amp;&amp; sudo apt upgrade</code>.
+          </p>
+        </div>
+        <div class="install-grid" style="margin-top: 14px">
+          <div class="card">
+            <h3>.deb directo (Debian/Ubuntu)</h3>
+            <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb</code></pre>
+          </div>
+          <div class="card">
+            <h3>AppImage</h3>
+            <pre><code>chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
+./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+          </div>
+        </div>
+        <p class="muted">
+          Comunicados em <a href="https://github.com/hengueier/sashimi/releases/latest">github.com/hengueier/sashimi/releases</a>.
+        </p>
+      </section>
+
+      <section class="support" id="apoie">
+        <h2>Apoie o projeto</h2>
+        <p>
+          O SaSHimi é gratuito e open source. Se ele lhe poupar tempo, considere apoiar o desenvolvimento através do GitHub Sponsors.
+        </p>
+        <div class="cta" style="margin-top: 0">
+          <a
+            class="button primary"
+            href="https://github.com/sponsors/hengueier"
+            target="_blank"
+            rel="noopener"
+          >
+            Apoiar no GitHub Sponsors 💖
+          </a>
+          <a
+            class="button"
+            href="https://github.com/hengueier/sashimi"
+            target="_blank"
+            rel="noopener"
+          >
+            Deixar uma estrela ⭐
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="https://github.com/hengueier/sashimi">GitHub</a> ·
+      <a href="docs/">Documentação</a>
+    </footer>
+  </body>
+</html>

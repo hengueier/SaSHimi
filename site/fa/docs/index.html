@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مستندات · SaSHimi</title>
+    <meta name="description" content="راهنمای استفاده SaSHimi: موجودی SSH، runner، sudo، برنامه‌ها، کلیدها، قطعه‌ها و SFTP." />
+    <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
+    <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
+    <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
+    <link rel="alternate" hreflang="es-ES" href="https://hengueier.github.io/sashimi/es-ES/docs/" />
+    <link rel="alternate" hreflang="es-MX" href="https://hengueier.github.io/sashimi/es-MX/docs/" />
+    <link rel="alternate" hreflang="es-AR" href="https://hengueier.github.io/sashimi/es-AR/docs/" />
+    <link rel="alternate" hreflang="es-CO" href="https://hengueier.github.io/sashimi/es-CO/docs/" />
+    <link rel="alternate" hreflang="es-CL" href="https://hengueier.github.io/sashimi/es-CL/docs/" />
+    <link rel="alternate" hreflang="es-419" href="https://hengueier.github.io/sashimi/es-419/docs/" />
+    <link rel="alternate" hreflang="fr" href="https://hengueier.github.io/sashimi/fr/docs/" />
+    <link rel="alternate" hreflang="de" href="https://hengueier.github.io/sashimi/de/docs/" />
+    <link rel="alternate" hreflang="it" href="https://hengueier.github.io/sashimi/it/docs/" />
+    <link rel="alternate" hreflang="nl" href="https://hengueier.github.io/sashimi/nl/docs/" />
+    <link rel="alternate" hreflang="ru" href="https://hengueier.github.io/sashimi/ru/docs/" />
+    <link rel="alternate" hreflang="uk" href="https://hengueier.github.io/sashimi/uk/docs/" />
+    <link rel="alternate" hreflang="pl" href="https://hengueier.github.io/sashimi/pl/docs/" />
+    <link rel="alternate" hreflang="cs" href="https://hengueier.github.io/sashimi/cs/docs/" />
+    <link rel="alternate" hreflang="ro" href="https://hengueier.github.io/sashimi/ro/docs/" />
+    <link rel="alternate" hreflang="el" href="https://hengueier.github.io/sashimi/el/docs/" />
+    <link rel="alternate" hreflang="hu" href="https://hengueier.github.io/sashimi/hu/docs/" />
+    <link rel="alternate" hreflang="sv" href="https://hengueier.github.io/sashimi/sv/docs/" />
+    <link rel="alternate" hreflang="tr" href="https://hengueier.github.io/sashimi/tr/docs/" />
+    <link rel="alternate" hreflang="ar" href="https://hengueier.github.io/sashimi/ar/docs/" />
+    <link rel="alternate" hreflang="he" href="https://hengueier.github.io/sashimi/he/docs/" />
+    <link rel="alternate" hreflang="fa" href="https://hengueier.github.io/sashimi/fa/docs/" />
+    <link rel="alternate" hreflang="ur" href="https://hengueier.github.io/sashimi/ur/docs/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hengueier.github.io/sashimi/zh-CN/docs/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://hengueier.github.io/sashimi/zh-TW/docs/" />
+    <link rel="alternate" hreflang="ja" href="https://hengueier.github.io/sashimi/ja/docs/" />
+    <link rel="alternate" hreflang="ko" href="https://hengueier.github.io/sashimi/ko/docs/" />
+    <link rel="alternate" hreflang="hi" href="https://hengueier.github.io/sashimi/hi/docs/" />
+    <link rel="alternate" hreflang="th" href="https://hengueier.github.io/sashimi/th/docs/" />
+    <link rel="alternate" hreflang="id" href="https://hengueier.github.io/sashimi/id/docs/" />
+    <link rel="alternate" hreflang="vi" href="https://hengueier.github.io/sashimi/vi/docs/" />
+    <link rel="alternate" hreflang="x-default" href="https://hengueier.github.io/sashimi/docs/" />
+    <link rel="canonical" href="https://hengueier.github.io/sashimi/fa/docs/" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../../assets/sashimi-mark.svg" alt="" />
+        SaSHimi
+      </a>
+      <nav>
+        <a href="../">شروع کنید</a>
+        <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">پشتیبانی کنید</a>
+        <label class="lang-switcher">
+          <span class="visually-hidden">زبان</span>
+          <select aria-label="زبان" onchange="location.href=this.value">
+            <option value="../../docs/">Português (Brasil)</option>
+            <option value="../../pt-PT/docs/">Português (Portugal)</option>
+            <option value="../../en/docs/">English</option>
+            <option value="../../es-ES/docs/">Español (España)</option>
+            <option value="../../es-MX/docs/">Español (México)</option>
+            <option value="../../es-AR/docs/">Español (Argentina)</option>
+            <option value="../../es-CO/docs/">Español (Colombia)</option>
+            <option value="../../es-CL/docs/">Español (Chile)</option>
+            <option value="../../es-419/docs/">Español (Latinoamérica)</option>
+            <option value="../../fr/docs/">Français</option>
+            <option value="../../de/docs/">Deutsch</option>
+            <option value="../../it/docs/">Italiano</option>
+            <option value="../../nl/docs/">Nederlands</option>
+            <option value="../../ru/docs/">Русский</option>
+            <option value="../../uk/docs/">Українська</option>
+            <option value="../../pl/docs/">Polski</option>
+            <option value="../../cs/docs/">Čeština</option>
+            <option value="../../ro/docs/">Română</option>
+            <option value="../../el/docs/">Ελληνικά</option>
+            <option value="../../hu/docs/">Magyar</option>
+            <option value="../../sv/docs/">Svenska</option>
+            <option value="../../tr/docs/">Türkçe</option>
+            <option value="../../ar/docs/">العربية</option>
+            <option value="../../he/docs/">עברית</option>
+            <option value="../../fa/docs/" selected>فارسی</option>
+            <option value="../../ur/docs/">اردو</option>
+            <option value="../../zh-CN/docs/">简体中文</option>
+            <option value="../../zh-TW/docs/">繁體中文</option>
+            <option value="../../ja/docs/">日本語</option>
+            <option value="../../ko/docs/">한국어</option>
+            <option value="../../hi/docs/">हिन्दी</option>
+            <option value="../../th/docs/">ไทย</option>
+            <option value="../../id/docs/">Bahasa Indonesia</option>
+            <option value="../../vi/docs/">Tiếng Việt</option>
+          </select>
+        </label>
+      </nav>
+    </header>
+
+    <main class="docs-layout">
+      <nav class="docs-nav" aria-label="بخش های اسناد و مدارک">
+        <strong>مستندات</strong>
+        <a href="#instalacao">نصب و راه اندازی</a>
+        <a href="#primeiro-host">میزبان اول</a>
+        <a href="#ssh-config">واردات ~/.ssh/config</a>
+        <a href="#runner">اعدام ها</a>
+        <a href="#usuarios">کاربران و sudo</a>
+        <a href="#agendamentos">قرار ملاقات ها</a>
+        <a href="#chaves">کلیدهای SSH</a>
+        <a href="#snippets">تکه ها</a>
+        <a href="#arquivos">فایل ها (SFTP)</a>
+        <a href="#seguranca">امنیت</a>
+        <a href="#fonte">کامپایل از منبع</a>
+      </nav>
+
+      <article class="prose">
+        <h1>مستندات</h1>
+        <p>
+          SaSHimi یک کنسول رومیزی لینوکس برای مدیریت ماشین‌های مبتنی بر دبیان از طریق SSH است. این صفحه جریان روزانه را پوشش می دهد. مشارکت و قراردادهای داخلی در <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> مخزن موجود است.
+        </p>
+
+        <h2 id="instalacao">نصب و راه اندازی</h2>
+        <h3>مخزن APT (توصیه می شود)</h3>
+        <p>
+          کلید عمومی و مخزن امضا شده SaSHimi را اضافه کنید. سپس با خود APT نصب و آپدیت کنید.
+        </p>
+        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
+sudo apt update
+sudo apt install sashimi
+sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        <p>
+          مخزن با کلید SaSHimi آرشیو، اثر انگشت <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code> امضا شده است.
+        </p>
+
+        <h3>دانلود مستقیم</h3>
+        <p><code>.deb</code> یا AppImage را از صفحه نسخه‌ها دانلود کنید.</p>
+        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+
+chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
+./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        <p>الزامات: لینوکس با WebKitGTK 4.1 (.deb وابستگی ها را حل می کند) و <code>openssh-client</code>.</p>
+
+        <h2 id="primeiro-host">میزبان اول</h2>
+        <ol>
+          <li><strong>Machines</strong> را باز کنید و روی <strong>ماشین جدید</strong> کلیک کنید.</li>
+          <li>نام مستعار، میزبان (IP یا دامنه)، پورت، کاربر SSH و روش احراز هویت را وارد کنید.</li>
+          <li>برای کلید، یک یا چند فایل کلیدی (یکی در هر خط) را فهرست کنید یا برای استفاده از <code>ssh-agent</code> خالی بگذارید.</li>
+          <li>روی نام دستگاه کلیک کنید تا جزئیات باز شود. برگه های کاربران، فایل ها و برنامه ها وجود دارد.</li>
+        </ol>
+        <p>
+          پانل وضعیت سمت راست هنگام ورود به سیستم و هر 30 ثانیه اتصال را بررسی می کند. کلید میزبان در اولین دسترسی قابل اعتماد است و در اتصالات بعدی مقایسه می شود.
+        </p>
+
+        <h2 id="ssh-config">واردات <code>~/.ssh/config</code></h2>
+        <p>
+          در <strong>Machines → Import</strong>، برنامه <code>~/.ssh/config</code> شما را می خواند و هر نام مستعار مشخص را با معنای OpenSSH حل می کند:
+        </p>
+        <ul>
+          <li>بلوک‌های پیشوند/کارت عام (<code>Host prod-*</code>) برای میزبان‌های منطبق اعمال می‌شوند.</li>
+          <li>اولین مقدار بدست آمده برنده است (ترتیب فایل مهم است)، مانند <code>ssh</code>.</li>
+          <li><code>Include</code> به صورت بازگشتی، با glob دنبال می‌شود.</li>
+          <li><code>Match</code> بلوک نادیده گرفته می شود.</li>
+        </ul>
+        <p>انتخاب کنید چه چیزی وارد شود. ورودی های موجود در موجودی به صورت "از قبل وجود دارد" ظاهر می شوند.</p>
+
+        <h2 id="runner">اعدام ها</h2>
+        <p>
+          یک یا چند ماشین را انتخاب کنید، دستور را بنویسید و اجرا کنید. خروجی به صورت زنده توسط میزبان، با کد خروج، مدت زمان و لغو پخش می شود. حداکثر 4 هاست به صورت موازی اجرا می شوند.
+        </p>
+        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <p>همچنین می توانید یک قطعه ذخیره شده را در قسمت فرمان بارگذاری کنید.</p>
+
+        <h2 id="usuarios">کاربران و sudo</h2>
+        <p>
+          برگه <strong>کاربران</strong> حساب‌های انسانی میزبان (UID ≥ 1000، پوسته ورود به سیستم) را با گروه‌ها و وضعیت واقعی sudo (<code>sudo -l -U</code>) فهرست می‌کند.
+        </p>
+        <ul>
+          <li><strong>اعطا/لغو</strong>: گروه <code>sudo</code> را از طریق <code>gpasswd</code> تغییر می‌دهد. برای جلسات جدید معتبر است.</li>
+          <li><strong>Sudo برای زمان</strong>: اکنون اعطا کنید و لغو را با یک تایمر سیستمی دائمی در میزبان برنامه‌ریزی کنید، که حتی با بسته شدن برنامه منقضی می‌شود و از راه‌اندازی مجدد باقی می‌ماند.</li>
+          <li>لغو دستی نیز تایمر معلق را حذف می کند.</li>
+        </ul>
+        <div class="note">
+          عملیات ممتاز از رمز عبور sudo میزبان استفاده می کند که در کلید سیستم ذخیره شده است (برگه نمای کلی → Sudo Credential). هرگز به argv، پایگاه داده یا لاگ نمی رود.
+        </div>
+
+        <h2 id="agendamentos">قرار ملاقات ها</h2>
+        <p>
+          در برگه <strong>زمان‌بندی‌ها</strong>، فرمان خاصی را برای اجرا در دستگاه برنامه‌ریزی می‌کنید. این کار توسط systemd به‌عنوان کاربر سرپرست میزبان، با ماندگاری اجرا می‌شود (اگر دستگاه خاموش بود، هنگام روشن شدن اجرا می‌شود). می‌توانید گزارش‌ها را مشاهده کنید، اکنون اجرا کنید و لغو کنید.
+        </p>
+        <div class="note">
+          دستورات برنامه ریزی شده ای که به امتیاز نیاز دارند فقط با <code>sudo -n</code> (NOPASSWD) کار می کنند، زیرا هیچ تعاملی برای وارد کردن رمز عبور وجود ندارد.
+        </div>
+
+        <h2 id="chaves">کلیدهای SSH</h2>
+        <p>
+          صفحه <strong>کلیدهای SSH</strong> کلیدهای <code>~/.ssh</code> را فهرست می‌کند، اثر انگشت و دستگاه‌هایی که در آنها استفاده می‌شوند را نشان می‌دهد. اقدامات:
+        </p>
+        <ul>
+          <li><strong>ایجاد</strong> یک جفت ed25519 (بدون عبارت عبور).</li>
+          <li>کلید عمومی را <strong>کپی</strong> کنید.</li>
+          <li>کلید را روی یک میزبان خاص <strong>آزمایش</strong> کنید.</li>
+          <li><strong>نصب</strong> روی یک یا چند ماشین (idempotent autorized_keys، مجوزهای 700/600).</li>
+          <li><strong>حذف</strong>، فقط در صورتی که هیچ میزبانی از آن استفاده نمی‌کند.</li>
+        </ul>
+
+        <h2 id="snippets">تکه ها</h2>
+        <p>
+          دستورات مکرر را با نام و دستور ذخیره کنید. در runner، انتخابگر قطعه، فیلد فرمان را برای ویرایش قبل از اجرا پر می کند.
+        </p>
+
+        <h2 id="arquivos">فایل ها (SFTP)</h2>
+        <p>
+          در جزئیات میزبان، برگه <strong>Files</strong> سیستم راه دور را از طریق SFTP پیمایش می کند: خرده نان، فهرست بندی با اندازه ها، ایجاد پوشه ها و فایل ها، ارسال با پیشرفت، دانلود، تغییر نام و حذف با تأیید. باز کردن یک فایل ویرایشگر را نشان می دهد. ذخیره محتوا را بازنویسی می کند. فایل های بیش از 512 کیلوبایت در ویرایشگر باز نمی شوند.
+        </p>
+
+        <h2 id="seguranca">امنیت</h2>
+        <ul>
+          <li>رمزهای عبور (SSH و sudo) در کلیدهای سیستم قرار دارند، هرگز در SQLite.</li>
+          <li>کلیدهای میزبان بررسی می شوند (TOFU) و عدم تطابق اتصال را مسدود می کند.</li>
+          <li>رمز عبور Sudo از طریق stdin ارسال می شود و پس از استفاده از حافظه بازنشانی می شود.</li>
+          <li>عملیات ممتاز در ممیزی محلی ثبت می شود (تنظیمات → حسابرسی).</li>
+          <li>بانک محلی در <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code> است.</li>
+        </ul>
+
+        <h2 id="fonte">کامپایل از منبع</h2>
+        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+  libayatana-appindicator3-dev librsvg2-dev openssh-client
+npm install
+npm run tauri dev
+npm run tauri build</code></pre>
+        <p>
+          در <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a> کد کنید. مشارکت پذیرفته می شود: ابتدا <code>AGENTS.md</code> و <code>docs/</code> را بخوانید.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="../">شروع کنید</a> ·
+      <a href="https://github.com/sponsors/hengueier">پشتیبانی کنید</a>
+    </footer>
+  </body>
+</html>

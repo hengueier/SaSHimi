@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SaSHimi · sysadmins کے لیے SSH کنسول</title>
+    <meta name="description" content="ڈیسک ٹاپ کنسول ڈیبین پر مبنی مشینوں کو SSH کے ذریعے ایڈمنسٹر کرنے کے لیے: انوینٹری، بیچ کمانڈز، sudo، شیڈولز، کیز، اسنیپٹس اور SFTP۔" />
+    <link rel="icon" type="image/svg+xml" href="../assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="../assets/style.css" />
+    <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/" />
+    <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/" />
+    <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/" />
+    <link rel="alternate" hreflang="es-ES" href="https://hengueier.github.io/sashimi/es-ES/" />
+    <link rel="alternate" hreflang="es-MX" href="https://hengueier.github.io/sashimi/es-MX/" />
+    <link rel="alternate" hreflang="es-AR" href="https://hengueier.github.io/sashimi/es-AR/" />
+    <link rel="alternate" hreflang="es-CO" href="https://hengueier.github.io/sashimi/es-CO/" />
+    <link rel="alternate" hreflang="es-CL" href="https://hengueier.github.io/sashimi/es-CL/" />
+    <link rel="alternate" hreflang="es-419" href="https://hengueier.github.io/sashimi/es-419/" />
+    <link rel="alternate" hreflang="fr" href="https://hengueier.github.io/sashimi/fr/" />
+    <link rel="alternate" hreflang="de" href="https://hengueier.github.io/sashimi/de/" />
+    <link rel="alternate" hreflang="it" href="https://hengueier.github.io/sashimi/it/" />
+    <link rel="alternate" hreflang="nl" href="https://hengueier.github.io/sashimi/nl/" />
+    <link rel="alternate" hreflang="ru" href="https://hengueier.github.io/sashimi/ru/" />
+    <link rel="alternate" hreflang="uk" href="https://hengueier.github.io/sashimi/uk/" />
+    <link rel="alternate" hreflang="pl" href="https://hengueier.github.io/sashimi/pl/" />
+    <link rel="alternate" hreflang="cs" href="https://hengueier.github.io/sashimi/cs/" />
+    <link rel="alternate" hreflang="ro" href="https://hengueier.github.io/sashimi/ro/" />
+    <link rel="alternate" hreflang="el" href="https://hengueier.github.io/sashimi/el/" />
+    <link rel="alternate" hreflang="hu" href="https://hengueier.github.io/sashimi/hu/" />
+    <link rel="alternate" hreflang="sv" href="https://hengueier.github.io/sashimi/sv/" />
+    <link rel="alternate" hreflang="tr" href="https://hengueier.github.io/sashimi/tr/" />
+    <link rel="alternate" hreflang="ar" href="https://hengueier.github.io/sashimi/ar/" />
+    <link rel="alternate" hreflang="he" href="https://hengueier.github.io/sashimi/he/" />
+    <link rel="alternate" hreflang="fa" href="https://hengueier.github.io/sashimi/fa/" />
+    <link rel="alternate" hreflang="ur" href="https://hengueier.github.io/sashimi/ur/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hengueier.github.io/sashimi/zh-CN/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://hengueier.github.io/sashimi/zh-TW/" />
+    <link rel="alternate" hreflang="ja" href="https://hengueier.github.io/sashimi/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://hengueier.github.io/sashimi/ko/" />
+    <link rel="alternate" hreflang="hi" href="https://hengueier.github.io/sashimi/hi/" />
+    <link rel="alternate" hreflang="th" href="https://hengueier.github.io/sashimi/th/" />
+    <link rel="alternate" hreflang="id" href="https://hengueier.github.io/sashimi/id/" />
+    <link rel="alternate" hreflang="vi" href="https://hengueier.github.io/sashimi/vi/" />
+    <link rel="alternate" hreflang="x-default" href="https://hengueier.github.io/sashimi/" />
+    <link rel="canonical" href="https://hengueier.github.io/sashimi/ur/" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="../assets/sashimi-mark.svg" alt="" />
+        SaSHimi
+      </a>
+      <nav>
+        <a href="docs/">دستاویزات</a>
+        <a href="https://github.com/hengueier/sashimi">گٹ ہب</a>
+        <a href="#apoie">حمایت</a>
+        <label class="lang-switcher">
+          <span class="visually-hidden">زبان</span>
+          <select aria-label="زبان" onchange="location.href=this.value">
+            <option value="../">Português (Brasil)</option>
+            <option value="../pt-PT/">Português (Portugal)</option>
+            <option value="../en/">English</option>
+            <option value="../es-ES/">Español (España)</option>
+            <option value="../es-MX/">Español (México)</option>
+            <option value="../es-AR/">Español (Argentina)</option>
+            <option value="../es-CO/">Español (Colombia)</option>
+            <option value="../es-CL/">Español (Chile)</option>
+            <option value="../es-419/">Español (Latinoamérica)</option>
+            <option value="../fr/">Français</option>
+            <option value="../de/">Deutsch</option>
+            <option value="../it/">Italiano</option>
+            <option value="../nl/">Nederlands</option>
+            <option value="../ru/">Русский</option>
+            <option value="../uk/">Українська</option>
+            <option value="../pl/">Polski</option>
+            <option value="../cs/">Čeština</option>
+            <option value="../ro/">Română</option>
+            <option value="../el/">Ελληνικά</option>
+            <option value="../hu/">Magyar</option>
+            <option value="../sv/">Svenska</option>
+            <option value="../tr/">Türkçe</option>
+            <option value="../ar/">العربية</option>
+            <option value="../he/">עברית</option>
+            <option value="../fa/">فارسی</option>
+            <option value="../ur/" selected>اردو</option>
+            <option value="../zh-CN/">简体中文</option>
+            <option value="../zh-TW/">繁體中文</option>
+            <option value="../ja/">日本語</option>
+            <option value="../ko/">한국어</option>
+            <option value="../hi/">हिन्दी</option>
+            <option value="../th/">ไทย</option>
+            <option value="../id/">Bahasa Indonesia</option>
+            <option value="../vi/">Tiếng Việt</option>
+          </select>
+        </label>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <img class="hero-logo" src="../assets/sashimi-mark.svg" alt="SaSHimi لوگو" />
+        <p class="eyebrow">Tauri · Rust · React · SSH</p>
+        <h1>اپنی مشینوں کا نظم کریں۔<br />ایک شیف کی طرح.</h1>
+        <p class="lead">
+          آپ کے اپنے ڈیسک ٹاپ کنسول میں SSH انوینٹری، بیچ کمانڈز، sudo مینجمنٹ، شیڈولز، کیز، اسنیپٹس اور ریموٹ فائلز۔ سب کچھ مقامی ہے، کچھ بھی درمیانی سرور کے ذریعے نہیں جاتا ہے۔
+        </p>
+        <div class="cta">
+          <a class="button primary" href="#instalacao">انسٹال کریں۔</a>
+          <a class="button" href="docs/">دستاویزات پڑھیں</a>
+          <a class="button" href="https://github.com/hengueier/sashimi">GitHub پر دیکھیں</a>
+        </div>
+
+        <pre class="terminal"><span class="prompt">$</span> sashimi --check prod-*
+<span class="ok">✔</span> prod-web-01     online · 42 ms
+<span class="ok">✔</span> prod-db-01      online · 87 ms
+<span class="warn">▲</span> prod-cache-01   sudo 12m میں ختم ہوجاتا ہے۔
+<span class="prompt">$</span> <span class="cursor">▌</span></pre>
+      </section>
+
+      <section id="features">
+        <h2>روزمرہ کی زندگی انفرا میں ایک جگہ پر</h2>
+        <p class="section-lead">
+          ان لوگوں کے لیے بنایا گیا جو ٹرمینلز، کیز اور ڈیبین پر مبنی سرورز کے درمیان رہتے ہیں۔
+        </p>
+        <div class="grid">
+          <article class="card">
+            <span class="icon">[ssh]</span>
+            <h3>مشین کی انوینٹری</h3>
+            <p>ٹیگز، نوٹس اور تاخیر کے ساتھ آن لائن/آف لائن اسٹیٹس کے ساتھ میزبانوں کو رجسٹر کریں۔</p>
+          </article>
+          <article class="card">
+            <span class="icon">[config]</span>
+            <h3>درآمد کریں ~/.ssh/config</h3>
+            <p>بلاکس کو پریفکس، وائلڈ کارڈز، نفی اور انکلوڈ جیسے اوپن ایس ایس ایچ کے ذریعے حل کرتا ہے۔</p>
+          </article>
+          <article class="card">
+            <span class="icon">[run]</span>
+            <h3>بیچ کے احکامات</h3>
+            <p>لائیو آؤٹ پٹ اور کینسلیشن کے ساتھ متوازی متعدد مشینوں پر چلائیں۔</p>
+          </article>
+          <article class="card">
+            <span class="icon">[sudo]</span>
+            <h3>سوڈو کنٹرول میں ہے۔</h3>
+            <p>سوڈو کو گرانٹ/منسوخ کریں اور وقت کے مطابق خودکار منسوخی کا شیڈول بنائیں۔</p>
+          </article>
+          <article class="card">
+            <span class="icon">[cron]</span>
+            <h3>دور دراز ملاقاتیں</h3>
+            <p>systemd کے ذریعے مخصوص کمانڈز جو ایپ کے بند ہونے پر بھی چلتی ہیں۔</p>
+          </article>
+          <article class="card">
+            <span class="icon">[keys]</span>
+            <h3>SSH کیز</h3>
+            <p>استعمال سے محفوظ کیز بنائیں، ٹیسٹ کریں، میزبانوں پر انسٹال کریں اور حذف کریں۔</p>
+          </article>
+          <article class="card">
+            <span class="icon">[sftp]</span>
+            <h3>ریموٹ فائلیں۔</h3>
+            <p>کنسول چھوڑے بغیر SFTP کے ذریعے فائلوں کو براؤز کریں، ان میں ترمیم کریں، بھیجیں، ڈاؤن لوڈ کریں اور ترتیب دیں۔</p>
+          </article>
+          <article class="card">
+            <span class="icon">[audit]</span>
+            <h3>مقامی آڈٹ</h3>
+            <p>مراعات یافتہ آپریشنز کی تاریخ، بینک کے باہر راز کے ساتھ۔</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="instalacao">
+        <h2>تنصیب</h2>
+        <p class="section-lead">
+          ڈیبین پر مبنی لینکس (Debian 12+، Ubuntu 22.04/24.04)۔ اے پی ٹی ریپوزٹری سے انسٹال کریں یا ریلیز سے نمونے ڈاؤن لوڈ کریں۔
+        </p>
+        <div class="card">
+          <h3>APT کے ذریعے Debian/Ubuntu</h3>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
+sudo apt update
+sudo apt install sashimi</code></pre>
+          <p class="muted" style="margin-top: 12px">
+            کلید کے ذریعہ دستخط شدہ ذخیرہ SaSHimi آرکائیو · فنگر پرنٹ <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>۔ <code>sudo apt update &amp;&amp; sudo apt upgrade</code> کے ساتھ اپ ڈیٹ کریں۔
+          </p>
+        </div>
+        <div class="install-grid" style="margin-top: 14px">
+          <div class="card">
+            <h3>براہ راست .deb (Debian/Ubuntu)</h3>
+            <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb</code></pre>
+          </div>
+          <div class="card">
+            <h3>ایپ امیج</h3>
+            <pre><code>chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
+./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+          </div>
+        </div>
+        <p class="muted">
+          <a href="https://github.com/hengueier/sashimi/releases/latest">github.com/hengueier/sashimi/releases</a> پر ریلیز۔
+        </p>
+      </section>
+
+      <section class="support" id="apoie">
+        <h2>منصوبے کی حمایت کریں۔</h2>
+        <p>
+          SaSHimi مفت اور اوپن سورس ہے۔ اگر یہ آپ کا وقت بچاتا ہے، تو GitHub اسپانسرز کے ذریعے ترقی کی حمایت کرنے پر غور کریں۔
+        </p>
+        <div class="cta" style="margin-top: 0">
+          <a
+            class="button primary"
+            href="https://github.com/sponsors/hengueier"
+            target="_blank"
+            rel="noopener"
+          >
+            GitHub اسپانسرز پر سپورٹ 💖
+          </a>
+          <a
+            class="button"
+            href="https://github.com/hengueier/sashimi"
+            target="_blank"
+            rel="noopener"
+          >
+            ایک ستارہ چھوڑیں ⭐
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="https://github.com/hengueier/sashimi">گٹ ہب</a> ·
+      <a href="docs/">دستاویزی</a>
+    </footer>
+  </body>
+</html>
