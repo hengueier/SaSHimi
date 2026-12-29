@@ -6,8 +6,9 @@ import { EmptyState } from "@/ui/EmptyState/EmptyState";
 import { changeLocale } from "@/i18n";
 import { defaultLocale, formatDateTime, locales, normalizeLocale } from "@/i18n/locales";
 import { errorMessage } from "@/lib/ipc";
-import { useAuditEvents } from "./api";
+import type { AuditEvent } from "@/lib/types";
 import styles from "./SettingsPage.module.scss";
+import { useAuditEvents } from "./api";
 
 export function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -78,7 +79,7 @@ export function SettingsPage() {
 
         {events.data && events.data.length > 0 && (
           <ul className={styles.eventList}>
-            {events.data.map((event) => (
+            {events.data.map((event: AuditEvent) => (
               <li key={event.id} className={styles.event}>
                 <Badge tone="accent">{event.action}</Badge>
                 <span className={styles.target}>{event.target}</span>

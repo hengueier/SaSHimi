@@ -69,7 +69,7 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
 
         <div className={styles.footer}>
           <div className={styles.footerMeta}>
-            <span className={styles.version}>v0.1.0</span>
+            <span className={styles.version}>v0.1.3</span>
             {!isTauri() && <span className={styles.demo}>{t("app.demo_mode")}</span>}
           </div>
           <select

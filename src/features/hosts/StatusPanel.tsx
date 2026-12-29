@@ -14,8 +14,44 @@ type HostStatus =
   | { state: "online"; latencyMs: number }
   | { state: "offline"; error: string };
 
-const CONCURRENCY = 4;
-const REFRESH_INTERVAL_MS = 30_000;
+const DEFAULT_CONCURRENCY = 2;
+const DEFAULT_REFRESH_INTERVAL_MS = 120_000; // 2 minutes
+
+const STATUS_PANEL_STORAGE_KEY = "sashimi:status-panel";
+
+interface StatusPanelConfig {
+  concurrency: number;
+  refreshIntervalMs: number;
+}
+
+export function useStatusPanelConfig(): StatusPanelConfig {
+  const stored = localStorage.getItem(STATUS_PANEL_STORAGE_KEY);
+  let parsed: StatusPanelConfig;
+  try {
+    parsed = stored ? JSON.parse(stored) : {};
+    if (typeof parsed.concurrency !== "number" || parsed.concurrency < 1) {
+      parsed.concurrency = DEFAULT_CONCURRENCY;
+    }
+    if (
+      typeof parsed.refreshIntervalMs !== "number" ||
+      parsed.refreshIntervalMs < 1000
+    ) {
+      parsed.refreshIntervalMs = DEFAULT_REFRESH_INTERVAL_MS;
+    }
+  } catch {
+    parsed = {
+      concurrency: DEFAULT_CONCURRENCY,
+      refreshIntervalMs: DEFAULT_REFRESH_INTERVAL_MS,
+    };
+  }
+  // persist back the validated values
+  try {
+    localStorage.setItem(STATUS_PANEL_STORAGE_KEY, JSON.stringify(parsed));
+  } catch {
+    // ignore storage errors
+  }
+  return parsed;
+}
 
 interface StatusPanelProps {
   hosts: Host[];
@@ -28,6 +64,8 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
   const [statuses, setStatuses] = useState<Record<string, HostStatus>>({});
   const [running, setRunning] = useState(false);
   const runningRef = useRef(false);
+
+  const { concurrency, refreshIntervalMs } = useStatusPanelConfig();
 
   const update = useCallback((id: string, status: HostStatus) => {
     setStatuses((current) => ({ ...current, [id]: status }));
@@ -52,7 +90,9 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
     setRunning(true);
 
     const queue = [...hosts];
-    const workers = Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
+    const workers = Array.from({
+      length: Math.min(concurrency, queue.length),
+    }, async () => {
       for (let host = queue.shift(); host; host = queue.shift()) {
         await checkHost(host);
       }
@@ -65,7 +105,7 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
       setRunning(false);
       void queryClient.invalidateQueries({ queryKey: hostsKey });
     }
-  }, [hosts, checkHost, queryClient]);
+  }, [hosts, checkHost, queryClient, concurrency]);
 
   const checkAllRef = useRef(checkAll);
   useEffect(() => {
@@ -74,14 +114,15 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
 
   const hostIdsKey = useMemo(() => hosts.map((host) => host.id).join(","), [hosts]);
 
+
   useEffect(() => {
     if (!hostIdsKey) return;
     void checkAllRef.current();
     const timer = window.setInterval(() => {
       void checkAllRef.current();
-    }, REFRESH_INTERVAL_MS);
+    }, refreshIntervalMs);
     return () => window.clearInterval(timer);
-  }, [hostIdsKey]);
+  }, [hostIdsKey, refreshIntervalMs]);
 
   async function recheck(host: Host) {
     await checkHost(host);
