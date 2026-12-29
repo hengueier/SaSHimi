@@ -68,7 +68,7 @@ pub async fn get_disk_usage(
     let host = state.inventory.get_host(&id)?;
 
     // Acquire permit from the shared demand pool (max 2 concurrent)
-    let permit = state.inner().demand_pool.acquire().await?;
+    let permit = state.inner().demand_pool.acquire().await.map_err(|e| CommandError::new(format!("failed to acquire disk permit: {e}")))?;
 
     let auth = build_auth(&app, &host)?;
     let target = build_target(&host);
