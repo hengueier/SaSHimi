@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import i18n from "@/i18n";
 import { mockInvoke } from "./mockInventory";
 
 export function isTauri(): boolean {
@@ -17,5 +18,5 @@ export function errorMessage(error: unknown): string {
   if (error && typeof error === "object" && "message" in error) {
     return String((error as { message: unknown }).message);
   }
-  return "Erro inesperado";
+  return i18n.t("common.unexpected_error");
 }

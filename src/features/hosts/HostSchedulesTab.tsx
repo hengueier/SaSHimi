@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CalendarClock, FileText, Play, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
@@ -19,7 +20,12 @@ import styles from "./HostSchedulesTab.module.scss";
 
 const PRESETS = [5, 15, 60];
 
+function jobDisplayName(job: RemoteJob): string {
+  return job.name || job.id.slice(0, 8);
+}
+
 export function HostSchedulesTab({ hostId }: { hostId: string }) {
+  const { t } = useTranslation();
   const jobs = useRemoteJobs(hostId);
   const createJob = useCreateRemoteJob(hostId);
   const cancelJob = useCancelRemoteJob(hostId);
@@ -49,7 +55,7 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
     setFormError(null);
     const epoch = Math.floor(new Date(runAt).getTime() / 1000);
     if (!Number.isFinite(epoch)) {
-      setFormError("Data inválida.");
+      setFormError(t("schedules.invalid_date"));
       return;
     }
     try {
@@ -74,25 +80,23 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
   return (
     <div className={styles.wrapper}>
       <div className={styles.toolbar}>
-        <p className={styles.hint}>
-          Executa na máquina remota via systemd, mesmo com o app fechado.
-        </p>
+        <p className={styles.hint}>{t("schedules.hint")}</p>
         <Button variant="primary" size="sm" onClick={openCreate}>
           <Plus size={14} aria-hidden="true" />
-          Agendar comando
+          {t("schedules.schedule_command")}
         </Button>
       </div>
 
       {actionError && <p className={styles.errorText}>{actionError}</p>}
 
-      {jobs.isLoading && <p className={styles.muted}>Carregando agendamentos...</p>}
+      {jobs.isLoading && <p className={styles.muted}>{t("schedules.loading")}</p>}
 
       {jobs.isError && (
         <div className={styles.errorBox}>
-          <span>Não foi possível listar: {errorMessage(jobs.error)}</span>
+          <span>{t("common.error_list", { error: errorMessage(jobs.error) })}</span>
           <Button size="sm" onClick={() => void jobs.refetch()}>
             <RefreshCw size={13} aria-hidden="true" />
-            Tentar de novo
+            {t("common.retry")}
           </Button>
         </div>
       )}
@@ -100,12 +104,12 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
       {jobs.data && jobs.data.length === 0 && (
         <EmptyState
           icon={CalendarClock}
-          title="Nenhum agendamento"
-          description="Agende um comando pontual para rodar nesta máquina."
+          title={t("schedules.empty_title")}
+          description={t("schedules.empty_description")}
           action={
             <Button variant="primary" onClick={openCreate}>
               <Plus size={14} aria-hidden="true" />
-              Agendar comando
+              {t("schedules.schedule_command")}
             </Button>
           }
         />
@@ -115,17 +119,17 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Nome</th>
-              <th>Agendado</th>
-              <th>Comando</th>
-              <th>Status</th>
-              <th aria-label="Ações" />
+              <th>{t("schedules.col_name")}</th>
+              <th>{t("schedules.col_scheduled")}</th>
+              <th>{t("schedules.col_command")}</th>
+              <th>{t("schedules.col_status")}</th>
+              <th aria-label={t("common.actions")} />
             </tr>
           </thead>
           <tbody>
             {jobs.data.map((job) => (
               <tr key={job.id}>
-                <td>{job.name || job.id.slice(0, 8)}</td>
+                <td>{jobDisplayName(job)}</td>
                 <td className={styles.mono}>{job.next_run ?? (job.calendar || "—")}</td>
                 <td>
                   <span className={styles.command} title={job.command}>
@@ -134,7 +138,7 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
                 </td>
                 <td>
                   <Badge tone={job.active ? "accent" : "neutral"}>
-                    {job.active ? "ativo" : "inativo"}
+                    {job.active ? t("schedules.active") : t("schedules.inactive")}
                   </Badge>
                 </td>
                 <td>
@@ -142,8 +146,8 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
                     <Button
                       size="sm"
                       variant="ghost"
-                      title="Ver logs"
-                      aria-label={`Ver logs de ${job.name}`}
+                      title={t("schedules.view_logs")}
+                      aria-label={t("schedules.view_logs_label", { name: jobDisplayName(job) })}
                       onClick={() => setLogsJob(job)}
                     >
                       <FileText size={13} aria-hidden="true" />
@@ -151,8 +155,8 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
                     <Button
                       size="sm"
                       variant="ghost"
-                      title="Rodar agora"
-                      aria-label={`Rodar ${job.name} agora`}
+                      title={t("schedules.run_now")}
+                      aria-label={t("schedules.run_now_label", { name: jobDisplayName(job) })}
                       disabled={runNow.isPending}
                       onClick={() =>
                         runNow.mutate(job.id, {
@@ -165,8 +169,8 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
                     <Button
                       size="sm"
                       variant="ghost"
-                      title="Cancelar agendamento"
-                      aria-label={`Cancelar ${job.name}`}
+                      title={t("schedules.cancel_title")}
+                      aria-label={t("schedules.cancel_label", { name: jobDisplayName(job) })}
                       onClick={() => {
                         setCancelError(null);
                         setCancelling(job);
@@ -185,12 +189,12 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
       <Dialog
         open={createOpen}
         onOpenChange={setCreateOpen}
-        title="Agendar comando"
-        description="Execução pontual na máquina, com o usuário administrador do host."
+        title={t("schedules.schedule_command")}
+        description={t("schedules.create_description")}
         footer={
           <>
             <Button onClick={() => setCreateOpen(false)} disabled={createJob.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="primary"
@@ -198,34 +202,38 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
               loading={createJob.isPending}
               disabled={!command.trim()}
             >
-              Agendar
+              {t("schedules.schedule_submit")}
             </Button>
           </>
         }
       >
         <div className={styles.form}>
-          <Field label="Nome" htmlFor="job-name">
+          <Field label={t("schedules.name")} htmlFor="job-name">
             <Input
               id="job-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="backup diário"
+              placeholder={t("schedules.name_placeholder")}
             />
           </Field>
 
-          <Field label="Comando" htmlFor="job-command" hint="Executado como o usuário SSH do host.">
+          <Field
+            label={t("schedules.command")}
+            htmlFor="job-command"
+            hint={t("schedules.command_hint")}
+          >
             <Textarea
               id="job-command"
               rows={4}
               value={command}
               onChange={(event) => setCommand(event.target.value)}
-              placeholder="rsync -a /dados /backup && echo ok"
+              placeholder="rsync -a /data /backup && echo ok"
               className={styles.mono}
               spellCheck={false}
             />
           </Field>
 
-          <Field label="Quando" htmlFor="job-when">
+          <Field label={t("schedules.when")} htmlFor="job-when">
             <Input
               id="job-when"
               type="datetime-local"
@@ -242,7 +250,7 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
                 className={styles.preset}
                 onClick={() => setRunAt(localInput(new Date(Date.now() + minutes * 60_000)))}
               >
-                em {minutes} min
+                {t("schedules.in_minutes", { minutes })}
               </button>
             ))}
             <button
@@ -255,12 +263,14 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
                 setRunAt(localInput(date));
               }}
             >
-              amanhã 03:00
+              {t("schedules.tomorrow")}
             </button>
           </div>
 
           <p className={styles.dialogText}>
-            Comandos que precisam de privilégio só funcionam com <span className={styles.mono}>sudo -n</span> (NOPASSWD).
+            {t("schedules.privilege_before")}
+            <span className={styles.mono}>sudo -n</span>
+            {t("schedules.privilege_after")}
           </p>
 
           {formError && <p className={styles.errorText}>{formError}</p>}
@@ -272,27 +282,29 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
         onOpenChange={(open) => {
           if (!open) setCancelling(null);
         }}
-        title="Cancelar agendamento"
-        description={cancelling ? `${cancelling.name || cancelling.id} não rodará mais.` : undefined}
+        title={t("schedules.cancel_title")}
+        description={
+          cancelling
+            ? t("schedules.cancel_dialog_description", { name: jobDisplayName(cancelling) })
+            : undefined
+        }
         size="sm"
         footer={
           <>
             <Button onClick={() => setCancelling(null)} disabled={cancelJob.isPending}>
-              Voltar
+              {t("common.back")}
             </Button>
             <Button
               variant="danger"
               onClick={() => void confirmCancel()}
               loading={cancelJob.isPending}
             >
-              Cancelar agendamento
+              {t("schedules.cancel_title")}
             </Button>
           </>
         }
       >
-        <p className={styles.dialogText}>
-          As units do systemd e o script do job serão removidos da máquina.
-        </p>
+        <p className={styles.dialogText}>{t("schedules.cancel_dialog_body")}</p>
         {cancelError && <p className={styles.errorText}>{cancelError}</p>}
       </Dialog>
 
@@ -301,14 +313,16 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
         onOpenChange={(open) => {
           if (!open) setLogsJob(null);
         }}
-        title={`Logs · ${logsJob?.name || logsJob?.id || ""}`}
+        title={t("schedules.logs_title", {
+          name: logsJob ? jobDisplayName(logsJob) : "",
+        })}
         size="md"
-        footer={<Button onClick={() => setLogsJob(null)}>Fechar</Button>}
+        footer={<Button onClick={() => setLogsJob(null)}>{t("common.close")}</Button>}
       >
-        {logs.isLoading && <p className={styles.muted}>Carregando logs...</p>}
+        {logs.isLoading && <p className={styles.muted}>{t("schedules.loading_logs")}</p>}
         {logs.isError && <p className={styles.errorText}>{errorMessage(logs.error)}</p>}
         {logs.data !== undefined && (
-          <pre className={styles.logs}>{logs.data.trim() || "Sem logs ainda."}</pre>
+          <pre className={styles.logs}>{logs.data.trim() || t("schedules.no_logs")}</pre>
         )}
       </Dialog>
     </div>

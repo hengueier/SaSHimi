@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Belgeler · SaSHimi</title>
+    <meta name="description" content="SaSHimi kullanım kılavuzu: SSH envanteri, koşucu, sudo, programlar, anahtarlar, snippet'ler ve SFTP." />
+    <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
+    <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
+    <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
+    <link rel="alternate" hreflang="es-ES" href="https://hengueier.github.io/sashimi/es-ES/docs/" />
+    <link rel="alternate" hreflang="es-MX" href="https://hengueier.github.io/sashimi/es-MX/docs/" />
+    <link rel="alternate" hreflang="es-AR" href="https://hengueier.github.io/sashimi/es-AR/docs/" />
+    <link rel="alternate" hreflang="es-CO" href="https://hengueier.github.io/sashimi/es-CO/docs/" />
+    <link rel="alternate" hreflang="es-CL" href="https://hengueier.github.io/sashimi/es-CL/docs/" />
+    <link rel="alternate" hreflang="es-419" href="https://hengueier.github.io/sashimi/es-419/docs/" />
+    <link rel="alternate" hreflang="fr" href="https://hengueier.github.io/sashimi/fr/docs/" />
+    <link rel="alternate" hreflang="de" href="https://hengueier.github.io/sashimi/de/docs/" />
+    <link rel="alternate" hreflang="it" href="https://hengueier.github.io/sashimi/it/docs/" />
+    <link rel="alternate" hreflang="nl" href="https://hengueier.github.io/sashimi/nl/docs/" />
+    <link rel="alternate" hreflang="ru" href="https://hengueier.github.io/sashimi/ru/docs/" />
+    <link rel="alternate" hreflang="uk" href="https://hengueier.github.io/sashimi/uk/docs/" />
+    <link rel="alternate" hreflang="pl" href="https://hengueier.github.io/sashimi/pl/docs/" />
+    <link rel="alternate" hreflang="cs" href="https://hengueier.github.io/sashimi/cs/docs/" />
+    <link rel="alternate" hreflang="ro" href="https://hengueier.github.io/sashimi/ro/docs/" />
+    <link rel="alternate" hreflang="el" href="https://hengueier.github.io/sashimi/el/docs/" />
+    <link rel="alternate" hreflang="hu" href="https://hengueier.github.io/sashimi/hu/docs/" />
+    <link rel="alternate" hreflang="sv" href="https://hengueier.github.io/sashimi/sv/docs/" />
+    <link rel="alternate" hreflang="tr" href="https://hengueier.github.io/sashimi/tr/docs/" />
+    <link rel="alternate" hreflang="ar" href="https://hengueier.github.io/sashimi/ar/docs/" />
+    <link rel="alternate" hreflang="he" href="https://hengueier.github.io/sashimi/he/docs/" />
+    <link rel="alternate" hreflang="fa" href="https://hengueier.github.io/sashimi/fa/docs/" />
+    <link rel="alternate" hreflang="ur" href="https://hengueier.github.io/sashimi/ur/docs/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hengueier.github.io/sashimi/zh-CN/docs/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://hengueier.github.io/sashimi/zh-TW/docs/" />
+    <link rel="alternate" hreflang="ja" href="https://hengueier.github.io/sashimi/ja/docs/" />
+    <link rel="alternate" hreflang="ko" href="https://hengueier.github.io/sashimi/ko/docs/" />
+    <link rel="alternate" hreflang="hi" href="https://hengueier.github.io/sashimi/hi/docs/" />
+    <link rel="alternate" hreflang="th" href="https://hengueier.github.io/sashimi/th/docs/" />
+    <link rel="alternate" hreflang="id" href="https://hengueier.github.io/sashimi/id/docs/" />
+    <link rel="alternate" hreflang="vi" href="https://hengueier.github.io/sashimi/vi/docs/" />
+    <link rel="alternate" hreflang="x-default" href="https://hengueier.github.io/sashimi/docs/" />
+    <link rel="canonical" href="https://hengueier.github.io/sashimi/tr/docs/" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../../assets/sashimi-mark.svg" alt="" />
+        SaSHimi
+      </a>
+      <nav>
+        <a href="../">Başlangıç</a>
+        <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">Destek</a>
+        <label class="lang-switcher">
+          <span class="visually-hidden">Dil</span>
+          <select aria-label="Dil" onchange="location.href=this.value">
+            <option value="../../docs/">Português (Brasil)</option>
+            <option value="../../pt-PT/docs/">Português (Portugal)</option>
+            <option value="../../en/docs/">English</option>
+            <option value="../../es-ES/docs/">Español (España)</option>
+            <option value="../../es-MX/docs/">Español (México)</option>
+            <option value="../../es-AR/docs/">Español (Argentina)</option>
+            <option value="../../es-CO/docs/">Español (Colombia)</option>
+            <option value="../../es-CL/docs/">Español (Chile)</option>
+            <option value="../../es-419/docs/">Español (Latinoamérica)</option>
+            <option value="../../fr/docs/">Français</option>
+            <option value="../../de/docs/">Deutsch</option>
+            <option value="../../it/docs/">Italiano</option>
+            <option value="../../nl/docs/">Nederlands</option>
+            <option value="../../ru/docs/">Русский</option>
+            <option value="../../uk/docs/">Українська</option>
+            <option value="../../pl/docs/">Polski</option>
+            <option value="../../cs/docs/">Čeština</option>
+            <option value="../../ro/docs/">Română</option>
+            <option value="../../el/docs/">Ελληνικά</option>
+            <option value="../../hu/docs/">Magyar</option>
+            <option value="../../sv/docs/">Svenska</option>
+            <option value="../../tr/docs/" selected>Türkçe</option>
+            <option value="../../ar/docs/">العربية</option>
+            <option value="../../he/docs/">עברית</option>
+            <option value="../../fa/docs/">فارسی</option>
+            <option value="../../ur/docs/">اردو</option>
+            <option value="../../zh-CN/docs/">简体中文</option>
+            <option value="../../zh-TW/docs/">繁體中文</option>
+            <option value="../../ja/docs/">日本語</option>
+            <option value="../../ko/docs/">한국어</option>
+            <option value="../../hi/docs/">हिन्दी</option>
+            <option value="../../th/docs/">ไทย</option>
+            <option value="../../id/docs/">Bahasa Indonesia</option>
+            <option value="../../vi/docs/">Tiếng Việt</option>
+          </select>
+        </label>
+      </nav>
+    </header>
+
+    <main class="docs-layout">
+      <nav class="docs-nav" aria-label="Dokümantasyon bölümleri">
+        <strong>Dokümantasyon</strong>
+        <a href="#instalacao">Kurulum</a>
+        <a href="#primeiro-host">İlk ev sahibi</a>
+        <a href="#ssh-config">~/.ssh/config'ı içe aktar</a>
+        <a href="#runner">İnfazlar</a>
+        <a href="#usuarios">Kullanıcılar ve sudo</a>
+        <a href="#agendamentos">Randevular</a>
+        <a href="#chaves">SSH anahtarları</a>
+        <a href="#snippets">Parçacıklar</a>
+        <a href="#arquivos">Dosyalar (SFTP)</a>
+        <a href="#seguranca">Güvenlik</a>
+        <a href="#fonte">Kaynaktan derle</a>
+      </nav>
+
+      <article class="prose">
+        <h1>Dokümantasyon</h1>
+        <p>
+          SaSHimi, Debian tabanlı makineleri SSH aracılığıyla yönetmek için kullanılan bir Linux masaüstü konsoludur. Bu sayfa günlük akışı kapsar; katkı ve dahili kurallar havuzun <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> dosyasında bulunmaktadır.
+        </p>
+
+        <h2 id="instalacao">Kurulum</h2>
+        <h3>APT deposu (önerilir)</h3>
+        <p>
+          SaSHimi genel anahtarını ve imzalı deposunu ekleyin; daha sonra APT'nin kendisi ile kurun ve güncelleyin.
+        </p>
+        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
+sudo apt update
+sudo apt install sashimi
+sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        <p>
+          Depo SaSHimi anahtarıyla imzalandı Arşiv, parmak izi <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>.
+        </p>
+
+        <h3>Doğrudan indirme</h3>
+        <p>Sürümler sayfasından <code>.deb</code> veya AppImage'ı indirin.</p>
+        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+
+chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
+./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        <p>Gereksinimler: WebKitGTK 4.1 (.deb bağımlılıkları çözer) ve <code>openssh-client</code> içeren Linux.</p>
+
+        <h2 id="primeiro-host">İlk ev sahibi</h2>
+        <ol>
+          <li><strong>Makineler</strong>'i açın ve <strong>Yeni makine</strong>'yi tıklayın.</li>
+          <li>Takma adı, ana bilgisayarı (IP veya etki alanı), bağlantı noktasını, SSH kullanıcısını ve kimlik doğrulama yöntemini girin.</li>
+          <li>Anahtar için, bir veya daha fazla anahtar dosyasını listeleyin (her satıra bir tane) veya <code>ssh-agent</code> kullanmak için boş bırakın.</li>
+          <li>Ayrıntıyı açmak için makine adına tıklayın; Kullanıcılar, dosyalar ve programlar sekmeleri vardır.</li>
+        </ol>
+        <p>
+          Sağdaki durum paneli, oturum açıldığında ve her 30 saniyede bir bağlantıyı kontrol eder. Ana bilgisayar anahtarına ilk erişimde güvenilir ve sonraki bağlantılarda karşılaştırılır.
+        </p>
+
+        <h2 id="ssh-config"><code>~/.ssh/config</code>'ı içe aktar</h2>
+        <p>
+          <strong>Makineler → İçe Aktar</strong>'da uygulama, <code>~/.ssh/config</code> dosyanızı okur ve her somut takma adı OpenSSH semantiğiyle çözümler:
+        </p>
+        <ul>
+          <li>Önek/joker karakter blokları (<code>Host prod-*</code>) eşleşen ana bilgisayarlara uygulanır.</li>
+          <li>Elde edilen ilk değer kazanır (dosya sırası önemlidir), <code>ssh</code>'da olduğu gibi.</li>
+          <li><code>Include</code> globlarla yinelemeli olarak takip edilir.</li>
+          <li><code>Match</code> bloklar dikkate alınmaz.</li>
+        </ul>
+        <p>Neyin içe aktarılacağını seçin; envanterdeki mevcut girişler “zaten mevcut” olarak görünür.</p>
+
+        <h2 id="runner">İnfazlar</h2>
+        <p>
+          Bir veya birkaç makine seçin, komutu yazın ve çalıştırın. Çıkış, ana bilgisayar tarafından çıkış kodu, süre ve iptal ile birlikte canlı olarak yayınlanır. En fazla 4 ana bilgisayar paralel olarak çalışır.
+        </p>
+        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <p>Kaydedilmiş bir pasajı komut alanına da yükleyebilirsiniz.</p>
+
+        <h2 id="usuarios">Kullanıcılar ve sudo</h2>
+        <p>
+          <strong>Kullanıcılar</strong> sekmesi, ana bilgisayarın insan hesaplarını (UID ≥ 1000, oturum açma kabuğu) gruplarla ve gerçek sudo durumuyla (<code>sudo -l -U</code>) listeler.
+        </p>
+        <ul>
+          <li><strong>Ver/İptal Et</strong>: <code>sudo</code> grubunu <code>gpasswd</code> aracılığıyla değiştirir. Yeni oturumlar için geçerlidir.</li>
+          <li><strong>Zaman için Sudo</strong>: Şimdi verin ve ana makinedeki kalıcı bir systemd zamanlayıcıyla iptali planlayın; bu süre, uygulama kapatıldığında bile sona erer ve yeniden başlatmadan sonra hayatta kalır.</li>
+          <li>Manuel olarak iptal etmek, bekleyen zamanlayıcıyı da kaldırır.</li>
+        </ul>
+        <div class="note">
+          Ayrıcalıklı işlemler, ana bilgisayarın sistem anahtarlığında saklanan sudo şifresini kullanır (Genel Bakış sekmesi → Sudo Kimlik Bilgileri). Asla argv'ye, veritabanına veya günlüklere gitmez.
+        </div>
+
+        <h2 id="agendamentos">Randevular</h2>
+        <p>
+          <strong>Planlar</strong> sekmesinde makinede çalışacak belirli bir komutu planlarsınız. İş, ana bilgisayarın yönetici kullanıcısı olan systemd tarafından sürekli olarak çalıştırılır (makine kapatıldıysa, açıldığında çalışır). Günlükleri görüntüleyebilir, hemen çalıştırabilir ve iptal edebilirsiniz.
+        </p>
+        <div class="note">
+          Ayrıcalık gerektiren zamanlanmış komutlar yalnızca <code>sudo -n</code> (NOPASSWD) ile çalışır çünkü parola girmek için herhangi bir etkileşim yoktur.
+        </div>
+
+        <h2 id="chaves">SSH anahtarları</h2>
+        <p>
+          <strong>SSH Anahtarları</strong> sayfası, <code>~/.ssh</code> anahtarlarını listeler, parmak izini ve bunların hangi makinelerde kullanıldığını gösterir. Eylemler:
+        </p>
+        <ul>
+          <li>Bir ed25519 çifti (parola olmadan) <strong>oluşturun</strong>.</li>
+          <li>Genel anahtarı <strong>kopyalayın</strong>.</li>
+          <li>Anahtarı belirli bir ana makineye karşı <strong>test edin</strong>.</li>
+          <li>Bir veya daha fazla makineye <strong>yükleyin</strong> (aynı yetkili yetkili_anahtarlar, 700/600 izinleri).</li>
+          <li>Yalnızca hiçbir ana makine kullanmıyorsa <strong>Silin</strong>.</li>
+        </ul>
+
+        <h2 id="snippets">Parçacıklar</h2>
+        <p>
+          Sık kullanılan komutları ad ve komutla kaydedin. Koşucuda, parçacık seçici, çalıştırmadan önce düzenlenecek komut alanını doldurur.
+        </p>
+
+        <h2 id="arquivos">Dosyalar (SFTP)</h2>
+        <p>
+          Ana makine ayrıntılarında, <strong>Dosyalar</strong> sekmesi uzak sistemde SFTP yoluyla gezinir: içerik haritası, boyutlarla listeleme, klasör ve dosya oluşturma, ilerlemeyle birlikte gönderme, indirme, yeniden adlandırma ve onayla silme. Bir dosyayı açmak düzenleyiciyi gösterir; kaydet içeriğin üzerine yazar. 512 KB'ın üzerindeki dosyalar düzenleyicide açılmaz.
+        </p>
+
+        <h2 id="seguranca">Güvenlik</h2>
+        <ul>
+          <li>Şifreler (SSH ve sudo) sistem anahtarlığındadır, asla SQLite'da değildir.</li>
+          <li>Ana bilgisayar anahtarları kontrol edilir (TOFU) ve bir uyumsuzluk bağlantıyı engeller.</li>
+          <li>Sudo şifresi stdin aracılığıyla gönderilir ve kullanım sonrasında bellekten sıfırlanır.</li>
+          <li>Ayrıcalıklı işlemler yerel denetimde (Ayarlar → Denetim) kaydedilir.</li>
+          <li>Yerel banka <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code> adresindedir.</li>
+        </ul>
+
+        <h2 id="fonte">Kaynaktan derle</h2>
+        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+  libayatana-appindicator3-dev librsvg2-dev openssh-client
+npm install
+npm run tauri dev
+npm run tauri build</code></pre>
+        <p>
+          Kodu <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a> adresinde bulabilirsiniz. Katkılarınızı bekliyoruz: önce <code>AGENTS.md</code> ve <code>docs/</code> okuyun.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="../">Başlangıç</a> ·
+      <a href="https://github.com/sponsors/hengueier">Destek</a>
+    </footer>
+  </body>
+</html>

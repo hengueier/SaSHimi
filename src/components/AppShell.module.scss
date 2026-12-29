@@ -10,7 +10,7 @@
   gap: var(--sashimi-space-5);
   padding: var(--sashimi-space-4);
   background: var(--sashimi-surface);
-  border-right: 1px solid var(--sashimi-border);
+  border-inline-end: 1px solid var(--sashimi-border);
 }
 
 .brand {
@@ -47,7 +47,7 @@
   color: var(--sashimi-text-muted);
   font: inherit;
   font-size: 13px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 
   &:hover:not(:disabled) {
@@ -67,8 +67,12 @@
   box-shadow: inset 2px 0 0 var(--sashimi-accent);
 }
 
+[dir="rtl"] .navItemActive {
+  box-shadow: inset -2px 0 0 var(--sashimi-accent);
+}
+
 .soon {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 10px;
   color: var(--sashimi-text-faint);
 }

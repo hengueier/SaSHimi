@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { KeyRound } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
@@ -28,6 +29,7 @@ export function ImportSshConfigDialog({
   onOpenChange,
   existingHosts,
 }: ImportSshConfigDialogProps) {
+  const { t } = useTranslation();
   const preview = useSshConfigPreview(open);
   const importHosts = useImportHosts();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -91,9 +93,9 @@ export function ImportSshConfigDialog({
       auth_method: "key",
       key_id: null,
       identity_files: entry.identity_files,
-      tags: ["importado"],
+      tags: [t("import.tag")],
       notes: [
-        `Importado de ${data.path}`,
+        t("import.note", { path: data.path }),
         entry.identity_files.length > 0
           ? `IdentityFile: ${entry.identity_files.join(", ")}`
           : null,
@@ -114,12 +116,12 @@ export function ImportSshConfigDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Importar ~/.ssh/config"
-      description="Selecione os hosts que devem entrar no inventário."
+      title={t("import.title")}
+      description={t("import.description")}
       footer={
         <>
           <Button onClick={() => onOpenChange(false)} disabled={importHosts.isPending}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
           <Button
             variant="primary"
@@ -127,23 +129,23 @@ export function ImportSshConfigDialog({
             loading={importHosts.isPending}
             disabled={selectedEntries.length === 0 || missingUser}
           >
-            Importar {selectedEntries.length > 0 ? selectedEntries.length : ""}
+            {selectedEntries.length > 0
+              ? t("import.confirm_count", { count: selectedEntries.length })
+              : t("import.confirm")}
           </Button>
         </>
       }
     >
-      {preview.isLoading && <p className={styles.muted}>Lendo configuração SSH...</p>}
+      {preview.isLoading && <p className={styles.muted}>{t("import.loading")}</p>}
 
       {preview.isError && (
-        <p className={styles.errorText}>Não foi possível ler: {errorMessage(preview.error)}</p>
+        <p className={styles.errorText}>
+          {t("import.error", { error: errorMessage(preview.error) })}
+        </p>
       )}
 
       {preview.data && entries.length === 0 && (
-        <p className={styles.muted}>
-          Nenhum host concreto encontrado em <span className={styles.mono}>{preview.data.path}</span>.
-          Entradas com curinga e <span className={styles.mono}>Include</span> são ignoradas nesta
-          versão.
-        </p>
+        <p className={styles.muted}>{t("import.empty", { path: preview.data.path })}</p>
       )}
 
       {preview.data && entries.length > 0 && (
@@ -166,7 +168,7 @@ export function ImportSshConfigDialog({
                   <span className={styles.entryMain}>
                     <span className={styles.alias}>{entry.alias}</span>
                     <span className={styles.detail}>
-                      {entry.user ?? "usuário padrão"}@{entry.hostname ?? entry.alias}
+                      {entry.user ?? t("import.user_default")}@{entry.hostname ?? entry.alias}
                       {entry.port && entry.port !== 22 ? `:${entry.port}` : ""}
                     </span>
                   </span>
@@ -175,28 +177,25 @@ export function ImportSshConfigDialog({
                       <KeyRound size={12} aria-hidden="true" />
                     </span>
                   )}
-                  {duplicate && <Badge>já existe</Badge>}
+                  {duplicate && <Badge>{t("import.duplicate")}</Badge>}
                 </label>
               );
             })}
           </div>
 
-          <p className={styles.hint}>
-            Resolvido como no OpenSSH: blocos por prefixo, curingas e Include. Blocos Match são
-            ignorados.
-          </p>
+          <p className={styles.hint}>{t("import.resolved_hint")}</p>
 
           {needsDefaultUser && (
             <Field
-              label="Usuário padrão"
+              label={t("import.default_user_label")}
               htmlFor="import-default-user"
-              hint="Usado nas entradas sem diretiva User."
+              hint={t("import.default_user_hint")}
             >
               <Input
                 id="import-default-user"
                 value={defaultUser}
                 onChange={(event) => setDefaultUser(event.target.value)}
-                placeholder="ex.: admin"
+                placeholder={t("import.default_user_placeholder")}
                 className={styles.mono}
               />
             </Field>

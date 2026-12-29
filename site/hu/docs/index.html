@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="hu" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dokumentáció · SaSHimi</title>
+    <meta name="description" content="SaSHimi használati útmutató: SSH-leltár, futó, sudo, ütemezések, kulcsok, kódrészletek és SFTP." />
+    <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
+    <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
+    <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
+    <link rel="alternate" hreflang="es-ES" href="https://hengueier.github.io/sashimi/es-ES/docs/" />
+    <link rel="alternate" hreflang="es-MX" href="https://hengueier.github.io/sashimi/es-MX/docs/" />
+    <link rel="alternate" hreflang="es-AR" href="https://hengueier.github.io/sashimi/es-AR/docs/" />
+    <link rel="alternate" hreflang="es-CO" href="https://hengueier.github.io/sashimi/es-CO/docs/" />
+    <link rel="alternate" hreflang="es-CL" href="https://hengueier.github.io/sashimi/es-CL/docs/" />
+    <link rel="alternate" hreflang="es-419" href="https://hengueier.github.io/sashimi/es-419/docs/" />
+    <link rel="alternate" hreflang="fr" href="https://hengueier.github.io/sashimi/fr/docs/" />
+    <link rel="alternate" hreflang="de" href="https://hengueier.github.io/sashimi/de/docs/" />
+    <link rel="alternate" hreflang="it" href="https://hengueier.github.io/sashimi/it/docs/" />
+    <link rel="alternate" hreflang="nl" href="https://hengueier.github.io/sashimi/nl/docs/" />
+    <link rel="alternate" hreflang="ru" href="https://hengueier.github.io/sashimi/ru/docs/" />
+    <link rel="alternate" hreflang="uk" href="https://hengueier.github.io/sashimi/uk/docs/" />
+    <link rel="alternate" hreflang="pl" href="https://hengueier.github.io/sashimi/pl/docs/" />
+    <link rel="alternate" hreflang="cs" href="https://hengueier.github.io/sashimi/cs/docs/" />
+    <link rel="alternate" hreflang="ro" href="https://hengueier.github.io/sashimi/ro/docs/" />
+    <link rel="alternate" hreflang="el" href="https://hengueier.github.io/sashimi/el/docs/" />
+    <link rel="alternate" hreflang="hu" href="https://hengueier.github.io/sashimi/hu/docs/" />
+    <link rel="alternate" hreflang="sv" href="https://hengueier.github.io/sashimi/sv/docs/" />
+    <link rel="alternate" hreflang="tr" href="https://hengueier.github.io/sashimi/tr/docs/" />
+    <link rel="alternate" hreflang="ar" href="https://hengueier.github.io/sashimi/ar/docs/" />
+    <link rel="alternate" hreflang="he" href="https://hengueier.github.io/sashimi/he/docs/" />
+    <link rel="alternate" hreflang="fa" href="https://hengueier.github.io/sashimi/fa/docs/" />
+    <link rel="alternate" hreflang="ur" href="https://hengueier.github.io/sashimi/ur/docs/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hengueier.github.io/sashimi/zh-CN/docs/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://hengueier.github.io/sashimi/zh-TW/docs/" />
+    <link rel="alternate" hreflang="ja" href="https://hengueier.github.io/sashimi/ja/docs/" />
+    <link rel="alternate" hreflang="ko" href="https://hengueier.github.io/sashimi/ko/docs/" />
+    <link rel="alternate" hreflang="hi" href="https://hengueier.github.io/sashimi/hi/docs/" />
+    <link rel="alternate" hreflang="th" href="https://hengueier.github.io/sashimi/th/docs/" />
+    <link rel="alternate" hreflang="id" href="https://hengueier.github.io/sashimi/id/docs/" />
+    <link rel="alternate" hreflang="vi" href="https://hengueier.github.io/sashimi/vi/docs/" />
+    <link rel="alternate" hreflang="x-default" href="https://hengueier.github.io/sashimi/docs/" />
+    <link rel="canonical" href="https://hengueier.github.io/sashimi/hu/docs/" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../../assets/sashimi-mark.svg" alt="" />
+        SaSHimi
+      </a>
+      <nav>
+        <a href="../">Indul</a>
+        <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">Támogatás</a>
+        <label class="lang-switcher">
+          <span class="visually-hidden">Nyelv</span>
+          <select aria-label="Nyelv" onchange="location.href=this.value">
+            <option value="../../docs/">Português (Brasil)</option>
+            <option value="../../pt-PT/docs/">Português (Portugal)</option>
+            <option value="../../en/docs/">English</option>
+            <option value="../../es-ES/docs/">Español (España)</option>
+            <option value="../../es-MX/docs/">Español (México)</option>
+            <option value="../../es-AR/docs/">Español (Argentina)</option>
+            <option value="../../es-CO/docs/">Español (Colombia)</option>
+            <option value="../../es-CL/docs/">Español (Chile)</option>
+            <option value="../../es-419/docs/">Español (Latinoamérica)</option>
+            <option value="../../fr/docs/">Français</option>
+            <option value="../../de/docs/">Deutsch</option>
+            <option value="../../it/docs/">Italiano</option>
+            <option value="../../nl/docs/">Nederlands</option>
+            <option value="../../ru/docs/">Русский</option>
+            <option value="../../uk/docs/">Українська</option>
+            <option value="../../pl/docs/">Polski</option>
+            <option value="../../cs/docs/">Čeština</option>
+            <option value="../../ro/docs/">Română</option>
+            <option value="../../el/docs/">Ελληνικά</option>
+            <option value="../../hu/docs/" selected>Magyar</option>
+            <option value="../../sv/docs/">Svenska</option>
+            <option value="../../tr/docs/">Türkçe</option>
+            <option value="../../ar/docs/">العربية</option>
+            <option value="../../he/docs/">עברית</option>
+            <option value="../../fa/docs/">فارسی</option>
+            <option value="../../ur/docs/">اردو</option>
+            <option value="../../zh-CN/docs/">简体中文</option>
+            <option value="../../zh-TW/docs/">繁體中文</option>
+            <option value="../../ja/docs/">日本語</option>
+            <option value="../../ko/docs/">한국어</option>
+            <option value="../../hi/docs/">हिन्दी</option>
+            <option value="../../th/docs/">ไทย</option>
+            <option value="../../id/docs/">Bahasa Indonesia</option>
+            <option value="../../vi/docs/">Tiếng Việt</option>
+          </select>
+        </label>
+      </nav>
+    </header>
+
+    <main class="docs-layout">
+      <nav class="docs-nav" aria-label="Dokumentációs szakaszok">
+        <strong>Dokumentáció</strong>
+        <a href="#instalacao">Telepítés</a>
+        <a href="#primeiro-host">Első házigazda</a>
+        <a href="#ssh-config">Import ~/.ssh/config</a>
+        <a href="#runner">Kivégzések</a>
+        <a href="#usuarios">Felhasználók és sudo</a>
+        <a href="#agendamentos">Találkozók</a>
+        <a href="#chaves">SSH kulcsok</a>
+        <a href="#snippets">Részletek</a>
+        <a href="#arquivos">Fájlok (SFTP)</a>
+        <a href="#seguranca">Biztonság</a>
+        <a href="#fonte">Forrásból fordítsd le</a>
+      </nav>
+
+      <article class="prose">
+        <h1>Dokumentáció</h1>
+        <p>
+          A SaSHimi egy Linux asztali konzol Debian-alapú gépek SSH-n keresztüli adminisztrálására. Ez az oldal a napi áramlást fedi le; A hozzájárulás és a belső konvenciók a tárhely <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> mappájában találhatók.
+        </p>
+
+        <h2 id="instalacao">Telepítés</h2>
+        <h3>APT adattár (ajánlott)</h3>
+        <p>
+          Adja hozzá a SaSHimi nyilvános kulcsát és aláírt tárolóját; majd telepítse és frissítse magával az APT-vel.
+        </p>
+        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
+sudo apt update
+sudo apt install sashimi
+sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        <p>
+          A tároló aláírt kulccsal SaSHimi Archívum, ujjlenyomat <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>.
+        </p>
+
+        <h3>Közvetlen letöltés</h3>
+        <p>Töltse le a <code>.deb</code> vagy az AppImage alkalmazást a Releases oldalról.</p>
+        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+
+chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
+./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        <p>Követelmények: Linux WebKitGTK 4.1-el (a .deb feloldja a függőségeket) és <code>openssh-client</code>.</p>
+
+        <h2 id="primeiro-host">Első házigazda</h2>
+        <ol>
+          <li>Nyissa meg a <strong>Gépek</strong> elemet, és kattintson az <strong>Új gép</strong> lehetőségre.</li>
+          <li>Adja meg a becenevet, a gazdagépet (IP vagy tartomány), a portot, az SSH-felhasználót és a hitelesítési módot.</li>
+          <li>Kulcsokhoz soroljon fel egy vagy több kulcsfájlt (soronként egyet), vagy hagyja üresen a <code>ssh-agent</code> használatához.</li>
+          <li>Kattintson a gép nevére a részletek megnyitásához; Vannak felhasználók, fájlok és ütemezések lapok.</li>
+        </ol>
+        <p>
+          A jobb oldali állapotpanel bejelentkezéskor és 30 másodpercenként ellenőrzi a kapcsolatot. A gazdagép kulcsa az első hozzáféréskor megbízható, és a következő kapcsolatok során összehasonlításra kerül.
+        </p>
+
+        <h2 id="ssh-config">Import <code>~/.ssh/config</code></h2>
+        <p>
+          A <strong>Gépek → Importálás</strong> menüpontban az alkalmazás beolvassa a <code>~/.ssh/config</code>-et, és az egyes konkrét aliasokat OpenSSH szemantikával oldja fel:
+        </p>
+        <ul>
+          <li>Az előtag/helyettesítő karakterblokkok (<code>Host prod-*</code>) a megfelelő gazdagépekre vonatkoznak.</li>
+          <li>Az első kapott érték nyer (a fájlok sorrendje számít), mint például <code>ssh</code>.</li>
+          <li>A <code>Include</code>-t rekurzívan követi, globákkal.</li>
+          <li><code>Match</code> blokkot figyelmen kívül hagy.</li>
+        </ul>
+        <p>Válassza ki, mit szeretne importálni; a leltárban meglévő bejegyzések „már létezőként” jelennek meg.</p>
+
+        <h2 id="runner">Kivégzések</h2>
+        <p>
+          Válasszon ki egy vagy több gépet, írja be a parancsot és hajtsa végre. A kimenetet a gazdagép élőben közvetíti, kilépési kóddal, időtartammal és törléssel. Legfeljebb 4 gazdagép fut párhuzamosan.
+        </p>
+        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <p>Mentett töredéket is betölthet a parancsmezőbe.</p>
+
+        <h2 id="usuarios">Felhasználók és sudo</h2>
+        <p>
+          A <strong>Felhasználók</strong> lap felsorolja a gazdagép emberi fiókjait (UID ≥ 1000, bejelentkezési shell) csoportokkal és a tényleges sudo állapottal (<code>sudo -l -U</code>).
+        </p>
+        <ul>
+          <li><strong>Engedélyezés/Visszavonás</strong>: a <code>sudo</code> csoport módosítása a következőn keresztül: <code>gpasswd</code>. Új ülésekre érvényes.</li>
+          <li><strong>Sudo for time</strong>: engedélyezze most, és ütemezze a visszavonást a gazdagépen lévő állandó rendszeridőzítővel, amely még az alkalmazás bezárása esetén is lejár, és túléli az újraindítást.</li>
+          <li>A kézi visszavonás a függőben lévő időzítőt is eltávolítja.</li>
+        </ul>
+        <div class="note">
+          A privilegizált műveletek a gazdagép sudo jelszavát használják, amelyet a rendszer kulcstartójában tárolnak (Áttekintés lap → Sudo hitelesítési adatok). Soha nem megy argv-be, adatbázisba vagy naplókba.
+        </div>
+
+        <h2 id="agendamentos">Találkozók</h2>
+        <p>
+          Az <strong>Ütemezések</strong> lapon ütemezheti egy adott parancs futtatását a gépen. A jobot a systemd a gazdagép adminisztrátoraként futtatja, kitartóan (ha a gép ki volt kapcsolva, bekapcsoláskor fut). Megtekintheti a naplókat, futtathatja most és törölheti.
+        </p>
+        <div class="note">
+          A jogosultságot igénylő ütemezett parancsok csak a <code>sudo -n</code> (NOPASSWD) esetén működnek, mivel nincs szükség jelszó megadására.
+        </div>
+
+        <h2 id="chaves">SSH kulcsok</h2>
+        <p>
+          Az <strong>SSH-kulcsok</strong> oldal felsorolja a <code>~/.ssh</code> kulcsait, megmutatja az ujjlenyomatot és azt, hogy mely gépeken vannak használatban. Műveletek:
+        </p>
+        <ul>
+          <li><strong>Hozzon létre</strong> egy ed25519 párt (jelszó nélkül).</li>
+          <li><strong>Másolja</strong> a nyilvános kulcsot.</li>
+          <li><strong>Tesztelje le</strong> a kulcsot egy adott gazdagépen.</li>
+          <li><strong>Telepítés</strong> egy vagy több gépre (idempotens authorised_keys, 700/600 engedélyek).</li>
+          <li><strong>Törlés</strong>, csak akkor, ha egyetlen gazdagép sem használja.</li>
+        </ul>
+
+        <h2 id="snippets">Részletek</h2>
+        <p>
+          Mentse el a gyakori parancsokat névvel és paranccsal. A futtatóban a kódrészletválasztó kitölti a parancsmezőt a futtatás előtti szerkesztéshez.
+        </p>
+
+        <h2 id="arquivos">Fájlok (SFTP)</h2>
+        <p>
+          A gazdagép részleteinél a <strong>Fájlok</strong> lap navigál a távoli rendszerben SFTP-n keresztül: navigációs útvonal, listázás méretekkel, mappák és fájlok létrehozása, küldés folyamattal, letöltés, átnevezés és törlés megerősítéssel. A fájl megnyitásakor megjelenik a szerkesztő; mentés felülírja a tartalmat. Az 512 KB-nál nagyobb fájlok nem nyithatók meg a szerkesztőben.
+        </p>
+
+        <h2 id="seguranca">Biztonság</h2>
+        <ul>
+          <li>A jelszavak (SSH és sudo) a rendszer kulcstartójában vannak, az SQLite-ban soha.</li>
+          <li>A gazdagép kulcsok ellenőrzése megtörténik (TOFU), és az eltérés blokkolja a kapcsolatot.</li>
+          <li>A Sudo jelszó stdin-n keresztül kerül elküldésre, és használat után visszaáll a memóriából.</li>
+          <li>A kiemelt műveleteket a helyi ellenőrzés rögzíti (Beállítások → Audit).</li>
+          <li>A helyi bank a következő címen található: <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
+        </ul>
+
+        <h2 id="fonte">Forrásból fordítsd le</h2>
+        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+  libayatana-appindicator3-dev librsvg2-dev openssh-client
+npm install
+npm run tauri dev
+npm run tauri build</code></pre>
+        <p>
+          Kód: <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>. Hozzájárulásokat szívesen fogadunk: először olvassa el a <code>AGENTS.md</code> és <code>docs/</code> elemet.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="../">Indul</a> ·
+      <a href="https://github.com/sponsors/hengueier">Támogatás</a>
+    </footer>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, KeyRound, Plus, RefreshCw, Server, Trash2, Zap } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
@@ -13,6 +14,7 @@ import { useDeleteSshKey, useGenerateSshKey, useInstallPublicKey, useSshKeys, us
 import styles from "./KeysPage.module.scss";
 
 export function KeysPage() {
+  const { t } = useTranslation();
   const keys = useSshKeys();
   const hosts = useHosts();
   const generate = useGenerateSshKey();
@@ -70,7 +72,7 @@ export function KeysPage() {
     setGenerateError(null);
     try {
       await generate.mutateAsync({ name: name.trim(), comment: comment.trim() });
-      setFeedback(`Chave ${name.trim()} criada em ~/.ssh.`);
+      setFeedback(t("keys.generated", { name: name.trim() }));
       setGenerateOpen(false);
     } catch (err) {
       setGenerateError(errorMessage(err));
@@ -82,7 +84,7 @@ export function KeysPage() {
     setInstallError(null);
     try {
       await install.mutateAsync({ publicKey: installing.public_key, hostIds: [...hostIds] });
-      setFeedback(`Chave ${installing.name} instalada em ${hostIds.size} máquina(s).`);
+      setFeedback(t("keys.installed", { name: installing.name, count: hostIds.size }));
       setInstalling(null);
     } catch (err) {
       setInstallError(errorMessage(err));
@@ -92,9 +94,9 @@ export function KeysPage() {
   async function copy(key: LocalSshKey) {
     try {
       await navigator.clipboard.writeText(key.public_key);
-      setFeedback(`Chave pública de ${key.name} copiada.`);
+      setFeedback(t("keys.copied", { name: key.name }));
     } catch {
-      setFeedback("Não foi possível copiar a chave.");
+      setFeedback(t("keys.copy_error"));
     }
   }
 
@@ -109,7 +111,10 @@ export function KeysPage() {
     setTestResult(null);
     try {
       const check = await testKey.mutateAsync({ hostId: testHostId, keyName: testing.name });
-      setTestResult({ tone: "ok", message: `Conexão ok · ${check.latency_ms} ms` });
+      setTestResult({
+        tone: "ok",
+        message: t("keys.test_ok", { latency: check.latency_ms }),
+      });
     } catch (err) {
       setTestResult({ tone: "error", message: errorMessage(err) });
     }
@@ -120,7 +125,7 @@ export function KeysPage() {
     setDeleteError(null);
     try {
       await deleteKey.mutateAsync(deleting.name);
-      setFeedback(`Chave ${deleting.name} removida de ~/.ssh.`);
+      setFeedback(t("keys.removed", { name: deleting.name }));
       setDeleting(null);
     } catch (err) {
       setDeleteError(errorMessage(err));
@@ -131,25 +136,25 @@ export function KeysPage() {
     <section className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Chaves SSH</h1>
-          <p className={styles.subtitle}>Chaves locais em ~/.ssh e instalação nos hosts.</p>
+          <h1 className={styles.title}>{t("keys.title")}</h1>
+          <p className={styles.subtitle}>{t("keys.subtitle")}</p>
         </div>
         <Button variant="primary" onClick={openGenerate}>
           <Plus size={14} aria-hidden="true" />
-          Gerar chave
+          {t("keys.generate")}
         </Button>
       </header>
 
       {feedback && <p className={styles.feedback}>{feedback}</p>}
 
-      {keys.isLoading && <p className={styles.muted}>Lendo ~/.ssh...</p>}
+      {keys.isLoading && <p className={styles.muted}>{t("keys.loading")}</p>}
 
       {keys.isError && (
         <div className={styles.errorBox}>
-          <span>Não foi possível listar as chaves: {errorMessage(keys.error)}</span>
+          <span>{t("keys.list_error", { error: errorMessage(keys.error) })}</span>
           <Button size="sm" onClick={() => void keys.refetch()}>
             <RefreshCw size={13} aria-hidden="true" />
-            Tentar de novo
+            {t("common.retry")}
           </Button>
         </div>
       )}
@@ -157,12 +162,12 @@ export function KeysPage() {
       {keys.data && keys.data.length === 0 && (
         <EmptyState
           icon={KeyRound}
-          title="Nenhuma chave em ~/.ssh"
-          description="Gere uma chave ed25519 ou copie uma existente para ~/.ssh."
+          title={t("keys.empty_title")}
+          description={t("keys.empty_description")}
           action={
             <Button variant="primary" onClick={openGenerate}>
               <Plus size={14} aria-hidden="true" />
-              Gerar chave
+              {t("keys.generate")}
             </Button>
           }
         />
@@ -182,7 +187,9 @@ export function KeysPage() {
                 <div className={styles.keyTitle}>
                   <span className={styles.keyName}>{key.name}</span>
                   {key.comment && <Badge>{key.comment}</Badge>}
-                  {inUse > 0 && <Badge tone="warning">em uso por {inUse}</Badge>}
+                  {inUse > 0 && (
+                    <Badge tone="warning">{t("keys.in_use", { count: inUse })}</Badge>
+                  )}
                 </div>
                 <span className={styles.fingerprint}>{key.fingerprint}</span>
                 <span className={styles.publicKey}>{key.public_key}</span>
@@ -190,7 +197,7 @@ export function KeysPage() {
               <div className={styles.actions}>
                 <Button size="sm" variant="ghost" onClick={() => void copy(key)}>
                   <Copy size={13} aria-hidden="true" />
-                  Copiar
+                  {t("keys.copy")}
                 </Button>
                 <Button
                   size="sm"
@@ -199,17 +206,17 @@ export function KeysPage() {
                   disabled={hostList.length === 0}
                 >
                   <Zap size={13} aria-hidden="true" />
-                  Testar
+                  {t("keys.test")}
                 </Button>
                 <Button size="sm" onClick={() => openInstall(key)}>
                   <Server size={13} aria-hidden="true" />
-                  Instalar
+                  {t("keys.install")}
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label={`Excluir ${key.name}`}
-                  title="Excluir chave"
+                  aria-label={t("keys.delete_label", { name: key.name })}
+                  title={t("keys.delete_title")}
                   onClick={() => {
                     setDeleteError(null);
                     setDeleting(key);
@@ -226,13 +233,13 @@ export function KeysPage() {
       <Dialog
         open={generateOpen}
         onOpenChange={setGenerateOpen}
-        title="Gerar chave SSH"
-        description="Cria um par ed25519 em ~/.ssh, sem passphrase."
+        title={t("keys.generate_title")}
+        description={t("keys.generate_description")}
         size="sm"
         footer={
           <>
             <Button onClick={() => setGenerateOpen(false)} disabled={generate.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="primary"
@@ -240,13 +247,17 @@ export function KeysPage() {
               loading={generate.isPending}
               disabled={!name.trim()}
             >
-              Gerar
+              {t("keys.generate_submit")}
             </Button>
           </>
         }
       >
         <div className={styles.form}>
-          <Field label="Nome do arquivo" htmlFor="key-name" hint="Ex.: id_ed25519_sashimi">
+          <Field
+            label={t("keys.file_name")}
+            htmlFor="key-name"
+            hint={t("keys.file_name_hint")}
+          >
             <Input
               id="key-name"
               value={name}
@@ -255,7 +266,7 @@ export function KeysPage() {
               className={styles.mono}
             />
           </Field>
-          <Field label="Comentário" htmlFor="key-comment" hint="Vai no final da chave pública.">
+          <Field label={t("keys.comment")} htmlFor="key-comment" hint={t("keys.comment_hint")}>
             <Input
               id="key-comment"
               value={comment}
@@ -272,12 +283,12 @@ export function KeysPage() {
         onOpenChange={(open) => {
           if (!open) setInstalling(null);
         }}
-        title={`Instalar ${installing?.name ?? ""}`}
-        description="Adiciona a chave pública ao ~/.ssh/authorized_keys das máquinas."
+        title={t("keys.install_title", { name: installing?.name ?? "" })}
+        description={t("keys.install_description")}
         footer={
           <>
             <Button onClick={() => setInstalling(null)} disabled={install.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="primary"
@@ -285,7 +296,7 @@ export function KeysPage() {
               loading={install.isPending}
               disabled={hostIds.size === 0}
             >
-              Instalar em {hostIds.size}
+              {t("keys.install_submit", { count: hostIds.size })}
             </Button>
           </>
         }
@@ -303,7 +314,7 @@ export function KeysPage() {
               <span className={styles.hostAddress}>{host.hostname}</span>
             </label>
           ))}
-          {hostList.length === 0 && <p className={styles.muted}>Nenhuma máquina registrada.</p>}
+          {hostList.length === 0 && <p className={styles.muted}>{t("keys.empty_hosts")}</p>}
         </div>
         {installError && <p className={styles.errorText}>{installError}</p>}
       </Dialog>
@@ -313,13 +324,13 @@ export function KeysPage() {
         onOpenChange={(open) => {
           if (!open) setTesting(null);
         }}
-        title={`Testar ${testing?.name ?? ""}`}
-        description="Abre uma conexão SSH usando somente esta chave."
+        title={t("keys.test_title", { name: testing?.name ?? "" })}
+        description={t("keys.test_description")}
         size="sm"
         footer={
           <>
             <Button onClick={() => setTesting(null)} disabled={testKey.isPending}>
-              Fechar
+              {t("common.close")}
             </Button>
             <Button
               variant="primary"
@@ -327,12 +338,12 @@ export function KeysPage() {
               loading={testKey.isPending}
               disabled={!testHostId}
             >
-              Testar conexão
+              {t("keys.test_connection")}
             </Button>
           </>
         }
       >
-        <Field label="Máquina" htmlFor="test-host">
+        <Field label={t("keys.machine")} htmlFor="test-host">
           <Select
             id="test-host"
             value={testHostId}
@@ -363,24 +374,25 @@ export function KeysPage() {
         onOpenChange={(open) => {
           if (!open) setDeleting(null);
         }}
-        title="Excluir chave"
-        description={deleting ? `Remove ${deleting.name} e ${deleting.name}.pub de ~/.ssh.` : undefined}
+        title={t("keys.delete_title")}
+        description={
+          deleting
+            ? t("keys.delete_description", { name: deleting.name })
+            : undefined
+        }
         size="sm"
         footer={
           <>
             <Button onClick={() => setDeleting(null)} disabled={deleteKey.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button variant="danger" onClick={() => void confirmDelete()} loading={deleteKey.isPending}>
-              Excluir
+              {t("common.delete")}
             </Button>
           </>
         }
       >
-        <p className={styles.muted}>
-          Chaves em uso por alguma máquina não podem ser excluídas. Essa ação não pode ser
-          desfeita.
-        </p>
+        <p className={styles.muted}>{t("keys.delete_hint")}</p>
         {deleteError && <p className={styles.errorText}>{deleteError}</p>}
       </Dialog>
     </section>

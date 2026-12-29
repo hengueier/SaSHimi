@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-TW" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SaSHimi · 系統管理員的 SSH 控制台</title>
+    <meta name="description" content="透過 SSH 管理基於 Debian 的電腦的桌面控制台：清單、批次命令、sudo、計劃、金鑰、片段和 SFTP。" />
+    <link rel="icon" type="image/svg+xml" href="../assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="../assets/style.css" />
+    <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/" />
+    <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/" />
+    <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/" />
+    <link rel="alternate" hreflang="es-ES" href="https://hengueier.github.io/sashimi/es-ES/" />
+    <link rel="alternate" hreflang="es-MX" href="https://hengueier.github.io/sashimi/es-MX/" />
+    <link rel="alternate" hreflang="es-AR" href="https://hengueier.github.io/sashimi/es-AR/" />
+    <link rel="alternate" hreflang="es-CO" href="https://hengueier.github.io/sashimi/es-CO/" />
+    <link rel="alternate" hreflang="es-CL" href="https://hengueier.github.io/sashimi/es-CL/" />
+    <link rel="alternate" hreflang="es-419" href="https://hengueier.github.io/sashimi/es-419/" />
+    <link rel="alternate" hreflang="fr" href="https://hengueier.github.io/sashimi/fr/" />
+    <link rel="alternate" hreflang="de" href="https://hengueier.github.io/sashimi/de/" />
+    <link rel="alternate" hreflang="it" href="https://hengueier.github.io/sashimi/it/" />
+    <link rel="alternate" hreflang="nl" href="https://hengueier.github.io/sashimi/nl/" />
+    <link rel="alternate" hreflang="ru" href="https://hengueier.github.io/sashimi/ru/" />
+    <link rel="alternate" hreflang="uk" href="https://hengueier.github.io/sashimi/uk/" />
+    <link rel="alternate" hreflang="pl" href="https://hengueier.github.io/sashimi/pl/" />
+    <link rel="alternate" hreflang="cs" href="https://hengueier.github.io/sashimi/cs/" />
+    <link rel="alternate" hreflang="ro" href="https://hengueier.github.io/sashimi/ro/" />
+    <link rel="alternate" hreflang="el" href="https://hengueier.github.io/sashimi/el/" />
+    <link rel="alternate" hreflang="hu" href="https://hengueier.github.io/sashimi/hu/" />
+    <link rel="alternate" hreflang="sv" href="https://hengueier.github.io/sashimi/sv/" />
+    <link rel="alternate" hreflang="tr" href="https://hengueier.github.io/sashimi/tr/" />
+    <link rel="alternate" hreflang="ar" href="https://hengueier.github.io/sashimi/ar/" />
+    <link rel="alternate" hreflang="he" href="https://hengueier.github.io/sashimi/he/" />
+    <link rel="alternate" hreflang="fa" href="https://hengueier.github.io/sashimi/fa/" />
+    <link rel="alternate" hreflang="ur" href="https://hengueier.github.io/sashimi/ur/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hengueier.github.io/sashimi/zh-CN/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://hengueier.github.io/sashimi/zh-TW/" />
+    <link rel="alternate" hreflang="ja" href="https://hengueier.github.io/sashimi/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://hengueier.github.io/sashimi/ko/" />
+    <link rel="alternate" hreflang="hi" href="https://hengueier.github.io/sashimi/hi/" />
+    <link rel="alternate" hreflang="th" href="https://hengueier.github.io/sashimi/th/" />
+    <link rel="alternate" hreflang="id" href="https://hengueier.github.io/sashimi/id/" />
+    <link rel="alternate" hreflang="vi" href="https://hengueier.github.io/sashimi/vi/" />
+    <link rel="alternate" hreflang="x-default" href="https://hengueier.github.io/sashimi/" />
+    <link rel="canonical" href="https://hengueier.github.io/sashimi/zh-TW/" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="../assets/sashimi-mark.svg" alt="" />
+        SaSHimi
+      </a>
+      <nav>
+        <a href="docs/">文件</a>
+        <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="#apoie">支援</a>
+        <label class="lang-switcher">
+          <span class="visually-hidden">語言</span>
+          <select aria-label="語言" onchange="location.href=this.value">
+            <option value="../">Português (Brasil)</option>
+            <option value="../pt-PT/">Português (Portugal)</option>
+            <option value="../en/">English</option>
+            <option value="../es-ES/">Español (España)</option>
+            <option value="../es-MX/">Español (México)</option>
+            <option value="../es-AR/">Español (Argentina)</option>
+            <option value="../es-CO/">Español (Colombia)</option>
+            <option value="../es-CL/">Español (Chile)</option>
+            <option value="../es-419/">Español (Latinoamérica)</option>
+            <option value="../fr/">Français</option>
+            <option value="../de/">Deutsch</option>
+            <option value="../it/">Italiano</option>
+            <option value="../nl/">Nederlands</option>
+            <option value="../ru/">Русский</option>
+            <option value="../uk/">Українська</option>
+            <option value="../pl/">Polski</option>
+            <option value="../cs/">Čeština</option>
+            <option value="../ro/">Română</option>
+            <option value="../el/">Ελληνικά</option>
+            <option value="../hu/">Magyar</option>
+            <option value="../sv/">Svenska</option>
+            <option value="../tr/">Türkçe</option>
+            <option value="../ar/">العربية</option>
+            <option value="../he/">עברית</option>
+            <option value="../fa/">فارسی</option>
+            <option value="../ur/">اردو</option>
+            <option value="../zh-CN/">简体中文</option>
+            <option value="../zh-TW/" selected>繁體中文</option>
+            <option value="../ja/">日本語</option>
+            <option value="../ko/">한국어</option>
+            <option value="../hi/">हिन्दी</option>
+            <option value="../th/">ไทย</option>
+            <option value="../id/">Bahasa Indonesia</option>
+            <option value="../vi/">Tiếng Việt</option>
+          </select>
+        </label>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <img class="hero-logo" src="../assets/sashimi-mark.svg" alt="SaSHimi 標誌" />
+        <p class="eyebrow">Tauri · Rust · React · SSH</p>
+        <h1>管理您的機器<br />像廚師一樣。</h1>
+        <p class="lead">
+          您自己的桌面控制台中的 SSH 庫存、批次命令、sudo 管理、計劃、金鑰、片段和遠端檔案。一切都是本地的，沒有任何事情經過中間伺服器。
+        </p>
+        <div class="cta">
+          <a class="button primary" href="#instalacao">安裝</a>
+          <a class="button" href="docs/">閱讀文件</a>
+          <a class="button" href="https://github.com/hengueier/sashimi">在 GitHub 上查看</a>
+        </div>
+
+        <pre class="terminal"><span class="prompt">$</span> sashimi --check prod-*
+<span class="ok">✔</span> prod-web-01     online · 42 ms
+<span class="ok">✔</span> prod-db-01      online · 87 ms
+<span class="warn">▲</span> prod-cache-01   sudo 12m 後過期
+<span class="prompt">$</span> <span class="cursor">▌</span></pre>
+      </section>
+
+      <section id="features">
+        <h2>日常生活在一處</h2>
+        <p class="section-lead">
+          專為生活在終端、金鑰和基於 Debian 的伺服器之間的人而設計。
+        </p>
+        <div class="grid">
+          <article class="card">
+            <span class="icon">[ssh]</span>
+            <h3>機器庫存</h3>
+            <p>使用標籤、註解和線上/離線狀態（帶延遲）註冊主機。</p>
+          </article>
+          <article class="card">
+            <span class="icon">[config]</span>
+            <h3>導入 ~/.ssh/config</h3>
+            <p>像 OpenSSH 一樣透過前綴、通配符、否定和包含來解析區塊。</p>
+          </article>
+          <article class="card">
+            <span class="icon">[run]</span>
+            <h3>批次指令</h3>
+            <p>在多台機器上並行運行，並進行即時輸出和取消。</p>
+          </article>
+          <article class="card">
+            <span class="icon">[sudo]</span>
+            <h3>須藤受控</h3>
+            <p>授予/撤銷 sudo 並按時間表自動撤銷。</p>
+          </article>
+          <article class="card">
+            <span class="icon">[cron]</span>
+            <h3>遠端預約</h3>
+            <p>透過 systemd 執行的特定命令即使在應用程式關閉時也會執行。</p>
+          </article>
+          <article class="card">
+            <span class="icon">[keys]</span>
+            <h3>SSH 金鑰</h3>
+            <p>產生、測試、在主機上安裝以及刪除受使用保護的金鑰。</p>
+          </article>
+          <article class="card">
+            <span class="icon">[sftp]</span>
+            <h3>遠端檔案</h3>
+            <p>無需離開控制台即可透過 SFTP 瀏覽、編輯、傳送、下載和組織檔案。</p>
+          </article>
+          <article class="card">
+            <span class="icon">[audit]</span>
+            <h3>本地審計</h3>
+            <p>特權操作的歷史，銀行外的秘密。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="instalacao">
+        <h2>安裝</h2>
+        <p class="section-lead">
+          基於 Debian 的 Linux（Debian 12+、Ubuntu 22.04/24.04）。從 APT 儲存庫安裝或從版本下載工件。
+        </p>
+        <div class="card">
+          <h3>透過 APT 的 Debian/Ubuntu</h3>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
+sudo apt update
+sudo apt install sashimi</code></pre>
+          <p class="muted" style="margin-top: 12px">
+            儲存庫由金鑰 SaSHimi 簽章存檔 · 指紋 <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>。使用 <code>sudo apt update &amp;&amp; sudo apt upgrade</code> 進行更新。
+          </p>
+        </div>
+        <div class="install-grid" style="margin-top: 14px">
+          <div class="card">
+            <h3>直接 .deb (Debian/Ubuntu)</h3>
+            <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb</code></pre>
+          </div>
+          <div class="card">
+            <h3>應用程式圖像</h3>
+            <pre><code>chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
+./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+          </div>
+        </div>
+        <p class="muted">
+          發佈於 <a href="https://github.com/hengueier/sashimi/releases/latest">github.com/hengueier/sashimi/releases</a>。
+        </p>
+      </section>
+
+      <section class="support" id="apoie">
+        <h2>支援專案</h2>
+        <p>
+          SaSHimi 是免費且開源的。如果可以節省您的時間，請考慮透過 GitHub 贊助商支援開發。
+        </p>
+        <div class="cta" style="margin-top: 0">
+          <a
+            class="button primary"
+            href="https://github.com/sponsors/hengueier"
+            target="_blank"
+            rel="noopener"
+          >
+            GitHub 贊助商的支持💖
+          </a>
+          <a
+            class="button"
+            href="https://github.com/hengueier/sashimi"
+            target="_blank"
+            rel="noopener"
+          >
+            留下一顆星⭐
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="https://github.com/hengueier/sashimi">GitHub</a> ·
+      <a href="docs/">文件</a>
+    </footer>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/ui/Button/Button";
 import { Dialog } from "@/ui/Dialog/Dialog";
 import { Field } from "@/ui/Field/Field";
@@ -13,6 +14,7 @@ interface ExportSshConfigDialogProps {
 }
 
 export function ExportSshConfigDialog({ open, onOpenChange }: ExportSshConfigDialogProps) {
+  const { t } = useTranslation();
   const exported = useExportSshConfig(open);
   const [path, setPath] = useState("~/.ssh/config.sashimi");
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -32,10 +34,10 @@ export function ExportSshConfigDialog({ open, onOpenChange }: ExportSshConfigDia
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(content);
-      setFeedback("Conteúdo copiado para a área de transferência.");
+      setFeedback(t("export.copied"));
       setError(null);
     } catch {
-      setError("Não foi possível copiar. Selecione o texto e copie manualmente.");
+      setError(t("export.copy_error"));
     }
   }
 
@@ -45,7 +47,7 @@ export function ExportSshConfigDialog({ open, onOpenChange }: ExportSshConfigDia
     setFeedback(null);
     try {
       const savedPath = await ipc<string>("save_ssh_config_export", { content, path });
-      setFeedback(`Arquivo salvo em ${savedPath}`);
+      setFeedback(t("export.saved", { path: savedPath }));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -57,13 +59,13 @@ export function ExportSshConfigDialog({ open, onOpenChange }: ExportSshConfigDia
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Exportar configuração SSH"
-      description="Gera blocos Host a partir do inventário."
+      title={t("export.title")}
+      description={t("export.description")}
       footer={
         <>
-          <Button onClick={() => onOpenChange(false)}>Fechar</Button>
+          <Button onClick={() => onOpenChange(false)}>{t("common.close")}</Button>
           <Button onClick={() => void handleCopy()} disabled={!ready}>
-            Copiar
+            {t("export.copy")}
           </Button>
           <Button
             variant="primary"
@@ -71,16 +73,16 @@ export function ExportSshConfigDialog({ open, onOpenChange }: ExportSshConfigDia
             loading={saving}
             disabled={!ready}
           >
-            Salvar arquivo
+            {t("export.save_file")}
           </Button>
         </>
       }
     >
-      {exported.isLoading && <p className={styles.muted}>Gerando configuração...</p>}
+      {exported.isLoading && <p className={styles.muted}>{t("export.loading")}</p>}
 
       {exported.isError && (
         <p className={styles.errorText}>
-          Não foi possível gerar: {errorMessage(exported.error)}
+          {t("export.error", { error: errorMessage(exported.error) })}
         </p>
       )}
 
@@ -96,9 +98,9 @@ export function ExportSshConfigDialog({ open, onOpenChange }: ExportSshConfigDia
           />
 
           <Field
-            label="Salvar em"
+            label={t("export.save_in")}
             htmlFor="export-path"
-            hint="Use ~ para o diretório home. O arquivo é gravado com permissões 600."
+            hint={t("export.save_hint")}
           >
             <Input
               id="export-path"

@@ -54,6 +54,24 @@
   font-size: 12px;
 }
 
+.languageSelect {
+  width: min(100%, 320px);
+  height: 34px;
+  padding: 0 var(--sashimi-space-3);
+  border: 1px solid var(--sashimi-border-strong);
+  border-radius: var(--sashimi-radius-md);
+  background: var(--sashimi-surface-raised);
+  color: var(--sashimi-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--sashimi-focus-ring);
+  }
+}
+
 .muted {
   margin: 0;
   color: var(--sashimi-text-muted);
@@ -108,7 +126,7 @@
 }
 
 .time {
-  margin-left: auto;
+  margin-inline-start: auto;
   flex: none;
   color: var(--sashimi-text-faint);
   font-family: var(--sashimi-font-mono);

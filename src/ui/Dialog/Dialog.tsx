@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import styles from "./Dialog.module.scss";
 
@@ -22,6 +23,8 @@ export function Dialog({
   footer,
   children,
 }: DialogProps) {
+  const { t } = useTranslation();
+
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -36,7 +39,7 @@ export function Dialog({
                 </DialogPrimitive.Description>
               )}
             </div>
-            <DialogPrimitive.Close className={styles.close} aria-label="Fechar">
+            <DialogPrimitive.Close className={styles.close} aria-label={t("dialog.close")}>
               <X size={16} />
             </DialogPrimitive.Close>
           </header>

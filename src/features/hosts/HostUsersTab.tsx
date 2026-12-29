@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Clock3, RefreshCw, Users } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
@@ -21,11 +22,13 @@ const PRESETS = [15, 60, 480, 1440];
 const MAX_MINUTES = 43_200;
 
 export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUsername: string }) {
+  const { t, i18n } = useTranslation();
   const users = useSystemUsers(hostId);
   const timed = useTimedSudo(hostId);
   const setSudo = useSetUserSudo(hostId);
   const grantTimed = useGrantTimedSudo(hostId);
   const cancelTimed = useCancelTimedSudo(hostId);
+  const locale = i18n.resolvedLanguage ?? i18n.language;
 
   const [pending, setPending] = useState<{ user: SystemUser; enabled: boolean } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -82,17 +85,49 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
     }
   }
 
+  function formatRemaining(seconds: number): string {
+    if (seconds <= 0) return t("users.expired");
+    const minutes = Math.ceil(seconds / 60);
+    if (minutes < 60) return t("users.remaining_min", { minutes });
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return rest === 0
+      ? t("users.remaining_hour", { hours })
+      : t("users.remaining_hour_min", { hours, minutes: String(rest).padStart(2, "0") });
+  }
+
+  function formatPreset(minutes: number): string {
+    if (minutes < 60) return t("users.duration_min", { count: minutes });
+    return t("users.duration_hour", { count: minutes / 60 });
+  }
+
+  function sudoBadge(user: SystemUser) {
+    if (user.sudo_allowed === true) {
+      return (
+        <span title={user.sudo_detail ?? undefined}>
+          <Badge tone="accent">
+            {user.sudo_nopasswd ? t("users.sudo_nopasswd") : t("users.sudo")}
+          </Badge>
+        </span>
+      );
+    }
+    if (user.sudo_allowed === false) {
+      return <Badge>{t("users.no_sudo")}</Badge>;
+    }
+    return <Badge tone="warning">{t("users.unknown")}</Badge>;
+  }
+
   if (users.isLoading) {
-    return <p className={styles.muted}>Consultando usuários...</p>;
+    return <p className={styles.muted}>{t("users.loading")}</p>;
   }
 
   if (users.isError) {
     return (
       <div className={styles.errorBox}>
-        <span>Não foi possível consultar: {errorMessage(users.error)}</span>
+        <span>{t("users.error", { error: errorMessage(users.error) })}</span>
         <Button size="sm" onClick={() => void users.refetch()}>
           <RefreshCw size={13} aria-hidden="true" />
-          Tentar de novo
+          {t("common.retry")}
         </Button>
       </div>
     );
@@ -104,21 +139,24 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
     return (
       <EmptyState
         icon={Users}
-        title="Nenhum usuário humano"
-        description="Nenhuma conta com UID >= 1000 e shell de login foi encontrada."
+        title={t("users.empty_title")}
+        description={t("users.empty_description")}
       />
     );
   }
 
   const activeGrant = timedUser ? grantFor(timedUser.name) : undefined;
+  const formattedMax = new Intl.NumberFormat(locale).format(MAX_MINUTES);
 
   return (
     <div className={styles.wrapper}>
       {users.data.sudo_status_error && (
         <div className={styles.warning}>
-          <span>Status de sudo indisponível: {users.data.sudo_status_error}</span>
+          <span>
+            {t("users.sudo_status_warning", { error: users.data.sudo_status_error })}
+          </span>
           <Button size="sm" onClick={() => void users.refetch()}>
-            Tentar de novo
+            {t("common.retry")}
           </Button>
         </div>
       )}
@@ -126,11 +164,11 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Usuário</th>
-            <th>UID</th>
-            <th>Grupos</th>
-            <th>Sudo</th>
-            <th aria-label="Ações" />
+            <th>{t("users.col_user")}</th>
+            <th>{t("users.col_uid")}</th>
+            <th>{t("users.col_groups")}</th>
+            <th>{t("users.col_sudo")}</th>
+            <th aria-label={t("common.actions")} />
           </tr>
         </thead>
         <tbody>
@@ -160,7 +198,9 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
                     {sudoBadge(user)}
                     {grant && (
                       <Badge tone="warning">
-                        temporário · {formatRemaining(grant.remaining_seconds)}
+                        {t("users.temporary", {
+                          remaining: formatRemaining(grant.remaining_seconds),
+                        })}
                       </Badge>
                     )}
                   </div>
@@ -170,15 +210,15 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={`Conceder sudo por tempo a ${user.name}`}
-                      title="Conceder por tempo"
+                      aria-label={t("users.grant_timed_label", { name: user.name })}
+                      title={t("users.grant_timed_title")}
                       onClick={() => openTimed(user)}
                     >
                       <Clock3 size={13} aria-hidden="true" />
                     </Button>
                     {user.sudo_allowed === true || user.in_sudo_group ? (
                       <Button size="sm" variant="ghost" onClick={() => openAction(user, false)}>
-                        Revogar
+                        {t("users.revoke")}
                       </Button>
                     ) : (
                       <Button
@@ -186,7 +226,7 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
                         variant="secondary"
                         onClick={() => openAction(user, true)}
                       >
-                        Conceder
+                        {t("users.grant")}
                       </Button>
                     )}
                   </div>
@@ -202,39 +242,33 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
         onOpenChange={(open) => {
           if (!open) setPending(null);
         }}
-        title={pending?.enabled ? "Conceder sudo" : "Revogar sudo"}
+        title={pending?.enabled ? t("users.dialog_grant_title") : t("users.dialog_revoke_title")}
         description={
           pending
-            ? `${pending.enabled ? "Adicionar" : "Remover"} ${pending.user.name} ${
-                pending.enabled ? "ao" : "do"
-              } grupo sudo?`
+            ? pending.enabled
+              ? t("users.dialog_grant_description", { name: pending.user.name })
+              : t("users.dialog_revoke_description", { name: pending.user.name })
             : undefined
         }
         size="sm"
         footer={
           <>
             <Button onClick={() => setPending(null)} disabled={setSudo.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant={pending?.enabled ? "primary" : "danger"}
               onClick={() => void confirmAction()}
               loading={setSudo.isPending}
             >
-              {pending?.enabled ? "Conceder" : "Revogar"}
+              {pending?.enabled ? t("users.grant") : t("users.revoke")}
             </Button>
           </>
         }
       >
-        <p className={styles.dialogText}>
-          A alteração vale para novas sessões; sessões já abertas mantêm a permissão até o próximo
-          login.
-        </p>
+        <p className={styles.dialogText}>{t("users.dialog_change_hint")}</p>
         {pending && pending.user.name === hostUsername && (
-          <p className={styles.dialogWarning}>
-            Atenção: esta é a conta usada pelo app para conectar. Revogar o sudo dela impede novas
-            operações privilegiadas nesta máquina.
-          </p>
+          <p className={styles.dialogWarning}>{t("users.dialog_self_warning")}</p>
         )}
         {actionError && <p className={styles.dialogError}>{actionError}</p>}
       </Dialog>
@@ -244,8 +278,10 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
         onOpenChange={(open) => {
           if (!open) setTimedUser(null);
         }}
-        title="Sudo por tempo"
-        description={timedUser ? `Concessão temporária para ${timedUser.name}.` : undefined}
+        title={t("users.timed_title")}
+        description={
+          timedUser ? t("users.timed_description", { name: timedUser.name }) : undefined
+        }
         size="sm"
         footer={
           <>
@@ -255,18 +291,18 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
                 onClick={() => void confirmTimedCancel()}
                 loading={cancelTimed.isPending}
               >
-                Revogar agora
+                {t("users.revoke_now")}
               </Button>
             )}
             <Button onClick={() => setTimedUser(null)} disabled={grantTimed.isPending}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               variant="primary"
               onClick={() => void confirmTimedGrant()}
               loading={grantTimed.isPending}
             >
-              Conceder
+              {t("users.grant")}
             </Button>
           </>
         }
@@ -285,9 +321,9 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
         </div>
 
         <Field
-          label="Minutos"
+          label={t("users.minutes")}
           htmlFor="timed-minutes"
-          hint={`Entre 1 e ${MAX_MINUTES} (30 dias). O timer é persistente no host.`}
+          hint={t("users.minutes_hint", { max: formattedMax })}
         >
           <Input
             id="timed-minutes"
@@ -302,46 +338,16 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
 
         {activeGrant && (
           <p className={styles.dialogWarning}>
-            Já existe um timer: expira em {formatRemaining(activeGrant.remaining_seconds)}. Conceder
-            de novo reinicia o prazo.
+            {t("users.active_timer_warning", {
+              remaining: formatRemaining(activeGrant.remaining_seconds),
+            })}
           </p>
         )}
         {!activeGrant && timedUser && (
-          <p className={styles.dialogText}>
-            O usuário recebe sudo agora e um timer do systemd revoga automaticamente, mesmo com o
-            app fechado ou após reboot.
-          </p>
+          <p className={styles.dialogText}>{t("users.timed_hint")}</p>
         )}
         {timedError && <p className={styles.dialogError}>{timedError}</p>}
       </Dialog>
     </div>
   );
-}
-
-function sudoBadge(user: SystemUser) {
-  if (user.sudo_allowed === true) {
-    return (
-      <span title={user.sudo_detail ?? undefined}>
-        <Badge tone="accent">{user.sudo_nopasswd ? "sudo (nopasswd)" : "sudo"}</Badge>
-      </span>
-    );
-  }
-  if (user.sudo_allowed === false) {
-    return <Badge>sem sudo</Badge>;
-  }
-  return <Badge tone="warning">desconhecido</Badge>;
-}
-
-function formatRemaining(seconds: number): string {
-  if (seconds <= 0) return "expirado";
-  const minutes = Math.ceil(seconds / 60);
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest === 0 ? `${hours}h` : `${hours}h ${String(rest).padStart(2, "0")}m`;
-}
-
-function formatPreset(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
-  return `${minutes / 60} h`;
 }
