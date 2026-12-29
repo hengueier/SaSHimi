@@ -15,8 +15,10 @@ SFTP e snippets. **Sem terminal interativo** e **sem Python** no projeto.
 ## Comandos
 
 ```bash
-npm run build                       # tsc + vite build (frontend)
+npm run build                       # check:i18n + tsc + vite build (frontend)
 npm run dev                         # frontend no navegador (modo demo, sem Tauri)
+npm run check:i18n                  # paridade das chaves entre os 34 idiomas
+npm run site:build                  # regenera site e docs localizados
 cargo test -p sashimi-core    # testes da lógica de domínio
 cargo fmt -p sashimi-core
 cargo clippy -p sashimi-core --all-targets -- -D warnings
@@ -33,6 +35,8 @@ Nesse caso, valide o frontend e o crate `core` e avise o usuário.
 - `src/features/<feature>/` — UI e hooks por funcionalidade.
 - `src/ui/` — primitivas visuais reutilizáveis (Button, Input, Dialog...).
 - `src/lib/` — IPC tipado, tipos compartilhados, utilitários.
+- `src/i18n/` — locales, carregamento sob demanda e catálogos por idioma.
+- `scripts/site-i18n/` — textos do site e dos docs por idioma.
 - `docs/` — convenções e instruções versionadas.
 
 ## Estilo de código

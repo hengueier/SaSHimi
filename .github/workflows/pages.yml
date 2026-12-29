@@ -5,7 +5,11 @@ on:
     branches: [master]
     paths:
       - "site/**"
+      - "scripts/site-i18n/**"
+      - "scripts/generate-site-i18n.mjs"
+      - "scripts/check-i18n.mjs"
       - "scripts/build-apt-repo.sh"
+      - "src/i18n/**"
       - ".github/workflows/pages.yml"
       - ".github/workflows/pages-deploy.yml"
   workflow_run:

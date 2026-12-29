@@ -53,6 +53,9 @@ desktop só seu, sem abrir mão do SSH de verdade:
 - **Snippets** de comandos reutilizáveis.
 - **SFTP**: navegue, edite, envie, baixe, renomeie e exclua arquivos e pastas remotas.
 - **Auditoria local** das operações privilegiadas.
+- **Interface em 34 idiomas**, com detecção do idioma do sistema, troca em Configurações,
+  formatação via `Intl` e suporte a RTL (árabe, hebraico, persa e urdu). Site e docs
+  também têm versões localizadas.
 
 ## Stack
 
