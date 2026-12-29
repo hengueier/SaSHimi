@@ -4,6 +4,8 @@ use zeroize::Zeroizing;
 use super::CommandError;
 use crate::AppState;
 
+use sashimi_core::sudo::SudoAuth;
+
 const KEYRING_SERVICE: &str = "dev.sashimi.desktop";
 
 #[tauri::command]
@@ -99,5 +101,13 @@ fn read_secret(host_id: &str, kind: &str, label: &str) -> Result<Zeroizing<Strin
             "{label} não configurada para esta máquina"
         ))),
         Err(err) => Err(CommandError::new(format!("falha ao ler do keyring: {err}"))),
+    }
+}
+
+pub(crate) fn optional_sudo_password(host_id: &str) -> Result<Option<SudoAuth>, CommandError> {
+    match host_entry(host_id, "sudo")?.get_password().map(Zeroizing::new) {
+        Ok(password) => Ok(Some(SudoAuth::Password(password))),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(err) => Err(CommandError::new(format!("falha ao ler senha de sudo do keyring: {err}"))),
     }
 }

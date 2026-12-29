@@ -1,9 +1,10 @@
-import { RefreshCw, ShieldCheck } from "lucide-react";
+import { RefreshCw, ShieldCheck, Clock, Slider, Sparkles } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
 import { EmptyState } from "@/ui/EmptyState/EmptyState";
+import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "@/lib/ipc";
-import { useAuditEvents } from "./api";
+import { useStatusPanelConfig } from "@/features/hosts/StatusPanel";
 import styles from "./SettingsPage.module.scss";
 
 export function SettingsPage() {

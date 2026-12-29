@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import {
-  FolderOpen,
   KeyRound,
   ScrollText,
   Server,
@@ -17,16 +16,14 @@ interface NavItem {
   id: string;
   label: string;
   icon: LucideIcon;
-  enabled: boolean;
 }
 
 const navItems: NavItem[] = [
-  { id: "hosts", label: "Máquinas", icon: Server, enabled: true },
-  { id: "runner", label: "Execuções", icon: TerminalSquare, enabled: true },
-  { id: "keys", label: "Chaves SSH", icon: KeyRound, enabled: true },
-  { id: "files", label: "Arquivos", icon: FolderOpen, enabled: false },
-  { id: "snippets", label: "Snippets", icon: ScrollText, enabled: true },
-  { id: "settings", label: "Configurações", icon: Settings, enabled: true },
+  { id: "hosts", label: "Máquinas", icon: Server },
+  { id: "runner", label: "Execuções", icon: TerminalSquare },
+  { id: "keys", label: "Chaves SSH", icon: KeyRound },
+  { id: "snippets", label: "Snippets", icon: ScrollText },
+  { id: "settings", label: "Configurações", icon: Settings },
 ];
 
 interface AppShellProps {
@@ -47,27 +44,22 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
         </div>
 
         <nav className={styles.nav} aria-label="Seções">
-          {navItems.map(({ id, label, icon: Icon, enabled }) => (
+          {navItems.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
               className={`${styles.navItem} ${id === active ? styles.navItemActive : ""}`}
-              disabled={!enabled}
-              title={enabled ? undefined : "Em breve"}
-              onClick={() => {
-                if (enabled) onNavigate(id);
-              }}
+              onClick={() => onNavigate(id)}
             >
               <Icon size={15} aria-hidden="true" />
               <span>{label}</span>
-              {!enabled && <span className={styles.soon}>em breve</span>}
             </button>
           ))}
         </nav>
 
         <div className={styles.footer}>
           <div className={styles.footerMeta}>
-            <span className={styles.version}>v0.1.0</span>
+            <span className={styles.version}>v0.1.3</span>
             {!isTauri() && <span className={styles.demo}>modo demo</span>}
           </div>
           <select

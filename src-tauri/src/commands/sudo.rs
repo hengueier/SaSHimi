@@ -1,9 +1,9 @@
-use sashimi_core::{inventory::Host, system_users};
+use sashimi_core::{inventory::Host, system_users, sudo::SudoAuth};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 
 use super::{
-    credentials::sudo_password,
+    credentials::optional_sudo_password,
     remote::{self, RemoteOutput},
     CommandError,
 };
@@ -140,9 +140,23 @@ pub(crate) async fn run_sudo(
     host: &Host,
     command: &str,
 ) -> Result<RemoteOutput, CommandError> {
-    let password = sudo_password(&host.id)?;
-    let stdin = remote::sudo_stdin(password.as_str());
-    let full_command = format!("sudo -S -p '' -- {command}");
+    let auth_option = optional_sudo_password(&host.id).map_err(|err| {
+        CommandError::new(format!("falha ao ler senha de sudo: {}", err.message))
+    })?;
+    let (full_command, stdin) = match auth_option {
+        Some(sashimi_core::sudo::SudoAuth::Password(ref pw)) => {
+            let cmd = sashimi_core::sudo::sudo_command(&sashimi_core::sudo::SudoAuth::Password(pw.clone()), command);
+            (cmd, remote::sudo_stdin(pw.as_str()))
+        }
+        Some(sashimi_core::sudo::SudoAuth::NonInteractive) => {
+            let cmd = sashimi_core::sudo::sudo_command(&sashimi_core::sudo::SudoAuth::NonInteractive, command);
+            (cmd, remote::sudo_stdin(""))
+        }
+        None => {
+            let cmd = sashimi_core::sudo::sudo_command(&sashimi_core::sudo::SudoAuth::NonInteractive, command);
+            (cmd, remote::sudo_stdin(""))
+        }
+    };
     remote::run(app, host, &full_command, Some(stdin.as_slice())).await
 }
 

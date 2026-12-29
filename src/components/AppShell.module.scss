@@ -55,10 +55,6 @@
     color: var(--sashimi-text);
   }
 
-  &:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
 }
 
 .navItemActive {
@@ -67,11 +63,7 @@
   box-shadow: inset 2px 0 0 var(--sashimi-accent);
 }
 
-.soon {
-  margin-left: auto;
-  font-size: 10px;
-  color: var(--sashimi-text-faint);
-}
+
 
 .footer {
   display: flex;
