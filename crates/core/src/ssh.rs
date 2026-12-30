@@ -5,11 +5,11 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(unix)]
+use russh::keys::agent::client::AgentClient;
 use russh::{
     client,
-    keys::{
-        agent::client::AgentClient, ssh_key::HashAlg, PrivateKeyWithHashAlg, PublicKeyOrCertificate,
-    },
+    keys::{ssh_key::HashAlg, PrivateKeyWithHashAlg, PublicKeyOrCertificate},
     ChannelMsg, Disconnect,
 };
 use serde::{Deserialize, Serialize};
@@ -266,6 +266,7 @@ pub(crate) async fn authenticate(
     }
 }
 
+#[cfg(unix)]
 async fn authenticate_agent(
     session: &mut client::Handle<HostKeyHandler>,
     target: &SshTarget<'_>,
@@ -297,6 +298,16 @@ async fn authenticate_agent(
     }
 
     Err(authentication_failed(target))
+}
+
+#[cfg(not(unix))]
+async fn authenticate_agent(
+    _session: &mut client::Handle<HostKeyHandler>,
+    _target: &SshTarget<'_>,
+) -> Result<()> {
+    Err(CoreError::Ssh(
+        "ssh-agent não está disponível nesta plataforma".to_string(),
+    ))
 }
 
 fn authentication_failed(target: &SshTarget<'_>) -> CoreError {
