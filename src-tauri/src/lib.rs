@@ -86,6 +86,7 @@ pub fn run() {
             commands::ssh_config::save_ssh_config_export,
             commands::terminal::terminal_spawn,
             commands::terminal::terminal_input,
+            commands::terminal::terminal_resize,
             commands::terminal::terminal_close,
             commands::terminal::terminal_list,
             commands::disk::get_disk_usage,

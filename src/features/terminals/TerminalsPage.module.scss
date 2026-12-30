@@ -91,6 +91,14 @@
   }
 }
 
+.spawnError {
+  padding: var(--sashimi-space-2) var(--sashimi-space-4);
+  border-bottom: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--sashimi-danger) 10%, transparent);
+  color: var(--sashimi-danger);
+  font-size: 12.5px;
+}
+
 .terminalArea {
   flex: 1;
   display: flex;

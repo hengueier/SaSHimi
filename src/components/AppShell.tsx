@@ -12,6 +12,7 @@ import {
 import markUrl from "@/assets/sashimi-mark.svg";
 import { isTauri } from "@/lib/ipc";
 import { applyTheme, getStoredTheme, themes, type ThemeId } from "@/lib/themes";
+import pkg from "../../package.json";
 import styles from "./AppShell.module.scss";
 
 interface NavItem {
@@ -30,6 +31,12 @@ const navItems: NavItem[] = [
   { id: "terminals", labelKey: "nav.terminals", icon: Terminal, enabled: true },
 ];
 
+function terminalAvailable(): boolean {
+  if (typeof navigator === "undefined") return true;
+  const hint = `${navigator.platform} ${navigator.userAgent}`;
+  return !/win32|windows|macintosh|darwin/i.test(hint);
+}
+
 interface AppShellProps {
   active: string;
   onNavigate: (id: string) => void;
@@ -39,6 +46,9 @@ interface AppShellProps {
 export function AppShell({ active, onNavigate, children }: AppShellProps) {
   const { t } = useTranslation();
   const [theme, setTheme] = useState<ThemeId>(() => getStoredTheme());
+  const visibleNavItems = terminalAvailable()
+    ? navItems
+    : navItems.filter((item) => item.id !== "terminals");
 
   return (
     <div className={styles.shell}>
@@ -49,7 +59,7 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
         </div>
 
         <nav className={styles.nav} aria-label={t("nav.sections")}>
-          {navItems.map(({ id, labelKey, icon: Icon, enabled }) => (
+          {visibleNavItems.map(({ id, labelKey, icon: Icon, enabled }) => (
             <button
               key={id}
               type="button"
@@ -69,7 +79,7 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
 
         <div className={styles.footer}>
           <div className={styles.footerMeta}>
-            <span className={styles.version}>v0.1.3</span>
+            <span className={styles.version}>v{pkg.version}</span>
             {!isTauri() && <span className={styles.demo}>{t("app.demo_mode")}</span>}
           </div>
           <select

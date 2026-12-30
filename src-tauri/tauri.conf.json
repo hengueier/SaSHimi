@@ -18,10 +18,27 @@
         "minWidth": 960,
         "minHeight": 600
       }
-    ]
+    ],
+    "security": {
+      "csp": null
+    }
   },
   "bundle": {
     "active": true,
-    "targets": ["deb", "appimage", "msi", "dmg"]
+    "targets": ["deb", "appimage", "msi", "dmg"],
+    "category": "DeveloperTool",
+    "shortDescription": "Administração de máquinas Debian via SSH",
+    "longDescription": "Aplicativo desktop para inventário e administração de máquinas Debian-based via SSH.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png"
+    ],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "SaSHimi.desktop.hbs"
+      }
+    }
   }
 }

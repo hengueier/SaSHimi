@@ -3,6 +3,7 @@ import { Terminal as TerminalIcon, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/ui/Button/Button";
 import { useHosts } from "@/features/hosts/api";
+import { errorMessage } from "@/lib/ipc";
 import { useSpawnTerminal, useTerminals, useCloseTerminal } from "./api";
 import { Terminal } from "./Terminal";
 import styles from "./TerminalsPage.module.scss";
@@ -22,51 +23,58 @@ export function TerminalsPage() {
 
   const [activeTabId, setActiveTabId] = useState<string | null>(null);
   const [openTabs, setOpenTabs] = useState<TerminalTabState[]>([]);
+  const [spawnError, setSpawnError] = useState<string | null>(null);
 
   const activeTerminal = openTabs.find((tab) => tab.id === activeTabId);
-
-  const handleSpawnLocal = useCallback(async () => {
-    try {
-      await spawnTerminal.mutateAsync({ type: "local" });
-      await refetch();
-    } catch {
-      // error handled by spawnTerminal mutation
-    }
-  }, [spawnTerminal, refetch]);
-
-  const handleSpawnSsh = useCallback(
-    async (hostId: string) => {
-      try {
-        await spawnTerminal.mutateAsync({ type: "ssh", hostId });
-        await refetch();
-      } catch {
-        // error handled
-      }
-    },
-    [spawnTerminal, refetch],
-  );
 
   const handleAddTab = useCallback(
     (id: string, label: string, type: "local" | "ssh") => {
       setOpenTabs((prev) => {
         if (prev.some((tab) => tab.id === id)) return prev;
-        const next = [...prev, { id, label, type }];
-        setActiveTabId(id);
-        return next;
+        return [...prev, { id, label, type }];
       });
     },
     [],
   );
 
+  const handleSpawnLocal = useCallback(async () => {
+    setSpawnError(null);
+    try {
+      const session = await spawnTerminal.mutateAsync({ type: "local" });
+      handleAddTab(session.id, session.label, session.type as "local" | "ssh");
+      setActiveTabId(session.id);
+      await refetch();
+    } catch (error) {
+      setSpawnError(errorMessage(error));
+    }
+  }, [spawnTerminal, refetch, handleAddTab]);
+
+  const handleSpawnSsh = useCallback(
+    async (hostId: string) => {
+      setSpawnError(null);
+      try {
+        const session = await spawnTerminal.mutateAsync({ type: "ssh", hostId });
+        handleAddTab(session.id, session.label, session.type as "local" | "ssh");
+        setActiveTabId(session.id);
+        await refetch();
+      } catch (error) {
+        setSpawnError(errorMessage(error));
+      }
+    },
+    [spawnTerminal, refetch, handleAddTab],
+  );
+
   const handleCloseTab = useCallback(
     async (id: string) => {
-      await closeTerminal.mutateAsync({ sessionId: id });
+      try {
+        await closeTerminal.mutateAsync({ sessionId: id });
+      } catch {
+        // the tab is still removed locally even if the backend session is gone
+      }
       setOpenTabs((prev) => {
         const next = prev.filter((tab) => tab.id !== id);
-        if (activeTabId === id && next.length > 0) {
-          setActiveTabId(next[0].id);
-        } else if (next.length === 0) {
-          setActiveTabId(null);
+        if (activeTabId === id) {
+          setActiveTabId(next.length > 0 ? next[0].id : null);
         }
         return next;
       });
@@ -78,7 +86,6 @@ export function TerminalsPage() {
     setActiveTabId(id);
   }, []);
 
-  // Initialize tabs from existing backend sessions
   useEffect(() => {
     for (const session of terminals) {
       handleAddTab(session.id, session.label, session.type as "local" | "ssh");
@@ -116,6 +123,12 @@ export function TerminalsPage() {
           </Button>
         )}
       </header>
+
+      {spawnError && (
+        <div className={styles.spawnError} role="alert">
+          {spawnError}
+        </div>
+      )}
 
       <div className={styles.tabsContainer}>
         {openTabs.map((tab) => (

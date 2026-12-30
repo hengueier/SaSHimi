@@ -1,13 +1,9 @@
-use sashimi_core::{
-    inventory::Host,
-    ssh::{self, CommandStream},
-};
+use sashimi_core::ssh::{self, CommandStream};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 use tokio::sync::watch;
 
 use super::{
-    credentials::ssh_password,
     remote::RemoteOutput,
     ssh::{build_auth, build_target},
     CommandError,

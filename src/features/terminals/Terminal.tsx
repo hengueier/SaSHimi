@@ -13,8 +13,6 @@ interface TerminalProps {
 
 export function Terminal({ sessionId }: TerminalProps) {
   const termRef = useRef<HTMLDivElement | null>(null);
-  const terminalRef = useRef<XTerm | null>(null);
-  const fitAddonRef = useRef<FitAddon | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -34,11 +32,8 @@ export function Terminal({ sessionId }: TerminalProps) {
     const fitAddon = new FitAddon();
     term.loadAddon(fitAddon);
     term.loadAddon(new WebLinksAddon());
-    term.open(container!);
+    term.open(container);
     fitAddon.fit();
-
-    terminalRef.current = term;
-    fitAddonRef.current = fitAddon;
 
     let unlisten: (() => void) | null = null;
 
@@ -55,37 +50,37 @@ export function Terminal({ sessionId }: TerminalProps) {
     }
     listenForOutput();
 
+    const sendSize = (rows: number, cols: number) => {
+      if (rows > 0 && cols > 0) {
+        void ipc<void>("terminal_resize", { sessionId, rows, cols }).catch(() => {});
+      }
+    };
+
+    const initialSize = { rows: term.rows, cols: term.cols };
+    sendSize(initialSize.rows, initialSize.cols);
+    const resizeDisposable = term.onResize(({ rows, cols }) => sendSize(rows, cols));
+
     term.onData((data: string) => {
       ipc<void>("terminal_input", { sessionId, data }).catch((err) => {
         setError(errorMessage(err));
       });
     });
 
-    const handleResize = () => {
-      fitAddonRef.current?.fit();
-    };
-
+    const handleResize = () => fitAddon.fit();
     window.addEventListener("resize", handleResize);
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      resizeDisposable.dispose();
       unlisten?.();
       term.dispose();
-      terminalRef.current = null;
-      fitAddonRef.current = null;
-      ipc<void>("terminal_close", { sessionId }).catch(() => {});
     };
   }, [sessionId]);
 
   return (
-    <div
-      ref={termRef}
-      className={styles.terminalContainer}
-    >
+    <div ref={termRef} className={styles.terminalContainer}>
       {error && (
-        <div className={styles.terminalError}>
-          {error}
-        </div>
+        <div className={styles.terminalError}>{error}</div>
       )}
     </div>
   );

@@ -696,6 +696,9 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case "terminal_input":
       return undefined as T;
 
+    case "terminal_resize":
+      return undefined as T;
+
     case "terminal_close":
       return undefined as T;
 

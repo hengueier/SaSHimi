@@ -54,7 +54,7 @@ jobs:
           cargo test -p sashimi-core
           cargo test -p sashimi
       - name: Build bundles
-        run: npm run tauri build
+        run: npm run tauri build -- --bundles deb appimage
       - name: Rename bundles
         shell: bash
         run: |
@@ -84,3 +84,50 @@ jobs:
               --generate-notes \
               --verify-tag
           fi
+
+  windows:
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build bundles
+        run: npm run tauri build -- --bundles msi
+      - name: Upload Windows assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          assets=(target/release/bundle/msi/*.msi)
+          gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+  macos:
+    needs: release
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build bundles
+        run: npm run tauri build -- --bundles dmg
+      - name: Upload macOS assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          assets=(target/release/bundle/dmg/*.dmg)
+          gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber

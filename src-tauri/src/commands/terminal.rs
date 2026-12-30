@@ -1,16 +1,7 @@
 use serde::Serialize;
-use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex},
-};
-use tauri::{AppHandle, Emitter, State};
-use tokio::sync::mpsc;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use uuid::Uuid;
 
-use sashimi_core::inventory::AuthMethod;
-use super::credentials::ssh_password;
 use super::CommandError;
+#[cfg(target_os = "linux")]
 use crate::AppState;
 
 #[derive(Debug, Clone, Serialize)]
@@ -20,18 +11,43 @@ pub struct TerminalSessionInfo {
     pub label: String,
 }
 
+#[cfg(target_os = "linux")]
+use sashimi_core::inventory::AuthMethod;
+#[cfg(target_os = "linux")]
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex},
+};
+#[cfg(target_os = "linux")]
+use tauri::{AppHandle, Emitter, State};
+#[cfg(target_os = "linux")]
+use tokio::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    sync::mpsc,
+};
+#[cfg(target_os = "linux")]
+use uuid::Uuid;
+
+#[cfg(target_os = "linux")]
 struct TerminalSession {
-    pub id: String,
-    pub r#type: String,
-    pub label: String,
-    pub tx: mpsc::UnboundedSender<Vec<u8>>,
+    id: String,
+    r#type: String,
+    label: String,
+    tx: mpsc::UnboundedSender<Vec<u8>>,
+    resize_tx: mpsc::UnboundedSender<(u16, u16)>,
 }
 
+#[cfg(target_os = "linux")]
 #[derive(Default)]
 pub struct TerminalState {
-    pub sessions: Arc<Mutex<HashMap<String, TerminalSession>>>,
+    sessions: Arc<Mutex<HashMap<String, TerminalSession>>>,
 }
 
+#[cfg(not(target_os = "linux"))]
+#[derive(Default)]
+pub struct TerminalState;
+
+#[cfg(target_os = "linux")]
 fn emit_output(app: &AppHandle, session_id: &str, data: &[u8]) {
     let _ = app.emit(
         "terminal-output",
@@ -39,307 +55,260 @@ fn emit_output(app: &AppHandle, session_id: &str, data: &[u8]) {
     );
 }
 
+#[cfg(target_os = "linux")]
+fn ssh_args(app: &AppHandle, host: &sashimi_core::inventory::Host) -> Vec<String> {
+    let mut args = vec![
+        "-o".to_string(),
+        "StrictHostKeyChecking=accept-new".to_string(),
+        "-o".to_string(),
+        "UserKnownHostsFile=/dev/null".to_string(),
+        "-p".to_string(),
+        host.port.to_string(),
+        format!("{}@{}", host.username, host.hostname),
+    ];
+
+    if matches!(host.auth_method, AuthMethod::Key) {
+        for path in &host.identity_files {
+            args.push("-i".to_string());
+            args.push(
+                crate::commands::ssh::expand_path(app, path)
+                    .to_string_lossy()
+                    .to_string(),
+            );
+        }
+    }
+
+    args
+}
+
+#[cfg(target_os = "linux")]
 #[tauri::command]
 pub async fn terminal_spawn(
     app: AppHandle,
     state: State<'_, AppState>,
-    payload: serde_json::Value,
+    r#type: String,
+    host_id: Option<String>,
 ) -> Result<TerminalSessionInfo, CommandError> {
-    let type_str = payload
-        .get("type")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| CommandError::new("missing type"))?;
+    let sessions = state.inner().terminal_sessions.sessions.clone();
+
+    let (mut pty, pts) = pty_process::open()
+        .map_err(|err| CommandError::new(format!("failed to allocate PTY: {err}")))?;
+
+    let (label, pty_cmd, initial_input) = match r#type.as_str() {
+        "local" => {
+            let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".to_string());
+            let mut cmd = pty_process::Command::new(&shell);
+            cmd = cmd.env("TERM", "xterm-256color");
+            ("Local shell".to_string(), cmd, None)
+        }
+        "ssh" => {
+            let host_id = host_id.ok_or_else(|| CommandError::new("missing hostId"))?;
+            let host = state.inventory.get_host(&host_id)?;
+            let args = ssh_args(&app, &host);
+            let mut cmd = pty_process::Command::new("ssh");
+            cmd = cmd.args(&args).env("TERM", "xterm-256color");
+            let password = crate::commands::credentials::ssh_password(&host_id)
+                .ok()
+                .map(|secret| format!("{}\n", secret.as_str()));
+            (format!("SSH: {}", host.label), cmd, password)
+        }
+        other => return Err(CommandError::new(format!("unknown terminal type: {other}"))),
+    };
+
+    let mut child = pty_cmd
+        .spawn(pts)
+        .map_err(|err| CommandError::new(format!("failed to spawn terminal: {err}")))?;
+
+    if let Some(data) = &initial_input {
+        let _ = pty.write_all(data.as_bytes()).await;
+    }
 
     let id = Uuid::new_v4().to_string();
     let (tx, mut rx) = mpsc::unbounded_channel::<Vec<u8>>();
+    let (resize_tx, mut resize_rx) = mpsc::unbounded_channel::<(u16, u16)>();
 
-    match type_str {
-        "local" => {
-            let label = "Local shell".to_string();
-            let app_clone = app.clone();
-            let state_clone = state.inner().clone();
-            let session_id = id.clone();
-            let sessions = state_clone.terminal_sessions.sessions.clone();
+    state
+        .inner()
+        .terminal_sessions
+        .sessions
+        .lock()
+        .unwrap()
+        .insert(
+            id.clone(),
+            TerminalSession {
+                id: id.clone(),
+                r#type: r#type.clone(),
+                label: label.clone(),
+                tx,
+                resize_tx,
+            },
+        );
 
-            tauri::async_runtime::spawn(async move {
-                let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".to_string());
+    let session_id = id.clone();
+    let app_clone = app.clone();
+    tokio::spawn(async move {
+        let mut buffer = [0u8; 4096];
+        let mut pending_resize: Option<(u16, u16)> = None;
+        let mut pending_output: Vec<u8> = Vec::new();
+        let mut ready = false;
+        let mut resize_open = true;
 
-                let (mut pty, pts) = match pty_process::open() {
-                    Ok(pair) => pair,
-                    Err(err) => {
-                        emit_output(
-                            &app_clone,
-                            &session_id,
-                            format!("failed to allocate PTY: {err}\n").as_bytes(),
-                        );
-                        return;
+        loop {
+            if let Some((rows, cols)) = pending_resize.take() {
+                let _ = pty.resize(pty_process::Size::new(rows, cols));
+                if !ready {
+                    ready = true;
+                    if !pending_output.is_empty() {
+                        emit_output(&app_clone, &session_id, &pending_output);
+                        pending_output.clear();
                     }
-                };
+                }
+            }
 
-                let mut pty_cmd = pty_process::Command::new(&shell);
-                pty_cmd = pty_cmd.env("TERM", "xterm-256color");
-
-                let mut child = match pty_cmd.spawn(pts) {
-                    Ok(child) => child,
-                    Err(err) => {
-                        emit_output(
-                            &app_clone,
-                            &session_id,
-                            format!("failed to spawn shell: {err}\n").as_bytes(),
-                        );
-                        return;
-                    }
-                };
-
-                let session_id_clone = session_id.clone();
-                let sessions_clone = sessions.clone();
-                let app_for_reader = app_clone.clone();
-
-                tokio::spawn(async move {
-                    let _ = child.wait().await;
-                    let _ = sessions_clone.lock().unwrap().remove(&session_id_clone);
-                });
-
-                let session_id_clone2 = session_id.clone();
-                let app_for_reader2 = app_clone.clone();
-
-                tokio::spawn(async move {
-                    let mut buffer = [0u8; 4096];
-                    loop {
-                        tokio::select! {
-                            result = pty.read(&mut buffer) => {
-                                match result {
-                                    Ok(0) => break,
-                                    Ok(n) => {
-                                        let data = buffer[..n].to_vec();
-                                        emit_output(&app_for_reader2, &session_id_clone2, &data);
-                                    }
-                                    Err(_) => break,
-                                }
-                            }
-                            data = rx.recv() => {
-                                match data {
-                                    Some(data) => {
-                                        let _ = pty.write_all(&data).await;
-                                    }
-                                    None => break,
-                                }
+            tokio::select! {
+                result = pty.read(&mut buffer) => {
+                    match result {
+                        Ok(0) => break,
+                        Ok(n) => {
+                            if ready {
+                                emit_output(&app_clone, &session_id, &buffer[..n]);
+                            } else {
+                                pending_output.extend_from_slice(&buffer[..n]);
                             }
                         }
+                        Err(_) => break,
                     }
-                });
-            });
-
-            let session_info = TerminalSessionInfo {
-                id: id.clone(),
-                r#type: type_str.to_string(),
-                label: label.clone(),
-            };
-
-            state
-                .inner()
-                .terminal_sessions
-                .sessions
-                .lock()
-                .unwrap()
-                .insert(id.clone(), TerminalSession { id: id.clone(), r#type: type_str.to_string(), label, tx });
-
-            Ok(session_info)
-        }
-        "ssh" => {
-            let host_id = payload
-                .get("hostId")
-                .and_then(|v| v.as_str())
-                .ok_or_else(|| CommandError::new("missing hostId"))?
-                .to_string();
-
-            let host = state.inner().inventory.get_host(&host_id)?;
-            let label = format!("SSH: {}", host.label);
-
-            let identity_files: Vec<String> = match host.auth_method {
-                AuthMethod::Key => host
-                    .identity_files
-                    .iter()
-                    .map(|path| path.trim().to_string())
-                    .collect(),
-                _ => vec![],
-            };
-
-            let app_clone = app.clone();
-            let state_clone = state.inner().clone();
-            let session_id = id.clone();
-            let sessions = state_clone.terminal_sessions.sessions.clone();
-            let username = host.username.clone();
-            let hostname = host.hostname.clone();
-            let port = host.port;
-
-            tauri::async_runtime::spawn(async move {
-                let ssh_password_opt = ssh_password(&host_id).ok();
-
-                let mut ssh_args = vec![
-                    "-o".to_string(),
-                    "StrictHostKeyChecking=accept-new".to_string(),
-                    "-o".to_string(),
-                    "UserKnownHostsFile=/dev/null".to_string(),
-                    "-p".to_string(),
-                    port.to_string(),
-                    format!("{}@{}", username, hostname),
-                ];
-
-                for identity in &identity_files {
-                    ssh_args.push("-i".to_string());
-                    ssh_args.push(identity.clone());
                 }
-
-                let (mut pty, pts) = match pty_process::open() {
-                    Ok(pair) => pair,
-                    Err(err) => {
-                        emit_output(
-                            &app_clone,
-                            &session_id,
-                            format!("failed to allocate PTY: {err}\n").as_bytes(),
-                        );
-                        return;
-                    }
-                };
-
-                let mut ssh_args = vec![
-                    "-o".to_string(),
-                    "StrictHostKeyChecking=accept-new".to_string(),
-                    "-o".to_string(),
-                    "UserKnownHostsFile=/dev/null".to_string(),
-                    "-p".to_string(),
-                    port.to_string(),
-                    format!("{}@{}", username, hostname),
-                ];
-
-                let mut pty_cmd = pty_process::Command::new("ssh");
-                pty_cmd = pty_cmd.args(&ssh_args).env("TERM", "xterm-256color");
-
-                let mut child = match pty_cmd.spawn(pts) {
-                    Ok(child) => child,
-                    Err(err) => {
-                        emit_output(
-                            &app_clone,
-                            &session_id,
-                            format!("failed to spawn ssh: {err}\n").as_bytes(),
-                        );
-                        return;
-                    }
-                };
-
-                if let Some(password) = ssh_password_opt {
-                    let password_str = &*password;
-                    let _ = pty.write_all(format!("{}\n", password_str).as_bytes()).await;
-                }
-
-                let session_id_clone = session_id.clone();
-                let sessions_clone = sessions.clone();
-                let app_for_reader = app_clone.clone();
-
-                tokio::spawn(async move {
-                    let _ = child.wait().await;
-                    let _ = sessions_clone.lock().unwrap().remove(&session_id_clone);
-                });
-
-                let session_id_clone2 = session_id.clone();
-                let app_for_reader2 = app_clone.clone();
-
-                tokio::spawn(async move {
-                    let mut buffer = [0u8; 4096];
-                    loop {
-                        tokio::select! {
-                            result = pty.read(&mut buffer) => {
-                                match result {
-                                    Ok(0) => break,
-                                    Ok(n) => {
-                                        let data = buffer[..n].to_vec();
-                                        emit_output(&app_for_reader2, &session_id_clone2, &data);
-                                    }
-                                    Err(_) => break,
+                data = rx.recv() => {
+                    match data {
+                        Some(data) => {
+                            if !ready {
+                                ready = true;
+                                if !pending_output.is_empty() {
+                                    emit_output(&app_clone, &session_id, &pending_output);
+                                    pending_output.clear();
                                 }
                             }
-                            data = rx.recv() => {
-                                match data {
-                                    Some(data) => {
-                                        let _ = pty.write_all(&data).await;
-                                    }
-                                    None => break,
-                                }
-                            }
+                            let _ = pty.write_all(&data).await;
+                        }
+                        None => {
+                            let _ = child.kill().await;
+                            break;
                         }
                     }
-                });
-            });
-
-            let session_info = TerminalSessionInfo {
-                id: id.clone(),
-                r#type: type_str.to_string(),
-                label: label.clone(),
-            };
-
-            state
-                .inner()
-                .terminal_sessions
-                .sessions
-                .lock()
-                .unwrap()
-                .insert(id.clone(), TerminalSession { id: id.clone(), r#type: type_str.to_string(), label, tx });
-
-            Ok(session_info)
+                }
+                size = resize_rx.recv(), if resize_open => {
+                    match size {
+                        Some(size) => pending_resize = Some(size),
+                        None => resize_open = false,
+                    }
+                }
+            }
         }
-        _ => Err(CommandError::new(format!("unknown terminal type: {type_str}"))),
-    }
+
+        let _ = child.wait().await;
+        let _ = sessions.lock().unwrap().remove(&session_id);
+    });
+
+    Ok(TerminalSessionInfo { id, r#type, label })
 }
 
+#[cfg(target_os = "linux")]
 #[tauri::command]
 pub fn terminal_input(
     state: State<'_, AppState>,
-    payload: serde_json::Value,
+    session_id: String,
+    data: String,
 ) -> Result<(), CommandError> {
-    let session_id = payload
-        .get("sessionId")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| CommandError::new("missing sessionId"))?;
-    let data = payload
-        .get("data")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| CommandError::new("missing data"))?;
-
     let sessions = state.inner().terminal_sessions.sessions.lock().unwrap();
-    let session = sessions.get(session_id).ok_or_else(|| CommandError::new("session not found"))?;
-    let bytes = data.as_bytes().to_vec();
-    let _ = session.tx.send(bytes);
+    let session = sessions
+        .get(&session_id)
+        .ok_or_else(|| CommandError::new("session not found"))?;
+    session
+        .tx
+        .send(data.into_bytes())
+        .map_err(|_| CommandError::new("session closed"))?;
     Ok(())
 }
 
+#[cfg(target_os = "linux")]
 #[tauri::command]
-pub fn terminal_close(
+pub fn terminal_resize(
     state: State<'_, AppState>,
-    payload: serde_json::Value,
+    session_id: String,
+    rows: u16,
+    cols: u16,
 ) -> Result<(), CommandError> {
-    let session_id = payload
-        .get("sessionId")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| CommandError::new("missing sessionId"))?;
-
-    let mut sessions = state.inner().terminal_sessions.sessions.lock().unwrap();
-    sessions.remove(session_id);
+    let sessions = state.inner().terminal_sessions.sessions.lock().unwrap();
+    let session = sessions
+        .get(&session_id)
+        .ok_or_else(|| CommandError::new("session not found"))?;
+    session
+        .resize_tx
+        .send((rows, cols))
+        .map_err(|_| CommandError::new("session closed"))?;
     Ok(())
 }
 
+#[cfg(target_os = "linux")]
 #[tauri::command]
-pub fn terminal_list(
-    state: State<'_, AppState>,
-) -> Result<Vec<TerminalSessionInfo>, CommandError> {
+pub fn terminal_close(state: State<'_, AppState>, session_id: String) -> Result<(), CommandError> {
+    state
+        .inner()
+        .terminal_sessions
+        .sessions
+        .lock()
+        .unwrap()
+        .remove(&session_id);
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+pub fn terminal_list(state: State<'_, AppState>) -> Result<Vec<TerminalSessionInfo>, CommandError> {
     let sessions = state.inner().terminal_sessions.sessions.lock().unwrap();
-    let mut infos: Vec<TerminalSessionInfo> = Vec::new();
-    for session in sessions.values() {
-        infos.push(TerminalSessionInfo {
+    let infos = sessions
+        .values()
+        .map(|session| TerminalSessionInfo {
             id: session.id.clone(),
             r#type: session.r#type.clone(),
             label: session.label.clone(),
-        });
-    }
+        })
+        .collect();
     Ok(infos)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn unsupported() -> CommandError {
+    CommandError::new("interactive terminal is only available on Linux")
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+pub fn terminal_spawn() -> Result<TerminalSessionInfo, CommandError> {
+    Err(unsupported())
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+pub fn terminal_input() -> Result<(), CommandError> {
+    Err(unsupported())
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+pub fn terminal_resize() -> Result<(), CommandError> {
+    Err(unsupported())
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+pub fn terminal_close() -> Result<(), CommandError> {
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+pub fn terminal_list() -> Result<Vec<TerminalSessionInfo>, CommandError> {
+    Ok(Vec::new())
 }
