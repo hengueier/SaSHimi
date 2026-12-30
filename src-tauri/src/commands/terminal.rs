@@ -8,6 +8,7 @@ use tokio::sync::mpsc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use uuid::Uuid;
 
+use sashimi_core::inventory::AuthMethod;
 use super::credentials::ssh_password;
 use super::CommandError;
 use crate::AppState;
@@ -155,6 +156,15 @@ pub async fn terminal_spawn(
             let host = state.inner().inventory.get_host(&host_id)?;
             let label = format!("SSH: {}", host.label);
 
+            let identity_files: Vec<String> = match host.auth_method {
+                AuthMethod::Key => host
+                    .identity_files
+                    .iter()
+                    .map(|path| path.trim().to_string())
+                    .collect(),
+                _ => vec![],
+            };
+
             let app_clone = app.clone();
             let state_clone = state.inner().clone();
             let session_id = id.clone();
@@ -165,6 +175,21 @@ pub async fn terminal_spawn(
 
             tauri::async_runtime::spawn(async move {
                 let ssh_password_opt = ssh_password(&host_id).ok();
+
+                let mut ssh_args = vec![
+                    "-o".to_string(),
+                    "StrictHostKeyChecking=accept-new".to_string(),
+                    "-o".to_string(),
+                    "UserKnownHostsFile=/dev/null".to_string(),
+                    "-p".to_string(),
+                    port.to_string(),
+                    format!("{}@{}", username, hostname),
+                ];
+
+                for identity in &identity_files {
+                    ssh_args.push("-i".to_string());
+                    ssh_args.push(identity.clone());
+                }
 
                 let (mut pty, pts) = match pty_process::open() {
                     Ok(pair) => pair,
