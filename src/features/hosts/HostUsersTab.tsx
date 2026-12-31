@@ -12,6 +12,7 @@ import type { SystemUser, TimedSudoGrant } from "@/lib/types";
 import {
   useCancelTimedSudo,
   useGrantTimedSudo,
+  useSetDockerGroup,
   useSetUserSudo,
   useSystemUsers,
   useTimedSudo,
@@ -26,6 +27,7 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
   const users = useSystemUsers(hostId);
   const timed = useTimedSudo(hostId);
   const setSudo = useSetUserSudo(hostId);
+  const setDocker = useSetDockerGroup(hostId);
   const grantTimed = useGrantTimedSudo(hostId);
   const cancelTimed = useCancelTimedSudo(hostId);
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -35,6 +37,8 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
   const [timedUser, setTimedUser] = useState<SystemUser | null>(null);
   const [timedMinutes, setTimedMinutes] = useState(60);
   const [timedError, setTimedError] = useState<string | null>(null);
+  const [dockerPending, setDockerPending] = useState<{ user: SystemUser; enabled: boolean } | null>(null);
+  const [dockerError, setDockerError] = useState<string | null>(null);
 
   function grantFor(username: string): TimedSudoGrant | undefined {
     return timed.data?.find((grant) => grant.username === username);
@@ -94,6 +98,25 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
       setTimedUser(null);
     } catch (err) {
       setTimedError(errorMessage(err));
+    }
+  }
+
+  function openDockerAction(user: SystemUser, enabled: boolean) {
+    setDockerError(null);
+    setDockerPending({ user, enabled });
+  }
+
+  async function confirmDockerAction() {
+    if (!dockerPending) return;
+    setDockerError(null);
+    try {
+      await setDocker.mutateAsync({
+        username: dockerPending.user.name,
+        enabled: dockerPending.enabled,
+      });
+      setDockerPending(null);
+    } catch (err) {
+      setDockerError(errorMessage(err));
     }
   }
 
@@ -180,6 +203,7 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
             <th>{t("users.col_uid")}</th>
             <th>{t("users.col_groups")}</th>
             <th>{t("users.col_sudo")}</th>
+            <th>{t("users.col_docker")}</th>
             <th aria-label={t("common.actions")} />
           </tr>
         </thead>
@@ -215,6 +239,20 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
                         })}
                       </Badge>
                     )}
+                  </div>
+                </td>
+                <td>
+                  <div className={styles.sudoCell}>
+                    <Badge tone={user.groups.includes("docker") ? "accent" : "neutral"}>
+                      {user.groups.includes("docker") ? "docker" : "—"}
+                    </Badge>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => openDockerAction(user, !user.groups.includes("docker"))}
+                    >
+                      {user.groups.includes("docker") ? t("users.revoke") : t("users.grant")}
+                    </Button>
                   </div>
                 </td>
                 <td>
@@ -380,6 +418,47 @@ export function HostUsersTab({ hostId, hostUsername }: { hostId: string; hostUse
           <p className={styles.dialogText}>{t("users.timed_hint")}</p>
         )}
         {timedError && <p className={styles.dialogError}>{timedError}</p>}
+      </Dialog>
+
+      <Dialog
+        open={dockerPending !== null}
+        onOpenChange={(open) => {
+          if (!open) setDockerPending(null);
+        }}
+        size="sm"
+        title={
+          dockerPending?.enabled
+            ? t("users.docker_grant_title")
+            : t("users.docker_revoke_title")
+        }
+        description={
+          dockerPending
+            ? dockerPending.enabled
+              ? t("users.docker_grant_description", { name: dockerPending.user.name })
+              : t("users.docker_revoke_description", { name: dockerPending.user.name })
+            : undefined
+        }
+        footer={
+          <>
+            <Button onClick={() => setDockerPending(null)} disabled={setDocker.isPending}>
+              {t("common.cancel")}
+            </Button>
+            <Button
+              variant={dockerPending?.enabled ? "primary" : "danger"}
+              onClick={() => void confirmDockerAction()}
+              loading={setDocker.isPending}
+            >
+              {dockerPending?.enabled ? t("users.grant") : t("users.revoke")}
+            </Button>
+          </>
+        }
+      >
+        <p className={styles.dialogWarning}>{t("users.docker_warning")}</p>
+        <p className={styles.dialogText}>{t("users.dialog_change_hint")}</p>
+        {dockerPending?.user.name === hostUsername && (
+          <p className={styles.dialogWarning}>{t("users.dialog_self_warning")}</p>
+        )}
+        {dockerError && <p className={styles.dialogError}>{dockerError}</p>}
       </Dialog>
     </div>
   );
