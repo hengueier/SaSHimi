@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Terminal as TerminalIcon, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/ui/Button/Button";
-import { useHostCapabilitiesMap, useHosts } from "@/features/hosts/api";
+import { useHosts } from "@/features/hosts/api";
 import { errorMessage } from "@/lib/ipc";
 import { useSpawnTerminal, useTerminals, useCloseTerminal } from "./api";
 import { Terminal } from "./Terminal";
@@ -17,15 +17,10 @@ interface TerminalTabState {
 export function TerminalsPage() {
   const { t } = useTranslation();
   const { data: hosts } = useHosts();
-  const capabilities = useHostCapabilitiesMap(hosts ?? []);
-  const sshHosts = (hosts ?? []).filter((host) => {
-    const sudo = capabilities.get(host.id)?.sudo;
-    return sudo === "nopasswd" || sudo === "password";
-  });
   const [selectedHostId, setSelectedHostId] = useState("");
-  const effectiveHostId = sshHosts.some((host) => host.id === selectedHostId)
+  const effectiveHostId = hosts?.some((host) => host.id === selectedHostId)
     ? selectedHostId
-    : (sshHosts[0]?.id ?? "");
+    : (hosts?.[0]?.id ?? "");
   const { data: terminals = [], refetch } = useTerminals();
   const spawnTerminal = useSpawnTerminal();
   const closeTerminal = useCloseTerminal();
@@ -127,18 +122,15 @@ export function TerminalsPage() {
           <Plus size={13} aria-hidden="true" />
           {t("terminals.new_local")}
         </Button>
-        {sshHosts.length > 0 ? (
-          <div
-            className={styles.spawnControls}
-            title={t("capabilities.terminal_admin_only")}
-          >
+        {hosts && hosts.length > 0 ? (
+          <div className={styles.spawnControls}>
             <select
               className={styles.hostSelect}
               value={effectiveHostId}
               onChange={(event) => setSelectedHostId(event.target.value)}
               aria-label={t("capabilities.terminal_host")}
             >
-              {sshHosts.map((host) => (
+              {hosts.map((host) => (
                 <option key={host.id} value={host.id}>
                   {host.label}
                 </option>
@@ -154,10 +146,6 @@ export function TerminalsPage() {
               {t("terminals.new_ssh")}
             </Button>
           </div>
-        ) : hosts && hosts.length > 0 ? (
-          <p className={styles.spawnHint}>
-            {t("capabilities.terminal_no_eligible")}
-          </p>
         ) : null}
       </header>
 

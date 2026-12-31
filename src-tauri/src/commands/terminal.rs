@@ -1,7 +1,5 @@
 use serde::Serialize;
 
-#[cfg(target_os = "linux")]
-use super::capabilities;
 use super::CommandError;
 #[cfg(target_os = "linux")]
 use crate::AppState;
@@ -21,7 +19,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 #[cfg(target_os = "linux")]
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 #[cfg(target_os = "linux")]
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -60,12 +58,68 @@ fn emit_output(app: &AppHandle, session_id: &str, data: &[u8]) {
 }
 
 #[cfg(target_os = "linux")]
-fn ssh_args(app: &AppHandle, host: &sashimi_core::inventory::Host) -> Vec<String> {
+fn known_hosts_marker(hostname: &str, port: u16) -> String {
+    let host = if hostname.contains(':') && !hostname.starts_with('[') {
+        format!("[{hostname}]")
+    } else {
+        hostname
+            .trim_matches(|character| character == '[' || character == ']')
+            .to_string()
+    };
+    if port == 22 {
+        format!("[{host}]")
+    } else {
+        format!("[{host}]:{port}")
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn ensure_known_hosts(
+    app: &AppHandle,
+    host: &sashimi_core::inventory::Host,
+    observation: &sashimi_core::ssh::HostKeyObservation,
+) -> Result<std::path::PathBuf, CommandError> {
+    let Some(public_key_line) = observation.public_key_line.as_deref() else {
+        return Err(CommandError::new(
+            "chave de host indisponível para verificar a conexão",
+        ));
+    };
+    let mut fields = public_key_line.split_whitespace();
+    let key_type = fields
+        .next()
+        .ok_or_else(|| CommandError::new("linha de chave de host inválida"))?;
+    let key_blob = fields
+        .next()
+        .ok_or_else(|| CommandError::new("linha de chave de host inválida"))?;
+    if key_blob.is_empty() {
+        return Err(CommandError::new("linha de chave de host inválida"));
+    }
+    let data_dir = app.path().app_data_dir()?;
+    let known_hosts = data_dir.join("known_hosts");
+    let mut content = std::fs::read_to_string(&known_hosts).unwrap_or_default();
+    if !content.is_empty() && !content.ends_with('\n') {
+        content.push('\n');
+    }
+    let marker = known_hosts_marker(&host.hostname, host.port);
+    if content.lines().any(|line| line.starts_with(&marker)) {
+        return Ok(known_hosts);
+    }
+    content.push_str(&format!("{marker} {key_type} {key_blob}\n"));
+    std::fs::write(&known_hosts, content)?;
+    Ok(known_hosts)
+}
+
+#[cfg(target_os = "linux")]
+fn ssh_args(
+    app: &AppHandle,
+    host: &sashimi_core::inventory::Host,
+    known_hosts: &std::path::Path,
+) -> Vec<String> {
     let mut args = vec![
         "-o".to_string(),
-        "StrictHostKeyChecking=accept-new".to_string(),
+        format!("UserKnownHostsFile={}", known_hosts.display()),
         "-o".to_string(),
-        "UserKnownHostsFile=/dev/null".to_string(),
+        "StrictHostKeyChecking=yes".to_string(),
         "-p".to_string(),
         host.port.to_string(),
         "--".to_string(),
@@ -109,8 +163,13 @@ pub async fn terminal_spawn(
         "ssh" => {
             let host_id = host_id.ok_or_else(|| CommandError::new("missing hostId"))?;
             let host = state.inventory.get_host(&host_id)?;
-            capabilities::require_permanent_admin(&app, state.inner(), &host).await?;
-            let args = ssh_args(&app, &host);
+            let target = super::ssh::build_target(&host);
+            let observation = sashimi_core::ssh::verify_host_key(&target).await?;
+            let _ = state
+                .inventory
+                .record_connection(&host_id, &observation.fingerprint);
+            let known_hosts = ensure_known_hosts(&app, &host, &observation)?;
+            let args = ssh_args(&app, &host, &known_hosts);
             let mut cmd = pty_process::Command::new("ssh");
             cmd = cmd.args(&args).env("TERM", "xterm-256color");
             let password = crate::commands::credentials::ssh_password(&host_id)
