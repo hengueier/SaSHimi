@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Sushi chef">
+  <circle cx="80" cy="84" r="70" fill="#ef7566" opacity="0.09"/>
+  <ellipse cx="80" cy="134" rx="50" ry="8" fill="#0f1315" opacity="0.25"/>
+  <path d="M53 46 C45 46 42 34 50 30 C50 18 62 14 68 22 C74 10 92 10 98 22 C106 14 118 20 116 32 C124 36 120 48 110 48 Z" fill="#ece6d8"/>
+  <rect x="54" y="46" width="54" height="14" rx="5" fill="#f7f1e6"/>
+  <rect x="34" y="94" width="92" height="36" rx="18" fill="#ece6d8"/>
+  <path d="M34 94 C34 60 54 46 80 46 C106 46 126 60 126 94 Z" fill="#ef7566"/>
+  <path d="M46 86 C46 66 60 56 80 56 C100 56 114 66 114 86" fill="none" stroke="#f7a79b" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="66" cy="82" r="4" fill="#0f1315"/>
+  <circle cx="94" cy="82" r="4" fill="#0f1315"/>
+  <path d="M71 92 Q80 100 89 92" fill="none" stroke="#0f1315" stroke-width="3.8" stroke-linecap="round"/>
+  <rect x="44" y="124" width="72" height="14" rx="7" fill="#0f1315"/>
+  <text x="80" y="134" fill="#86c56f" font-family="monospace" font-size="9" text-anchor="middle">$ _</text>
+  <path d="M140 76 L143 83 L150 86 L143 89 L140 96 L137 89 L130 86 L137 83 Z" fill="#86c56f"/>
+</svg>

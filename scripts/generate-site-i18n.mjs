@@ -6,6 +6,9 @@ const siteDir = path.join(root, "site");
 const catalogDir = path.join(root, "scripts/site-i18n");
 const siteUrl = "https://hengueier.github.io/sashimi";
 const defaultLocale = "pt-BR";
+const devUrl = "https://heflerdev.github.io";
+const contactEmail = "heflerdev@gmail.com";
+const licenseText = "PolyForm Noncommercial 1.0.0";
 
 const locales = JSON.parse(
   await fs.readFile(path.join(root, "src/i18n/locales.json"), "utf8"),
@@ -48,6 +51,21 @@ const sourceInstallCommands = `sudo apt install libwebkit2gtk-4.1-dev build-esse
 npm install
 npm run tauri dev
 npm run tauri build`;
+
+const techItems = [
+  ["Rust + russh", "site.tech_rust"],
+  ["Tauri 2 + WebKitGTK", "site.tech_tauri"],
+  ["React + TypeScript", "site.tech_react"],
+  ["SQLite + keyring", "site.tech_sqlite"],
+  ["systemd", "site.tech_systemd"],
+];
+
+const showcaseItems = [
+  ["app-inventory.svg", "feature_inventory"],
+  ["app-runner.svg", "feature_batch"],
+  ["app-keys.svg", "feature_keys"],
+  ["app-files.svg", "feature_files"],
+];
 
 function attribute(value) {
   return String(value)
@@ -110,7 +128,7 @@ function languageSwitcher(catalog, locale, page) {
     .join("\n            ");
   return `<label class="lang-switcher">
           <span class="visually-hidden">${catalog["site.language"]}</span>
-          <select aria-label="${attribute(catalog["site.language"])}" onchange="location.href=this.value">
+          <select aria-label="${attribute(catalog["site.language"])}" onchange="try{localStorage.setItem('sashimi:site-locale',this.value)}catch(e){};location.href=this.value">
             ${options}
           </select>
         </label>`;
@@ -127,6 +145,131 @@ function headLinks(locale, page) {
   );
   lines.push(`    <link rel="canonical" href="${pageUrl(locale, page)}" />`);
   return lines.join("\n");
+}
+
+function codeBlock(code, catalog, label) {
+  const copy = attribute(catalog["site.copy"]);
+  const copied = attribute(catalog["site.copied"]);
+  const headLabel = label ? `<span class="code-head-label">${attribute(label)}</span>` : "";
+  return `<div class="code-block">
+          <div class="code-head">
+            ${headLabel}
+            <button type="button" class="copy-button" data-copy="${copy}" data-copied="${copied}">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">${copy}</span>
+            </button>
+          </div>
+          <pre><code>${code}</code></pre>
+        </div>`;
+}
+
+function localeMap(locale, page) {
+  const current = localePath(locale, page, locale, page);
+  const map = {};
+  for (const item of locales) {
+    const target = localePath(item.code, page, locale, page);
+    map[item.code.toLowerCase()] = target === current ? "" : target;
+  }
+  const aliases = {
+    pt: "pt-BR",
+    "zh-hans": "zh-CN",
+    "zh-hant": "zh-TW",
+    zh: "zh-CN",
+    es: "es-ES",
+  };
+  for (const [alias, targetLocale] of Object.entries(aliases)) {
+    const target = localePath(targetLocale, page, locale, page);
+    map[alias] = target === current ? "" : target;
+  }
+  return JSON.stringify(map).replaceAll("<", "\\u003c");
+}
+
+function siteScript(page) {
+  return `<script>
+(function(){
+  try{if(localStorage.getItem('sashimi:site-locale'))return;}catch(e){}
+  var map=JSON.parse(document.getElementById('locale-map').textContent);
+  var raw=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']);
+  for(var i=0;i<raw.length;i++){
+    var lang=String(raw[i]).toLowerCase().replace(/_/g,'-');
+    var candidates=[lang,lang.split('-')[0]];
+    for(var j=0;j<candidates.length;j++){
+      if(Object.prototype.hasOwnProperty.call(map,candidates[j])){
+        if(map[candidates[j]])location.replace(map[candidates[j]]);
+        return;
+      }
+    }
+  }
+})();
+(function(){
+  var buttons=document.querySelectorAll('.copy-button');
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){
+      var block=button.closest('.code-block');
+      var code=block?block.querySelector('code'):null;
+      if(!code)return;
+      var text=code.textContent;
+      function done(){
+        button.classList.add('copied');
+        button.querySelector('span').textContent=button.dataset.copied;
+        setTimeout(function(){
+          button.classList.remove('copied');
+          button.querySelector('span').textContent=button.dataset.copy;
+        },1800);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done);});
+      }else{
+        fallbackCopy(text,done);
+      }
+    });
+  });
+  function fallbackCopy(text,done){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(area);
+  }
+})();
+${page === "home" ? contactScript() : ""}
+</script>`;
+}
+
+function contactScript() {
+  return `(function(){
+  var form=document.getElementById('contact-form');
+  if(!form)return;
+  form.addEventListener('submit',function(event){
+    event.preventDefault();
+    var data=new FormData(form);
+    var name=String(data.get('name')||'').trim();
+    var email=String(data.get('email')||'').trim();
+    var subject=String(data.get('subject')||'').trim();
+    var message=String(data.get('message')||'').trim();
+    if(!name||!email||!message)return;
+    var body='Nome: '+name+'\\nE-mail: '+email+'\\n\\n'+message;
+    window.location.href='mailto:${contactEmail}?subject='+encodeURIComponent(subject||'SaSHimi')+'&body='+encodeURIComponent(body);
+  });
+})();`;
+}
+
+function footerLinks(locale, catalog, homeHref) {
+  return `      <span>SaSHimi © 2026 Hengueier</span>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">${licenseText}</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/hengueier/sashimi">${catalog["site.nav_github"]}</a>
+      <span aria-hidden="true">·</span>
+      <a href="${homeHref}">${catalog["site.footer_docs"]}</a>
+      <span aria-hidden="true">·</span>
+      <a href="${devUrl}" target="_blank" rel="noopener">${catalog["site.footer_dev"]}</a>
+      <span aria-hidden="true">·</span>
+      <a href="${homeHref}#contato">${catalog["site.contact_h2"]}</a>`;
 }
 
 function homePage(locale, catalog) {
@@ -147,9 +290,35 @@ function homePage(locale, catalog) {
   ]
     .map(
       ([icon, key]) => `          <article class="card">
-            <span class="icon">[${icon}]</span>
-            <h3>${catalog[`site.${key}_title`]}</h3>
-            <p>${catalog[`site.${key}_body`]}</p>
+             <span class="icon">[${icon}]</span>
+             <h3>${catalog[`site.${key}_title`]}</h3>
+             <p>${catalog[`site.${key}_body`]}</p>
+           </article>`,
+    )
+    .join("\n");
+
+  const showcase = showcaseItems
+    .map(([file, key]) => {
+      const title = catalog[`site.${key}_title`];
+      const body = catalog[`site.${key}_body`];
+      return `          <figure class="showcase-item">
+            <div class="showcase-frame">
+              <img src="${prefix}assets/screenshots/${file}" alt="${attribute(title)} — ${attribute(body)}" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>${title}</strong>
+              <span>${body}</span>
+            </figcaption>
+          </figure>`;
+    })
+    .join("\n");
+
+  const tech = techItems
+    .map(
+      ([title, key], index) => `          <article class="tech-card">
+            <span class="tech-index">0${index + 1}</span>
+            <h3>${title}</h3>
+            <p>${catalog[key]}</p>
           </article>`,
     )
     .join("\n");
@@ -163,39 +332,51 @@ function homePage(locale, catalog) {
     <meta name="description" content="${attribute(catalog["site.description"])}" />
     <link rel="icon" type="image/svg+xml" href="${prefix}assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="${prefix}assets/style.css" />
+    <script type="application/json" id="locale-map">${localeMap(locale, "home")}</script>
 ${headLinks(locale, "home")}
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="./">
-        <img src="${prefix}assets/sashimi-mark.svg" alt="" />
-        SaSHimi
-      </a>
-      <nav>
-        <a href="${docsHref}">${catalog["site.nav_docs"]}</a>
-        <a href="https://github.com/hengueier/sashimi">${catalog["site.nav_github"]}</a>
-        <a href="#apoie">${catalog["site.nav_support"]}</a>
-        ${languageSwitcher(catalog, locale, "home")}
-      </nav>
+    <header class="site-header">
+      <div class="topbar">
+        <a class="brand" href="./">
+          <img src="${prefix}assets/sashimi-mark.svg" alt="" />
+          SaSHimi
+        </a>
+        <nav>
+          <a href="${docsHref}">${catalog["site.nav_docs"]}</a>
+          <a href="https://github.com/hengueier/sashimi">${catalog["site.nav_github"]}</a>
+          <a href="#contato">${catalog["site.contact_h2"]}</a>
+          <a href="#apoie">${catalog["site.nav_support"]}</a>
+          ${languageSwitcher(catalog, locale, "home")}
+        </nav>
+      </div>
+
+      <section class="hero" id="inicio">
+        <div class="hero-inner">
+          <div class="hero-heading">
+            <img class="hero-logo" src="${prefix}assets/sashimi-mark.svg" alt="${attribute(catalog["site.hero_logo_alt"])}" />
+            <img class="hero-sushi" src="${prefix}assets/sushi/sushi-chef.svg" alt="" aria-hidden="true" />
+          </div>
+          <h1>${catalog["site.hero_h1_line1"]}<br />${catalog["site.hero_h1_line2"]}</h1>
+          <p class="lead">
+            ${catalog["site.hero_lead"]}
+          </p>
+          <div class="cta">
+            <a class="button primary" href="#instalacao">${catalog["site.hero_install"]}</a>
+            <a class="button" href="${docsHref}">${catalog["site.hero_docs"]}</a>
+            <a class="button" href="https://github.com/hengueier/sashimi">${catalog["site.hero_github"]}</a>
+          </div>
+
+          <pre class="terminal">${terminal}</pre>
+        </div>
+        <a class="scroll-cue" href="#features">
+          <span>${catalog["site.scroll_cue"]}</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v11m0 0-4-4m4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </section>
     </header>
 
     <main>
-      <section class="hero">
-        <img class="hero-logo" src="${prefix}assets/sashimi-mark.svg" alt="${attribute(catalog["site.hero_logo_alt"])}" />
-        <p class="eyebrow">Tauri · Rust · React · SSH</p>
-        <h1>${catalog["site.hero_h1_line1"]}<br />${catalog["site.hero_h1_line2"]}</h1>
-        <p class="lead">
-          ${catalog["site.hero_lead"]}
-        </p>
-        <div class="cta">
-          <a class="button primary" href="#instalacao">${catalog["site.hero_install"]}</a>
-          <a class="button" href="${docsHref}">${catalog["site.hero_docs"]}</a>
-          <a class="button" href="https://github.com/hengueier/sashimi">${catalog["site.hero_github"]}</a>
-        </div>
-
-        <pre class="terminal">${terminal}</pre>
-      </section>
-
       <section id="features">
         <h2>${catalog["site.features_h2"]}</h2>
         <p class="section-lead">
@@ -206,26 +387,58 @@ ${cards}
         </div>
       </section>
 
-      <section id="instalacao">
+      <section id="showcase" class="section-alt">
+        <div class="section-heading">
+          <div>
+            <h2>${catalog["site.showcase_h2"]}</h2>
+            <p class="section-lead">${catalog["site.showcase_lead"]}</p>
+          </div>
+          <img class="section-sushi" src="${prefix}assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+        </div>
+        <div class="showcase-grid">
+${showcase}
+        </div>
+      </section>
+
+      <section id="tecnologia">
+        <h2>${catalog["site.tech_h2"]}</h2>
+        <p class="section-lead">${catalog["site.tech_lead"]}</p>
+        <div class="tech-grid">
+${tech}
+        </div>
+        <div class="note tech-note">
+          <img src="${prefix}assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <p>${catalog["site.tech_note"]}</p>
+        </div>
+      </section>
+
+      <section id="instalacao" class="section-alt">
         <h2>${catalog["site.install_h2"]}</h2>
         <p class="section-lead">
           ${catalog["site.install_lead"]}
         </p>
-        <div class="card">
+        <div class="card install-card">
           <h3>${catalog["site.install_apt_title"]}</h3>
-          <pre><code>${aptCommands}</code></pre>
-          <p class="muted" style="margin-top: 12px">
+          ${codeBlock(aptCommands, catalog, "APT")}
+          <p class="muted install-note">
             ${catalog["site.install_apt_note"]}
           </p>
         </div>
-        <div class="install-grid" style="margin-top: 14px">
+        <div class="install-grid">
           <div class="card">
             <h3>${catalog["site.install_deb_title"]}</h3>
-            <pre><code>${debCommands}</code></pre>
+            ${codeBlock(debCommands, catalog, ".deb")}
           </div>
           <div class="card">
             <h3>${catalog["site.install_appimage_title"]}</h3>
-            <pre><code>${appImageCommands}</code></pre>
+            ${codeBlock(appImageCommands, catalog, "AppImage")}
+          </div>
+        </div>
+        <div class="distro-callout">
+          <img src="${prefix}assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <h3>${catalog["site.install_distro_title"]}</h3>
+            <p>${catalog["site.install_distro_body"]}</p>
           </div>
         </div>
         <p class="muted">
@@ -233,7 +446,43 @@ ${cards}
         </p>
       </section>
 
+      <section id="contato">
+        <div class="contact-intro">
+          <img class="contact-sushi" src="${prefix}assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h2>${catalog["site.contact_h2"]}</h2>
+            <p class="section-lead">${catalog["site.contact_lead"]}</p>
+          </div>
+        </div>
+        <form id="contact-form" class="contact-form">
+          <div class="form-row">
+            <label>
+              <span>${catalog["site.contact_name"]}</span>
+              <input type="text" name="name" required autocomplete="name" />
+            </label>
+            <label>
+              <span>${catalog["site.contact_email"]}</span>
+              <input type="email" name="email" required autocomplete="email" />
+            </label>
+          </div>
+          <label>
+            <span>${catalog["site.contact_subject"]}</span>
+            <input type="text" name="subject" placeholder="SaSHimi" />
+          </label>
+          <label>
+            <span>${catalog["site.contact_message"]}</span>
+            <textarea name="message" rows="5" required></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="button primary">${catalog["site.contact_submit"]}</button>
+            <a href="mailto:${contactEmail}">${contactEmail}</a>
+          </div>
+          <p class="muted">${catalog["site.contact_privacy"]}</p>
+        </form>
+      </section>
+
       <section class="support" id="apoie">
+        <img class="support-sushi" src="${prefix}assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
         <h2>${catalog["site.support_h2"]}</h2>
         <p>
           ${catalog["site.support_body"]}
@@ -255,15 +504,19 @@ ${cards}
           >
             ${catalog["site.support_star"]}
           </a>
+          <a class="button" href="${devUrl}" target="_blank" rel="noopener">
+            ${catalog["site.footer_dev"]}
+          </a>
         </div>
       </section>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="https://github.com/hengueier/sashimi">${catalog["site.nav_github"]}</a> ·
-      <a href="${docsHref}">${catalog["site.footer_docs"]}</a>
+      <div class="footer-links">
+${footerLinks(locale, catalog, docsHref)}
+      </div>
     </footer>
+    ${siteScript("home")}
   </body>
 </html>
 `;
@@ -274,6 +527,7 @@ function docsPage(locale, catalog) {
   const prefix = assetPrefix(locale, "docs");
   const homeHref = rootPath("home", locale, "docs");
   const body = catalog["docs.files_body"];
+  const tip = `<strong>${catalog["docs.tip_label"]}:</strong> `;
 
   return `<!doctype html>
 <html lang="${locale}" dir="${current.dir}">
@@ -284,10 +538,11 @@ function docsPage(locale, catalog) {
     <meta name="description" content="${attribute(catalog["docs.description"])}" />
     <link rel="icon" type="image/svg+xml" href="${prefix}assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="${prefix}assets/style.css" />
+    <script type="application/json" id="locale-map">${localeMap(locale, "docs")}</script>
 ${headLinks(locale, "docs")}
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar docs-topbar">
       <a class="brand" href="${homeHref}">
         <img src="${prefix}assets/sashimi-mark.svg" alt="" />
         SaSHimi
@@ -295,6 +550,7 @@ ${headLinks(locale, "docs")}
       <nav>
         <a href="${homeHref}">${catalog["site.nav_home"]}</a>
         <a href="https://github.com/hengueier/sashimi">${catalog["site.nav_github"]}</a>
+        <a href="${homeHref}#contato">${catalog["site.contact_h2"]}</a>
         <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">${catalog["site.nav_support"]}</a>
         ${languageSwitcher(catalog, locale, "docs")}
       </nav>
@@ -303,6 +559,7 @@ ${headLinks(locale, "docs")}
     <main class="docs-layout">
       <nav class="docs-nav" aria-label="${attribute(catalog["docs.nav_label"])}">
         <strong>${catalog["docs.nav_title"]}</strong>
+        <a href="#boas-vindas">${catalog["docs.welcome_title"]}</a>
         <a href="#instalacao">${catalog["docs.nav_install"]}</a>
         <a href="#primeiro-host">${catalog["docs.nav_first_host"]}</a>
         <a href="#ssh-config">${catalog["docs.nav_ssh_config"]}</a>
@@ -317,27 +574,48 @@ ${headLinks(locale, "docs")}
       </nav>
 
       <article class="prose">
-        <h1>${catalog["docs.nav_title"]}</h1>
+        <div class="welcome-card" id="boas-vindas">
+          <img src="${prefix}assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h1>${catalog["docs.welcome_title"]}</h1>
+            <p>${catalog["docs.welcome_body"]}</p>
+          </div>
+        </div>
         <p>
           ${catalog["docs.intro"]}
         </p>
+
+        <div class="quickstart">
+          <h2>${catalog["docs.quickstart_title"]}</h2>
+          <ol>
+            <li>${catalog["docs.quickstart_step1"]}</li>
+            <li>${catalog["docs.quickstart_step2"]}</li>
+            <li>${catalog["docs.quickstart_step3"]}</li>
+          </ol>
+        </div>
 
         <h2 id="instalacao">${catalog["docs.install_h2"]}</h2>
         <h3>${catalog["docs.install_apt_h3"]}</h3>
         <p>
           ${catalog["docs.install_apt_intro"]}
         </p>
-        <pre><code>${aptUpgradeCommands}</code></pre>
+        ${codeBlock(aptUpgradeCommands, catalog, "APT")}
         <p>
           ${catalog["docs.install_apt_note"]}
         </p>
 
         <h3>${catalog["docs.install_direct_h3"]}</h3>
         <p>${catalog["docs.install_direct_intro"]}</p>
-        <pre><code>${debCommands}
-
-${appImageCommands}</code></pre>
+        ${codeBlock(`${debCommands}\n\n${appImageCommands}`, catalog, ".deb / AppImage")}
         <p>${catalog["docs.install_requirements"]}</p>
+
+        <div class="note note-sushi">
+          <img src="${prefix}assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <strong>${catalog["site.install_distro_title"]}</strong>
+            <p>${catalog["site.install_distro_body"]}</p>
+          </div>
+        </div>
 
         <h2 id="primeiro-host">${catalog["docs.first_host_h2"]}</h2>
         <ol>
@@ -366,7 +644,7 @@ ${appImageCommands}</code></pre>
         <p>
           ${catalog["docs.runner_body"]}
         </p>
-        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        ${codeBlock("uptime &amp;&amp; df -h", catalog, "Exemplo")}
         <p>${catalog["docs.runner_snippet"]}</p>
 
         <h2 id="usuarios">${catalog["docs.users_h2"]}</h2>
@@ -379,7 +657,7 @@ ${appImageCommands}</code></pre>
           <li>${catalog["docs.users_rule_revoke"]}</li>
         </ul>
         <div class="note">
-          ${catalog["docs.users_note"]}
+          ${tip}${catalog["docs.users_note"]}
         </div>
 
         <h2 id="agendamentos">${catalog["docs.schedules_h2"]}</h2>
@@ -387,7 +665,7 @@ ${appImageCommands}</code></pre>
           ${catalog["docs.schedules_body"]}
         </p>
         <div class="note">
-          ${catalog["docs.schedules_note"]}
+          ${tip}${catalog["docs.schedules_note"]}
         </div>
 
         <h2 id="chaves">${catalog["docs.keys_h2"]}</h2>
@@ -413,16 +691,19 @@ ${appImageCommands}</code></pre>
         </p>
 
         <h2 id="seguranca">${catalog["docs.security_h2"]}</h2>
-        <ul>
-          <li>${catalog["docs.security_rule_secrets"]}</li>
-          <li>${catalog["docs.security_rule_hostkey"]}</li>
-          <li>${catalog["docs.security_rule_stdin"]}</li>
-          <li>${catalog["docs.security_rule_audit"]}</li>
-          <li>${catalog["docs.security_rule_db"]}</li>
-        </ul>
+        <div class="note note-sushi">
+          <img src="${prefix}assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <ul>
+            <li>${catalog["docs.security_rule_secrets"]}</li>
+            <li>${catalog["docs.security_rule_hostkey"]}</li>
+            <li>${catalog["docs.security_rule_stdin"]}</li>
+            <li>${catalog["docs.security_rule_audit"]}</li>
+            <li>${catalog["docs.security_rule_db"]}</li>
+          </ul>
+        </div>
 
         <h2 id="fonte">${catalog["docs.source_h2"]}</h2>
-        <pre><code>${sourceInstallCommands}</code></pre>
+        ${codeBlock(sourceInstallCommands, catalog, "Fonte")}
         <p>
           ${catalog["docs.source_body"]}
         </p>
@@ -430,10 +711,19 @@ ${appImageCommands}</code></pre>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="${homeHref}">${catalog["docs.footer_home"]}</a> ·
-      <a href="https://github.com/sponsors/hengueier">${catalog["docs.footer_support"]}</a>
+      <div class="footer-links">
+        <span>SaSHimi © 2026 Hengueier</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">${licenseText}</a>
+        <span aria-hidden="true">·</span>
+        <a href="${homeHref}">${catalog["docs.footer_home"]}</a>
+        <span aria-hidden="true">·</span>
+        <a href="${devUrl}" target="_blank" rel="noopener">${catalog["site.footer_dev"]}</a>
+        <span aria-hidden="true">·</span>
+        <a href="${homeHref}#contato">${catalog["site.contact_h2"]}</a>
+      </div>
     </footer>
+    ${siteScript("docs")}
   </body>
 </html>
 `;
