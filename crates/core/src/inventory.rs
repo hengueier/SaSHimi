@@ -596,15 +596,33 @@ fn row_to_snippet(row: &Row<'_>) -> rusqlite::Result<Snippet> {
     })
 }
 
+pub fn is_valid_hostname(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 255
+        && !value.starts_with('-')
+        && value
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '.' | '-' | '_' | ':' | '[' | ']'))
+}
+
+pub fn is_valid_ssh_username(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 64
+        && !value.starts_with('-')
+        && value
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '.' | '_' | '-'))
+}
+
 fn validate(input: &HostInput) -> Result<()> {
     if input.label.is_empty() {
         return Err(CoreError::Validation("label is required".into()));
     }
-    if input.hostname.is_empty() {
-        return Err(CoreError::Validation("hostname is required".into()));
+    if !is_valid_hostname(&input.hostname) {
+        return Err(CoreError::Validation("invalid hostname".into()));
     }
-    if input.username.is_empty() {
-        return Err(CoreError::Validation("username is required".into()));
+    if !is_valid_ssh_username(&input.username) {
+        return Err(CoreError::Validation("invalid username".into()));
     }
     if input.port == 0 {
         return Err(CoreError::Validation(
@@ -671,6 +689,32 @@ mod tests {
             tags: vec![" web ".into(), "".into(), "prod".into()],
             notes: " máquina de produção ".into(),
             ..HostInput::default()
+        }
+    }
+
+    #[test]
+    fn rejects_option_injection_in_host_fields() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let mut valid = sample();
+        valid.hostname = "2001:db8::1".into();
+        valid.username = "admin.user-1".into();
+        assert_eq!(
+            inventory.create_host(valid.clone()).unwrap().hostname,
+            "2001:db8::1"
+        );
+
+        for (hostname, username) in [
+            ("-oProxyCommand=id", "admin"),
+            ("host\nLocalCommand id", "admin"),
+            ("10.0.0.10", "-oProxyCommand=id"),
+            ("10.0.0.10", "bad user"),
+            ("10.0.0.10", ""),
+            ("", "admin"),
+        ] {
+            let mut input = sample();
+            input.hostname = hostname.into();
+            input.username = username.into();
+            assert!(inventory.create_host(input).is_err());
         }
     }
 

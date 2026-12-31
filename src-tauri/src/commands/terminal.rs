@@ -66,6 +66,7 @@ fn ssh_args(app: &AppHandle, host: &sashimi_core::inventory::Host) -> Vec<String
         "UserKnownHostsFile=/dev/null".to_string(),
         "-p".to_string(),
         host.port.to_string(),
+        "--".to_string(),
         format!("{}@{}", host.username, host.hostname),
     ];
 
