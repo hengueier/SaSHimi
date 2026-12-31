@@ -3,7 +3,7 @@ use serde::Serialize;
 use tauri::{AppHandle, State};
 
 use super::{
-    remote,
+    capabilities, remote,
     sudo::{ensure_success, run_sudo, run_sudo_script},
     CommandError,
 };
@@ -27,7 +27,9 @@ pub async fn list_remote_jobs(
     host_id: String,
 ) -> Result<Vec<RemoteJob>, CommandError> {
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
     let output = remote::run(&app, &host, LIST_JOBS_SCRIPT, None).await?;
+    ensure_success(output.clone())?;
     Ok(parse_jobs(&output.stdout))
 }
 
@@ -54,6 +56,7 @@ pub async fn create_remote_job(
     }
 
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
     if !valid_account_name(&host.username) {
         return Err(CommandError::new("usuário SSH inválido para agendamento"));
     }
@@ -83,6 +86,7 @@ pub async fn cancel_remote_job(
         return Err(CommandError::new("id de job inválido"));
     }
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
     run_sudo_script(&app, &host, &cancel_job_script(&job_id, &host.username)).await?;
 
     state.inventory.record_audit_event(
@@ -105,6 +109,7 @@ pub async fn run_remote_job_now(
         return Err(CommandError::new("id de job inválido"));
     }
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
     let output = run_sudo(
         &app,
         &host,
@@ -125,12 +130,14 @@ pub async fn remote_job_logs(
         return Err(CommandError::new("id de job inválido"));
     }
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
     let output = run_sudo(
         &app,
         &host,
         &format!("journalctl -u sashimi-job-{job_id}.service --no-pager -n 200"),
     )
     .await?;
+    ensure_success(output.clone())?;
 
     let mut logs = output.stdout;
     if !output.stderr.trim().is_empty() {
