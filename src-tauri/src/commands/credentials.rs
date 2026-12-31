@@ -109,6 +109,23 @@ fn read_secret(host_id: &str, kind: &str, label: &str) -> Result<Zeroizing<Strin
     }
 }
 
+pub(crate) fn lockfile_key(host_id: &str) -> Result<Zeroizing<String>, CommandError> {
+    let entry = host_entry(host_id, "lockfile-key")?;
+    match entry.get_password().map(Zeroizing::new) {
+        Ok(key) => Ok(key),
+        Err(keyring::Error::NoEntry) => {
+            let key = Zeroizing::new(sashimi_core::requests::generate_client_key());
+            entry
+                .set_password(key.as_str())
+                .map_err(|err| CommandError::new(format!("falha ao gravar no keyring: {err}")))?;
+            Ok(key)
+        }
+        Err(err) => Err(CommandError::new(format!(
+            "falha ao ler chave do lockfile do keyring: {err}"
+        ))),
+    }
+}
+
 pub(crate) fn optional_sudo_password(host_id: &str) -> Result<Option<SudoAuth>, CommandError> {
     match host_entry(host_id, "sudo")?
         .get_password()
