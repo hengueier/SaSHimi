@@ -270,6 +270,14 @@ pub(crate) async fn run_scan(
             continue;
         }
         let Some(content) = home.lockfile.as_deref() else {
+            if state
+                .inventory
+                .users_with_active_requests(&host.id)?
+                .contains(&home.user)
+            {
+                revoke_tampered_user(app, state, host, &home.user, "").await?;
+                report.tampered.push(home.user);
+            }
             continue;
         };
         let verified = home
