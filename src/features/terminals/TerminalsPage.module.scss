@@ -91,6 +91,28 @@
   }
 }
 
+.spawnControls {
+  display: flex;
+  align-items: center;
+  gap: var(--sashimi-space-2);
+}
+
+.hostSelect {
+  padding: 5px 8px;
+  border: 1px solid var(--sashimi-border-strong);
+  border-radius: var(--sashimi-radius-sm);
+  background: var(--sashimi-surface-raised);
+  color: var(--sashimi-text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.spawnHint {
+  margin: 0;
+  color: var(--sashimi-text-muted);
+  font-size: 12px;
+}
+
 .spawnError {
   padding: var(--sashimi-space-2) var(--sashimi-space-4);
   border-bottom: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
