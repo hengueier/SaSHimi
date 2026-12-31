@@ -37,8 +37,11 @@ desktop só seu, sem abrir mão do SSH de verdade:
 - **Tudo local**: o app fala SSH com as máquinas, nada passa por servidor intermediário.
 - **Segredos no keyring** do sistema (Secret Service), nunca no banco.
 - **Host key verificada**: trust-on-first-use, divergência bloqueia a conexão.
-- **Operações privilegiadas via `sudo`** do usuário administrador do host, com senha
-  enviada por stdin (nunca em argv) e histórico de auditoria.
+- **Operações privilegiadas via `sudo`**, quando o usuário SSH tem esse privilégio no host,
+  com senha enviada por stdin (nunca em argv) e histórico de auditoria.
+- **Visibilidade por máquina e usuário**: o app detecta as capacidades do usuário SSH em
+  cada host (sudo, acesso direto ao Docker) e mostra apenas as seções e ações disponíveis
+  para aquela combinação — sem exigir que todos sejam administradores.
 
 ## Funcionalidades
 
