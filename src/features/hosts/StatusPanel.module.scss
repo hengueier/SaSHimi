@@ -37,6 +37,15 @@
   overflow-y: auto;
 }
 
+.requestBanner {
+  padding: 8px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sashimi-warning) 40%, transparent);
+  background: color-mix(in srgb, var(--sashimi-warning) 12%, transparent);
+  color: var(--sashimi-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .item {
   display: flex;
   align-items: center;
@@ -47,6 +56,11 @@
   &:last-child {
     border-bottom: none;
   }
+}
+
+.accentItem {
+  background: color-mix(in srgb, var(--sashimi-warning) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--sashimi-warning);
 }
 
 .dot {
