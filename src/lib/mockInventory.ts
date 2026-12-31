@@ -46,6 +46,8 @@ const DOCKER_STATES_KEY = "sashimi:demo-docker-states";
 const DOCKER_REMOVED_KEY = "sashimi:demo-docker-removed";
 const SSH_KEYS_KEY = "sashimi:demo-ssh-keys";
 const CAPABILITIES_KEY = "sashimi:demo-capabilities";
+const REQUESTS_KEY = "sashimi:demo-requests";
+const REQUEST_STATUS_KEY = "sashimi:demo-request-status";
 
 function readRecord(key: string): Record<string, boolean | string> {
   try {
@@ -84,6 +86,22 @@ function clearCapabilities(hostId: string): void {
   const stored = readCapabilities();
   delete stored[hostId];
   localStorage.setItem(CAPABILITIES_KEY, JSON.stringify(stored));
+}
+
+function readRequests(): Record<string, { username: string; permission: string; duration_minutes: number; message: string; created_at: number }> {
+  try {
+    return JSON.parse(localStorage.getItem(REQUESTS_KEY) ?? "{}") as ReturnType<typeof readRequests>;
+  } catch {
+    return {};
+  }
+}
+
+function readRequestStatus(): Record<string, { kind: string; permission: string; status: string | null; expires_at: number | null; message: string }> {
+  try {
+    return JSON.parse(localStorage.getItem(REQUEST_STATUS_KEY) ?? "{}") as ReturnType<typeof readRequestStatus>;
+  } catch {
+    return {};
+  }
 }
 
 const DEMO_CONTAINERS = [
@@ -410,6 +428,78 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       stored[host.id] = caps;
       localStorage.setItem(CAPABILITIES_KEY, JSON.stringify(stored));
       return caps as T;
+    }
+
+    case "create_permission_request": {
+      const host = hosts.find((item) => item.id === String(args?.hostId));
+      if (!host) throw { message: i18n.t("mock.error_host_not_found", { id: String(args?.hostId) }) };
+      const requests = readRequests();
+      requests[host.id] = {
+        username: host.username,
+        permission: String(args?.permission ?? "sudo"),
+        duration_minutes: Number(args?.durationMinutes ?? 60),
+        message: String(args?.message ?? ""),
+        created_at: Math.floor(Date.now() / 1000),
+      };
+      localStorage.setItem(REQUESTS_KEY, JSON.stringify(requests));
+      const statuses = readRequestStatus();
+      delete statuses[host.id];
+      localStorage.setItem(REQUEST_STATUS_KEY, JSON.stringify(statuses));
+      return undefined as T;
+    }
+
+    case "get_permission_request_status":
+      return (readRequestStatus()[String(args?.hostId)] ?? null) as T;
+
+    case "cancel_permission_request": {
+      const requests = readRequests();
+      delete requests[String(args?.hostId)];
+      localStorage.setItem(REQUESTS_KEY, JSON.stringify(requests));
+      const statuses = readRequestStatus();
+      delete statuses[String(args?.hostId)];
+      localStorage.setItem(REQUEST_STATUS_KEY, JSON.stringify(statuses));
+      return undefined as T;
+    }
+
+    case "list_permission_requests": {
+      const hostId = String(args?.hostId);
+      return Object.entries(readRequests())
+        .filter(([id]) => id === hostId)
+        .map(([id, request]) => ({ host_id: id, ...request })) as T;
+    }
+
+    case "check_permission_requests": {
+      const hostId = String(args?.hostId);
+      const pending = Object.entries(readRequests())
+        .filter(([id]) => id === hostId)
+        .map(([id, request]) => ({ host_id: id, ...request }));
+      return { pending, tampered: [], auto_granted: [] } as T;
+    }
+
+    case "respond_permission_request": {
+      const hostId = String(args?.hostId);
+      const approved = Boolean(args?.approved);
+      const permission = String(args?.permission ?? "sudo");
+      const statuses = readRequestStatus();
+      statuses[hostId] = {
+        kind: "receipt",
+        permission,
+        status: approved ? "granted" : "denied",
+        expires_at: approved
+          ? Math.floor(Date.now() / 1000) + Number(args?.durationMinutes ?? 60) * 60
+          : null,
+        message: "",
+      };
+      localStorage.setItem(REQUEST_STATUS_KEY, JSON.stringify(statuses));
+      const requests = readRequests();
+      delete requests[hostId];
+      localStorage.setItem(REQUESTS_KEY, JSON.stringify(requests));
+      if (approved && permission === "sudo") {
+        const caps = readCapabilities();
+        caps[hostId] = { sudo: "temporary", docker_cli: true, docker_direct: true, checked_at: Math.floor(Date.now() / 1000) };
+        localStorage.setItem(CAPABILITIES_KEY, JSON.stringify(caps));
+      }
+      return undefined as T;
     }
 
     case "has_sudo_password":
