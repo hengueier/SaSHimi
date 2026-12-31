@@ -3,6 +3,8 @@ pub mod docker;
 pub mod error;
 pub mod inventory;
 pub mod keys;
+pub mod permissions;
+pub mod requests;
 pub mod sftp;
 pub mod ssh;
 pub mod ssh_config;
