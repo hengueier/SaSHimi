@@ -269,7 +269,7 @@ export function HostSchedulesTab({ hostId }: { hostId: string }) {
 
           <p className={styles.dialogText}>
             {t("schedules.privilege_before")}
-            <span className={styles.mono}>sudo -n</span>
+            <span className={styles.mono}>sudo</span>
             {t("schedules.privilege_after")}
           </p>
 

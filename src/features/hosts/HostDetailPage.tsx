@@ -1,25 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, KeyRound } from "lucide-react";
+import { ChevronLeft, KeyRound, RefreshCw } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
+import { Button } from "@/ui/Button/Button";
 import { formatDateTime } from "@/i18n/locales";
 import { ipc } from "@/lib/ipc";
 import type { Host } from "@/lib/types";
+import { useHostCapabilities, useRefreshHostCapabilities } from "./api";
 import { HostSchedulesTab } from "./HostSchedulesTab";
 import { HostFilesTab } from "./HostFilesTab";
 import { HostUsersTab } from "./HostUsersTab";
+import { HostDockerTab } from "./HostDockerTab";
 import { CredentialCard } from "./CredentialCard";
 import { DiskUsageBar } from "./components/DiskUsageBar";
 import styles from "./HostDetailPage.module.scss";
 
-type Tab = "overview" | "users" | "files" | "schedules";
+type Tab = "overview" | "users" | "files" | "schedules" | "containers";
 
-const tabs: { id: Tab; labelKey: "host_detail.tabs_overview" | "host_detail.tabs_users" | "host_detail.tabs_files" | "host_detail.tabs_schedules" }[] = [
+const tabs: { id: Tab; labelKey: "host_detail.tabs_overview" | "host_detail.tabs_users" | "host_detail.tabs_files" | "host_detail.tabs_schedules" | "host_detail.tabs_containers" }[] = [
   { id: "overview", labelKey: "host_detail.tabs_overview" },
   { id: "users", labelKey: "host_detail.tabs_users" },
   { id: "files", labelKey: "host_detail.tabs_files" },
   { id: "schedules", labelKey: "host_detail.tabs_schedules" },
+  { id: "containers", labelKey: "host_detail.tabs_containers" },
 ];
 
 interface HostDetailPageProps {
@@ -31,6 +35,28 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
   const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<Tab>("overview");
   const locale = i18n.resolvedLanguage ?? i18n.language;
+  const caps = useHostCapabilities(host.id);
+  const refreshCaps = useRefreshHostCapabilities();
+
+  const canSudo = caps.data?.sudo !== undefined && caps.data.sudo !== "none";
+  const canContainers = Boolean(
+    caps.data?.docker_cli && (caps.data.docker_direct || canSudo),
+  );
+  const visibleTabs = useMemo(
+    () =>
+      tabs.filter(({ id }) => {
+        if (id === "overview" || id === "files") return true;
+        if (id === "containers") return canContainers;
+        return canSudo;
+      }),
+    [canSudo, canContainers],
+  );
+
+  useEffect(() => {
+    if (!visibleTabs.some((item) => item.id === tab)) {
+      setTab("overview");
+    }
+  }, [visibleTabs, tab]);
 
   const { data: diskUsage, isError: diskError } = useQuery({
     queryKey: ["disk-usage", host.id],
@@ -75,11 +101,32 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
           {host.tags.map((tag) => (
             <Badge key={tag}>{tag}</Badge>
           ))}
+          {caps.data && (
+            <Badge tone={canSudo ? "accent" : "neutral"}>
+              {canSudo
+                ? caps.data.sudo === "nopasswd"
+                  ? t("capabilities.sudo_nopasswd")
+                  : t("capabilities.sudo_password")
+                : t("capabilities.sudo_none")}
+            </Badge>
+          )}
+          {canContainers && <Badge tone="accent">{t("capabilities.docker")}</Badge>}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => refreshCaps.mutate(host.id)}
+            loading={refreshCaps.isPending}
+            title={t("capabilities.recheck_label", { label: host.label })}
+            aria-label={t("capabilities.recheck_label", { label: host.label })}
+          >
+            <RefreshCw size={13} aria-hidden="true" />
+            {t("capabilities.recheck")}
+          </Button>
         </div>
       </header>
 
       <div className={styles.tabs} role="tablist" aria-label={t("host_detail.tabs_label")}>
-        {tabs.map(({ id, labelKey }) => (
+        {visibleTabs.map(({ id, labelKey }) => (
           <button
             key={id}
             type="button"
@@ -148,6 +195,16 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
               label={t("host_detail.created_at")}
               value={formatDateTime(host.created_at, locale)}
             />
+            <Field
+              label={t("capabilities.recheck")}
+              value={
+                caps.data && caps.data.checked_at > 0
+                  ? t("capabilities.checked_at", {
+                      date: formatDateTime(new Date(caps.data.checked_at * 1000).toISOString(), locale),
+                    })
+                  : t("capabilities.not_checked")
+              }
+            />
           </dl>
 
           <DiskUsageBar
@@ -155,17 +212,20 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
             error={diskError}
           />
 
-          <CredentialCard
-            hostId={host.id}
-            title={t("host_detail.sudo_credential")}
-            missingText={t("host_detail.sudo_missing")}
-            dialogTitle={t("host_detail.sudo_credential")}
-            dialogDescription={t("host_detail.sudo_description")}
-            passwordHint={t("host_detail.password_hint")}
-            hasCommand="has_sudo_password"
-            setCommand="set_sudo_password"
-            clearCommand="clear_sudo_password"
-          />
+          {canSudo && (
+            <CredentialCard
+              hostId={host.id}
+              title={t("host_detail.sudo_credential")}
+              missingText={t("host_detail.sudo_missing")}
+              dialogTitle={t("host_detail.sudo_credential")}
+              dialogDescription={t("host_detail.sudo_description")}
+              passwordHint={t("host_detail.password_hint")}
+              hasCommand="has_sudo_password"
+              setCommand="set_sudo_password"
+              clearCommand="clear_sudo_password"
+              onCredentialChange={() => refreshCaps.mutate(host.id)}
+            />
+          )}
 
           {host.auth_method === "password" && (
             <CredentialCard
@@ -205,6 +265,12 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
       {tab === "schedules" && (
         <div className={styles.panel}>
           <HostSchedulesTab hostId={host.id} />
+        </div>
+      )}
+
+      {tab === "containers" && (
+        <div className={styles.panel}>
+          <HostDockerTab hostId={host.id} />
         </div>
       )}
     </section>

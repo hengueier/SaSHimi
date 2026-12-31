@@ -14,10 +14,7 @@ pub enum SudoAuth {
 pub fn sudo_command(auth: &SudoAuth, cmd: &str) -> String {
     match auth {
         SudoAuth::NonInteractive => format!("sudo -n -- {cmd}"),
-        SudoAuth::Password(password) => {
-            let pw: &str = password.as_ref();
-            format!("sudo -S -p '' -- {cmd}")
-        }
+        SudoAuth::Password(_) => format!("sudo -S -p '' -- {cmd}"),
     }
 }
 
@@ -69,6 +66,5 @@ mod tests {
     }
 
     #[test]
-    fn zeroize_password_clears_password_field() {
-    }
+    fn zeroize_password_clears_password_field() {}
 }

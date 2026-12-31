@@ -7,10 +7,11 @@ use std::{
 
 use sashimi_core::Inventory;
 use tauri::Manager;
-use tokio::sync::{Semaphore, watch};
+use tokio::sync::{watch, Semaphore};
 
 use commands::terminal::TerminalState;
 
+// TODO: Move AppState to it's own files ?
 pub struct AppState {
     pub inventory: Inventory,
     pub runs: Arc<Mutex<HashMap<String, watch::Sender<bool>>>>,
@@ -43,6 +44,8 @@ pub fn run() {
             commands::inventory::update_host,
             commands::inventory::delete_host,
             commands::inventory::delete_hosts,
+            commands::capabilities::get_host_capabilities,
+            commands::capabilities::refresh_host_capabilities,
             commands::credentials::set_sudo_password,
             commands::credentials::clear_sudo_password,
             commands::credentials::has_sudo_password,
@@ -90,11 +93,16 @@ pub fn run() {
             commands::terminal::terminal_close,
             commands::terminal::terminal_list,
             commands::disk::get_disk_usage,
+            commands::docker::list_docker_containers,
+            commands::docker::get_docker_container_logs,
+            commands::docker::docker_container_action,
+            commands::docker::set_docker_group_access,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
 
+// TODO: This shouldn't be just a script ?
 fn migrate_legacy_database(
     app: &tauri::App,
     db_path: &std::path::Path,

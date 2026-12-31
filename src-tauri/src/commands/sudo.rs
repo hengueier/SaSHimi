@@ -3,12 +3,14 @@ use serde::Serialize;
 use tauri::{AppHandle, State};
 
 use super::{
+    capabilities,
     credentials::optional_sudo_password,
     remote::{self, RemoteOutput},
     CommandError,
 };
 use crate::AppState;
 
+// Constants on it's own files ?
 const MAX_MINUTES: u32 = 43_200;
 const GPASSWD: &str = "/usr/bin/gpasswd";
 
@@ -30,6 +32,7 @@ pub async fn set_user_sudo(
 ) -> Result<(), CommandError> {
     require_valid_username(&username)?;
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
 
     run_sudo_script(&app, &host, &set_sudo_script(&username, enabled)).await?;
 
@@ -53,11 +56,13 @@ pub async fn grant_timed_sudo(
 ) -> Result<(), CommandError> {
     require_valid_username(&username)?;
     if minutes == 0 || minutes > MAX_MINUTES {
+        // TODO: Hardcoded em portugues ? E em outras linguagens no sistema ?
         return Err(CommandError::new(format!(
             "duração deve ser entre 1 e {MAX_MINUTES} minutos"
         )));
     }
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
 
     run_sudo_script(&app, &host, &grant_timed_script(&username, minutes)).await?;
 
@@ -79,6 +84,7 @@ pub async fn cancel_timed_sudo(
 ) -> Result<(), CommandError> {
     require_valid_username(&username)?;
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
 
     run_sudo_script(&app, &host, &cancel_timed_script(&username)).await?;
 
@@ -98,7 +104,9 @@ pub async fn list_timed_sudo(
     host_id: String,
 ) -> Result<Vec<TimedSudoGrant>, CommandError> {
     let host = state.inventory.get_host(&host_id)?;
+    capabilities::require_sudo(&app, state.inner(), &host).await?;
     let output = remote::run(&app, &host, LIST_TIMED_SCRIPT, None).await?;
+    ensure_success(output.clone())?;
     Ok(parse_timed_grants(&output.stdout))
 }
 
@@ -110,13 +118,21 @@ fn require_valid_username(username: &str) -> Result<(), CommandError> {
     }
 }
 
+pub(crate) async fn run_sudo_script_output(
+    app: &AppHandle,
+    host: &Host,
+    script: &str,
+) -> Result<RemoteOutput, CommandError> {
+    let command = format!("bash -c {}", remote::shell_single_quote(script));
+    run_sudo(app, host, &command).await
+}
+
 pub(crate) async fn run_sudo_script(
     app: &AppHandle,
     host: &Host,
     script: &str,
 ) -> Result<(), CommandError> {
-    let command = format!("bash -c {}", remote::shell_single_quote(script));
-    let output = run_sudo(app, host, &command).await?;
+    let output = run_sudo_script_output(app, host, script).await?;
     ensure_success(output)
 }
 
@@ -140,24 +156,46 @@ pub(crate) async fn run_sudo(
     host: &Host,
     command: &str,
 ) -> Result<RemoteOutput, CommandError> {
-    let auth_option = optional_sudo_password(&host.id).map_err(|err| {
-        CommandError::new(format!("falha ao ler senha de sudo: {}", err.message))
-    })?;
+    let auth_option = optional_sudo_password(&host.id)
+        .map_err(|err| CommandError::new(format!("falha ao ler senha de sudo: {}", err.message)))?;
     let (full_command, stdin) = match auth_option {
         Some(sashimi_core::sudo::SudoAuth::Password(ref pw)) => {
-            let cmd = sashimi_core::sudo::sudo_command(&sashimi_core::sudo::SudoAuth::Password(pw.clone()), command);
+            let cmd = sashimi_core::sudo::sudo_command(
+                &sashimi_core::sudo::SudoAuth::Password(pw.clone()),
+                command,
+            );
             (cmd, remote::sudo_stdin(pw.as_str()))
         }
         Some(sashimi_core::sudo::SudoAuth::NonInteractive) => {
-            let cmd = sashimi_core::sudo::sudo_command(&sashimi_core::sudo::SudoAuth::NonInteractive, command);
+            let cmd = sashimi_core::sudo::sudo_command(
+                &sashimi_core::sudo::SudoAuth::NonInteractive,
+                command,
+            );
             (cmd, remote::sudo_stdin(""))
         }
         None => {
-            let cmd = sashimi_core::sudo::sudo_command(&sashimi_core::sudo::SudoAuth::NonInteractive, command);
+            let cmd = sashimi_core::sudo::sudo_command(
+                &sashimi_core::sudo::SudoAuth::NonInteractive,
+                command,
+            );
             (cmd, remote::sudo_stdin(""))
         }
     };
-    remote::run(app, host, &full_command, Some(stdin.as_slice())).await
+    let output = remote::run(app, host, &full_command, Some(stdin.as_slice())).await?;
+    if output.exit_code != Some(0) {
+        let lower = output.stderr.to_lowercase();
+        if auth_option.is_none() && lower.contains("a password is required") {
+            return Err(CommandError::new(
+                "senha de sudo não configurada para este host",
+            ));
+        }
+        if lower.contains("not in the sudoers file")
+            || lower.contains("incorrect password attempts")
+        {
+            capabilities::invalidate_capabilities(app, &host.id);
+        }
+    }
+    Ok(output)
 }
 
 fn set_sudo_script(user: &str, enabled: bool) -> String {

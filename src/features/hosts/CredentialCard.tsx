@@ -19,6 +19,7 @@ interface CredentialCardProps {
   hasCommand: string;
   setCommand: string;
   clearCommand: string;
+  onCredentialChange?: () => void;
 }
 
 export function CredentialCard({
@@ -31,6 +32,7 @@ export function CredentialCard({
   hasCommand,
   setCommand,
   clearCommand,
+  onCredentialChange,
 }: CredentialCardProps) {
   const { t } = useTranslation();
   const [configured, setConfigured] = useState<boolean | null>(null);
@@ -67,6 +69,7 @@ export function CredentialCard({
       setPassword("");
       setConfigured(true);
       setOpen(false);
+      onCredentialChange?.();
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -79,6 +82,7 @@ export function CredentialCard({
     try {
       await ipc<void>(clearCommand, { id: hostId });
       setConfigured(false);
+      onCredentialChange?.();
     } catch (err) {
       setError(errorMessage(err));
     }

@@ -1,5 +1,5 @@
 import i18n from "@/i18n";
-import type { Host, HostInput, LocalSshKey, Snippet } from "./types";
+import type { Host, HostCapabilities, HostInput, LocalSshKey, Snippet } from "./types";
 
 
 const STORAGE_KEY = "sashimi:demo-hosts";
@@ -41,7 +41,92 @@ function validate(input: HostInput): void {
 const SUDO_OVERRIDES_KEY = "sashimi:demo-sudo-overrides";
 const TIMED_SUDO_KEY = "sashimi:demo-timed-sudo";
 const REMOTE_JOBS_KEY = "sashimi:demo-remote-jobs";
+const DOCKER_GROUPS_KEY = "sashimi:demo-docker-groups";
+const DOCKER_STATES_KEY = "sashimi:demo-docker-states";
+const DOCKER_REMOVED_KEY = "sashimi:demo-docker-removed";
 const SSH_KEYS_KEY = "sashimi:demo-ssh-keys";
+const CAPABILITIES_KEY = "sashimi:demo-capabilities";
+
+function readRecord(key: string): Record<string, boolean | string> {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, boolean | string>;
+  } catch {
+    return {};
+  }
+}
+
+function readCapabilities(): Record<string, HostCapabilities> {
+  try {
+    return JSON.parse(localStorage.getItem(CAPABILITIES_KEY) ?? "{}") as Record<
+      string,
+      HostCapabilities
+    >;
+  } catch {
+    return {};
+  }
+}
+
+function computeCapabilities(host: Host): HostCapabilities {
+  const seed = hash(host.id);
+  const sudoPassword = localStorage.getItem(`sashimi:demo-sudo:${host.id}`) !== null;
+  const sudo = sudoPassword ? "password" : seed % 3 === 0 ? "none" : "nopasswd";
+  const docker_cli = seed % 5 !== 0;
+  const docker_direct = docker_cli && seed % 2 === 0;
+  return {
+    sudo,
+    docker_cli,
+    docker_direct,
+    checked_at: Math.floor(Date.now() / 1000),
+  };
+}
+
+function clearCapabilities(hostId: string): void {
+  const stored = readCapabilities();
+  delete stored[hostId];
+  localStorage.setItem(CAPABILITIES_KEY, JSON.stringify(stored));
+}
+
+const DEMO_CONTAINERS = [
+  {
+    id: "a1b2c3d4e5f6",
+    name: "nginx",
+    image: "nginx:1.27-alpine",
+    state: "running",
+    status: "Up 3 hours",
+    health: "healthy",
+    exit_code: null,
+    started_at: "2026-12-30T07:00:00Z",
+    finished_at: null,
+    ports: ["0.0.0.0:80->80/tcp", ":::80->80/tcp"],
+    restart_policy: "unless-stopped",
+  },
+  {
+    id: "f6e5d4c3b2a1",
+    name: "postgres",
+    image: "postgres:16",
+    state: "running",
+    status: "Up 3 hours (unhealthy)",
+    health: "unhealthy",
+    exit_code: null,
+    started_at: "2026-12-30T07:05:00Z",
+    finished_at: null,
+    ports: ["127.0.0.1:5432->5432/tcp"],
+    restart_policy: "always",
+  },
+  {
+    id: "009988776655",
+    name: "batch-export",
+    image: "local/export:2.1",
+    state: "exited",
+    status: "Exited (0) 25 minutes ago",
+    health: null,
+    exit_code: 0,
+    started_at: "2026-12-30T09:30:00Z",
+    finished_at: "2026-12-30T09:35:00Z",
+    ports: [],
+    restart_policy: "no",
+  },
+];
 const SNIPPETS_KEY = "sashimi:demo-snippets";
 
 function readSnippets(): Snippet[] {
@@ -311,15 +396,33 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       } as T;
     }
 
+    case "get_host_capabilities": {
+      const host = hosts.find((item) => item.id === String(args?.hostId));
+      if (!host) throw { message: i18n.t("mock.error_host_not_found", { id: String(args?.hostId) }) };
+      return (readCapabilities()[host.id] ?? computeCapabilities(host)) as T;
+    }
+
+    case "refresh_host_capabilities": {
+      const host = hosts.find((item) => item.id === String(args?.hostId));
+      if (!host) throw { message: i18n.t("mock.error_host_not_found", { id: String(args?.hostId) }) };
+      const caps = computeCapabilities(host);
+      const stored = readCapabilities();
+      stored[host.id] = caps;
+      localStorage.setItem(CAPABILITIES_KEY, JSON.stringify(stored));
+      return caps as T;
+    }
+
     case "has_sudo_password":
       return (localStorage.getItem(`sashimi:demo-sudo:${String(args?.id)}`) !== null) as T;
 
     case "set_sudo_password":
       localStorage.setItem(`sashimi:demo-sudo:${String(args?.id)}`, "demo");
+      clearCapabilities(String(args?.id));
       return undefined as T;
 
     case "clear_sudo_password":
       localStorage.removeItem(`sashimi:demo-sudo:${String(args?.id)}`);
+      clearCapabilities(String(args?.id));
       return undefined as T;
 
     case "has_ssh_password":
@@ -335,13 +438,14 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
 
     case "list_system_users": {
       const overrides = readSudoOverrides();
+      const dockerGroups = readRecord(DOCKER_GROUPS_KEY);
       const users = [
           {
             name: "debian",
             uid: 1000,
             gid: 1000,
             shell: "/bin/bash",
-            groups: ["debian", "sudo"],
+            groups: ["debian", "sudo", "docker"],
             in_sudo_group: true,
             sudo_allowed: true,
             sudo_nopasswd: false,
@@ -371,9 +475,20 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
           },
         ].map((user) => {
           const override = overrides[user.name];
-          return override === undefined
-            ? user
-            : { ...user, sudo_allowed: override, in_sudo_group: override };
+          const inDocker = dockerGroups[user.name] === undefined
+            ? user.groups.includes("docker")
+            : Boolean(dockerGroups[user.name]);
+          const groups = inDocker
+            ? user.groups.includes("docker")
+              ? user.groups
+              : [...user.groups, "docker"]
+            : user.groups.filter((group) => group !== "docker");
+          return {
+            ...user,
+            groups,
+            sudo_allowed: override ?? user.sudo_allowed,
+            in_sudo_group: override ?? user.in_sudo_group,
+          };
         });
 
       return { users, sudo_status_error: null } as T;
@@ -686,12 +801,22 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         },
       ] as T;
 
-    case "terminal_spawn":
+    case "terminal_spawn": {
+      if (args?.type === "ssh") {
+        const hostId = String(args?.hostId ?? "");
+        const host = hosts.find((item) => item.id === hostId);
+        if (!host) throw { message: i18n.t("mock.error_host_not_found", { id: hostId }) };
+        const caps = readCapabilities()[host.id] ?? computeCapabilities(host);
+        if (caps.sudo === "none") {
+          throw { message: i18n.t("capabilities.terminal_admin_only") };
+        }
+      }
       return {
         id: crypto.randomUUID(),
         type: args?.type,
         label: args?.type === "ssh" ? "SSH: demo-host" : "Local shell",
       } as T;
+    }
 
     case "terminal_input":
       return undefined as T;
@@ -704,6 +829,54 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
 
     case "terminal_list":
       return [] as T;
+
+    case "list_docker_containers": {
+      const states = readRecord(DOCKER_STATES_KEY);
+      const removed = readRecord(DOCKER_REMOVED_KEY);
+      return DEMO_CONTAINERS.filter((container) => !removed[container.name]).map((container) => {
+        const state = states[container.name];
+        if (typeof state !== "string") return container;
+        const status = state === "running" ? "Up 1 minute" : `Exited (0) 1 minute ago`;
+        return {
+          ...container,
+          state,
+          status,
+          health: state === "running" ? container.health : null,
+          exit_code: state === "running" ? null : 0,
+        };
+      }) as T;
+    }
+
+    case "get_docker_container_logs":
+      return {
+        container: String(args?.container ?? ""),
+        content:
+          "2026-12-30T09:35:00.123456789Z ready - started server on 0.0.0.0:80\n2026-12-30T09:36:12.987654321Z GET /health 200 1ms\n2026-12-30T09:37:00.000000001Z GET /api/status 200 4ms",
+        truncated: false,
+      } as T;
+
+    case "docker_container_action": {
+      const container = String(args?.container ?? "");
+      const action = String(args?.action ?? "");
+      if (action === "remove") {
+        const removed = readRecord(DOCKER_REMOVED_KEY);
+        removed[container] = true;
+        localStorage.setItem(DOCKER_REMOVED_KEY, JSON.stringify(removed));
+        return undefined as T;
+      }
+      const states = readRecord(DOCKER_STATES_KEY);
+      const state = action === "stop" ? "exited" : "running";
+      states[container] = state;
+      localStorage.setItem(DOCKER_STATES_KEY, JSON.stringify(states));
+      return undefined as T;
+    }
+
+    case "set_docker_group_access": {
+      const groups = readRecord(DOCKER_GROUPS_KEY);
+      groups[String(args?.username)] = Boolean(args?.enabled);
+      localStorage.setItem(DOCKER_GROUPS_KEY, JSON.stringify(groups));
+      return undefined as T;
+    }
 
     default:
       throw { message: i18n.t("mock.error_unsupported_command", { command }) };

@@ -29,6 +29,15 @@ export interface HostInput {
   notes: string;
 }
 
+export type SudoCapability = "none" | "password" | "nopasswd";
+
+export interface HostCapabilities {
+  sudo: SudoCapability;
+  docker_cli: boolean;
+  docker_direct: boolean;
+  checked_at: number;
+}
+
 export interface ConnectionCheck {
   host_key_fingerprint: string;
   latency_ms: number;
@@ -138,6 +147,28 @@ export interface DiskUsage {
   available: number;
   percent: number;
 }
+
+export interface DockerContainer {
+  id: string;
+  name: string;
+  image: string;
+  state: string;
+  status: string;
+  health: string | null;
+  exit_code: number | null;
+  started_at: string | null;
+  finished_at: string | null;
+  ports: string[];
+  restart_policy: string | null;
+}
+
+export interface DockerLogs {
+  container: string;
+  content: string;
+  truncated: boolean;
+}
+
+export type DockerAction = "start" | "stop" | "restart" | "remove";
 
 export type TerminalType = "local" | "ssh";
 
