@@ -55,14 +55,18 @@ pub(crate) async fn ensure_capabilities(
     Ok(caps)
 }
 
-pub(crate) async fn require_sudo(
+pub(crate) async fn require_permanent_admin(
     app: &AppHandle,
     state: &AppState,
     host: &Host,
 ) -> Result<(), CommandError> {
     let caps = ensure_capabilities(app, state, host).await?;
-    if caps.sudo.is_admin() {
+    if caps.sudo.is_permanent_admin() {
         Ok(())
+    } else if caps.sudo == SudoCapability::Temporary {
+        Err(CommandError::new(
+            "sudo temporário não pode conceder permissões",
+        ))
     } else {
         Err(CommandError::new(
             "este usuário não tem privilégio sudo neste host",
@@ -102,6 +106,26 @@ async fn probe_host(app: &AppHandle, host: &Host) -> Result<HostCapabilities, Co
         }
     } else {
         SudoCapability::None
+    };
+
+    let state = app.state::<AppState>();
+    let sudo = if sudo.is_admin() {
+        let has_local_temp = state
+            .inventory
+            .list_temporary_grants(&host.id, &host.username)
+            .map(|grants| grants.iter().any(|grant| grant.permission == "sudo"))
+            .unwrap_or(false);
+        if has_local_temp
+            || super::requests::own_temporary_receipt(app, host)
+                .await
+                .is_some()
+        {
+            SudoCapability::Temporary
+        } else {
+            sudo
+        }
+    } else {
+        sudo
     };
 
     Ok(HostCapabilities {
