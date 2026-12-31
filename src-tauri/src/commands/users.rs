@@ -1,8 +1,13 @@
-use sashimi_core::system_users::{self, SystemUser};
+use sashimi_core::{
+    capabilities::SudoCapability,
+    system_users::{self, SystemUser},
+};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 
-use super::{credentials::optional_sudo_password, remote, CommandError};
+use super::{
+    capabilities, credentials::optional_sudo_password, remote, sudo::ensure_success, CommandError,
+};
 use crate::AppState;
 
 #[derive(Debug, Serialize)]
@@ -23,6 +28,7 @@ pub async fn list_system_users(
     id: String,
 ) -> Result<SystemUsersReport, CommandError> {
     let host = state.inventory.get_host(&id)?;
+    let caps = capabilities::ensure_capabilities(&app, state.inner(), &host).await?;
 
     let base = remote::run(
         &app,
@@ -31,60 +37,53 @@ pub async fn list_system_users(
         None,
     )
     .await?;
+    ensure_success(base.clone())?;
     let (passwd, group) = base
         .stdout
         .split_once("@@GROUP")
         .unwrap_or((&base.stdout, ""));
     let mut users = system_users::parse_users(passwd, group);
 
-    let mut sudo_status_error = None;
+    if caps.sudo == SudoCapability::None {
+        return Ok(SystemUsersReport {
+            users,
+            sudo_status_error: Some("este usuário não tem privilégio sudo neste host".to_string()),
+        });
+    }
 
-    // First try sudo -n (NOPASSWD). On hosts with passwordless sudo this succeeds immediately.
     let command_n = format!(
         "sudo -n -p '' bash -c {}",
         remote::shell_single_quote(SUDO_STATUS_SCRIPT)
     );
-    match remote::run(&app, &host, &command_n, None).await {
-        Ok(output_n) => {
-            system_users::apply_sudo_status(&mut users, &output_n.stdout);
-        }
-        Err(err_n) => {
-            // sudo -n failed: either no passwordless sudo, or a password is required.
-            // Fall back to sudo -S only if a keyring password is configured.
-            let auth_result = optional_sudo_password(&host.id);
-            match auth_result {
-                Ok(Some(sashimi_core::sudo::SudoAuth::NonInteractive)) => {
-                    // Host has NOPASSWD sudo via keyring; sudo -n should succeed.
-                    // If we reach here, sudo -n previously failed unexpectedly;
-                    // carry the original error rather than panicking.
-                    sudo_status_error = Some(err_n.message);
-                }
-                Ok(Some(sashimi_core::sudo::SudoAuth::Password(ref pw))) => {
-                    let command_s = format!(
-                        "sudo -S -p '' bash -c {}",
-                        remote::shell_single_quote(SUDO_STATUS_SCRIPT)
-                    );
-                    let stdin = remote::sudo_stdin(pw.as_str());
-                    match remote::run(&app, &host, &command_s, Some(stdin.as_slice())).await {
-                        Ok(output_s) => {
-                            system_users::apply_sudo_status(&mut users, &output_s.stdout);
-                        }
-                        Err(err_s) => {
-                            sudo_status_error = Some(err_s.message);
-                        }
+    let output_n = remote::run(&app, &host, &command_n, None).await?;
+    if output_n.exit_code == Some(0) {
+        system_users::apply_sudo_status(&mut users, &output_n.stdout);
+        return Ok(SystemUsersReport {
+            users,
+            sudo_status_error: None,
+        });
+    }
+
+    let sudo_status_error = match optional_sudo_password(&host.id)? {
+        Some(sashimi_core::sudo::SudoAuth::Password(ref pw)) => {
+            let command_s = format!(
+                "sudo -S -p '' bash -c {}",
+                remote::shell_single_quote(SUDO_STATUS_SCRIPT)
+            );
+            let stdin = remote::sudo_stdin(pw.as_str());
+            match remote::run(&app, &host, &command_s, Some(stdin.as_slice())).await {
+                Ok(output_s) => match ensure_success(output_s.clone()) {
+                    Ok(()) => {
+                        system_users::apply_sudo_status(&mut users, &output_s.stdout);
+                        None
                     }
-                }
-                Ok(None) => {
-                    // No keyring password either — carry the real sudo error.
-                    sudo_status_error = Some(err_n.message);
-                }
-                Err(_err_kr) => {
-                    // Keyring error — carry the real sudo error.
-                    sudo_status_error = Some(err_n.message);
-                }
+                    Err(err) => Some(err.message),
+                },
+                Err(err) => Some(err.message),
             }
         }
-    }
+        _ => Some("senha de sudo não configurada neste host".to_string()),
+    };
 
     Ok(SystemUsersReport {
         users,
