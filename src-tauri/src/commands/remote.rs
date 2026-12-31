@@ -11,7 +11,7 @@ use super::{
     CommandError,
 };
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct RemoteOutput {
     pub stdout: String,
     pub stderr: String,
