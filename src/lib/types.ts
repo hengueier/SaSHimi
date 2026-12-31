@@ -29,7 +29,39 @@ export interface HostInput {
   notes: string;
 }
 
-export type SudoCapability = "none" | "password" | "nopasswd";
+export type SudoCapability = "none" | "password" | "nopasswd" | "temporary";
+
+export type PermissionId =
+  | "sudo"
+  | "docker"
+  | "nginx"
+  | "adm"
+  | "apt"
+  | "backup"
+  | "deploy";
+
+export interface PendingPermissionRequest {
+  host_id: string;
+  username: string;
+  permission: string;
+  duration_minutes: number;
+  message: string;
+  created_at: number;
+}
+
+export interface RequestsReport {
+  pending: PendingPermissionRequest[];
+  tampered: string[];
+  auto_granted: string[];
+}
+
+export interface RequestStatus {
+  kind: string;
+  permission: string;
+  status: string | null;
+  expires_at: number | null;
+  message: string;
+}
 
 export interface HostCapabilities {
   sudo: SudoCapability;
