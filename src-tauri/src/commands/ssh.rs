@@ -23,6 +23,7 @@ pub async fn check_host(
     state
         .inventory
         .record_connection(&id, &check.host_key_fingerprint)?;
+    let _ = super::capabilities::ensure_capabilities(&app, state.inner(), &host).await;
     Ok(check)
 }
 
