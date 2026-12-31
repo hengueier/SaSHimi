@@ -23,7 +23,11 @@ pub async fn check_host(
     state
         .inventory
         .record_connection(&id, &check.host_key_fingerprint)?;
-    let _ = super::capabilities::ensure_capabilities(&app, state.inner(), &host).await;
+    if let Ok(caps) = super::capabilities::ensure_capabilities(&app, state.inner(), &host).await {
+        if caps.sudo.is_permanent_admin() {
+            let _ = super::requests::run_scan(&app, state.inner(), &host).await;
+        }
+    }
     Ok(check)
 }
 

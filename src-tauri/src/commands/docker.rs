@@ -124,7 +124,7 @@ pub async fn set_docker_group_access(
         return Err(CommandError::new("nome de usuário inválido"));
     }
     let host = state.inventory.get_host(&host_id)?;
-    capabilities::require_sudo(&app, state.inner(), &host).await?;
+    capabilities::require_permanent_admin(&app, state.inner(), &host).await?;
     let script = set_docker_group_script(&username, enabled);
     sudo::run_sudo_script(&app, &host, &script).await?;
 

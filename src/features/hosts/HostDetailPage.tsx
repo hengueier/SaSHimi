@@ -13,6 +13,8 @@ import { HostFilesTab } from "./HostFilesTab";
 import { HostUsersTab } from "./HostUsersTab";
 import { HostDockerTab } from "./HostDockerTab";
 import { CredentialCard } from "./CredentialCard";
+import { PermissionRequestCard } from "./PermissionRequestCard";
+import { PendingRequestsPanel } from "./PendingRequestsPanel";
 import { DiskUsageBar } from "./components/DiskUsageBar";
 import styles from "./HostDetailPage.module.scss";
 
@@ -38,7 +40,10 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
   const caps = useHostCapabilities(host.id);
   const refreshCaps = useRefreshHostCapabilities();
 
-  const canSudo = caps.data?.sudo !== undefined && caps.data.sudo !== "none";
+  const sudoCapability = caps.data?.sudo;
+  const isPermanentAdmin =
+    sudoCapability === "nopasswd" || sudoCapability === "password";
+  const canSudo = sudoCapability !== undefined && sudoCapability !== "none";
   const canContainers = Boolean(
     caps.data?.docker_cli && (caps.data.docker_direct || canSudo),
   );
@@ -47,9 +52,9 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
       tabs.filter(({ id }) => {
         if (id === "overview" || id === "files") return true;
         if (id === "containers") return canContainers;
-        return canSudo;
+        return isPermanentAdmin;
       }),
-    [canSudo, canContainers],
+    [isPermanentAdmin, canContainers],
   );
 
   useEffect(() => {
@@ -103,11 +108,13 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
           ))}
           {caps.data && (
             <Badge tone={canSudo ? "accent" : "neutral"}>
-              {canSudo
-                ? caps.data.sudo === "nopasswd"
+              {sudoCapability === "temporary"
+                ? t("requests.sudo_temporary")
+                : sudoCapability === "nopasswd"
                   ? t("capabilities.sudo_nopasswd")
-                  : t("capabilities.sudo_password")
-                : t("capabilities.sudo_none")}
+                  : sudoCapability === "password"
+                    ? t("capabilities.sudo_password")
+                    : t("capabilities.sudo_none")}
             </Badge>
           )}
           {canContainers && <Badge tone="accent">{t("capabilities.docker")}</Badge>}
@@ -212,7 +219,7 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
             error={diskError}
           />
 
-          {canSudo && (
+          {isPermanentAdmin && (
             <CredentialCard
               hostId={host.id}
               title={t("host_detail.sudo_credential")}
@@ -225,6 +232,14 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
               clearCommand="clear_sudo_password"
               onCredentialChange={() => refreshCaps.mutate(host.id)}
             />
+          )}
+
+          {sudoCapability === "none" && <PermissionRequestCard hostId={host.id} />}
+          {sudoCapability === "temporary" && (
+            <p className={styles.notesText}>{t("requests.temporary_no_grants")}</p>
+          )}
+          {isPermanentAdmin && (
+            <PendingRequestsPanel hostId={host.id} hostLabel={host.label} />
           )}
 
           {host.auth_method === "password" && (

@@ -6,7 +6,11 @@ license = "PolyForm-Noncommercial-1.0.0"
 edition = "2021"
 
 [dependencies]
+base64 = "0.23.1"
 glob = "0.3.4"
+hex = "0.4.3"
+hmac = "0.13.0"
+sha2 = "0.11.3"
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 russh = "0.67.1"
 russh-sftp = "4.0.0"

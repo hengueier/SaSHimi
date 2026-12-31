@@ -8,7 +8,10 @@ import type {
   Host,
   HostCapabilities,
   HostInput,
+  PendingPermissionRequest,
   RemoteDir,
+  RequestStatus,
+  RequestsReport,
   RemoteJob,
   SshConfigPreview,
   SystemUsersReport,
@@ -61,6 +64,105 @@ export function useRefreshHostCapabilities() {
       void queryClient.invalidateQueries({ queryKey: hostCapabilitiesKey(hostId) });
       void queryClient.invalidateQueries({ queryKey: hostsKey });
     },
+  });
+}
+
+export function usePermissionRequests(hostId: string) {
+  return useQuery({
+    queryKey: ["permission-requests", hostId],
+    queryFn: () => ipc<PendingPermissionRequest[]>("list_permission_requests", { hostId }),
+  });
+}
+
+export function useAllPermissionRequests(hosts: Host[]) {
+  const results = useQueries({
+    queries: hosts.map((host) => ({
+      queryKey: ["permission-requests", host.id],
+      queryFn: () =>
+        ipc<PendingPermissionRequest[]>("list_permission_requests", { hostId: host.id }),
+    })),
+  });
+  const map = new Map<string, PendingPermissionRequest[]>();
+  hosts.forEach((host, index) => {
+    const data = results[index]?.data;
+    if (data && data.length > 0) map.set(host.id, data);
+  });
+  return map;
+}
+
+export function useCheckPermissionRequests(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => ipc<RequestsReport>("check_permission_requests", { hostId }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["permission-requests"] });
+      void queryClient.invalidateQueries({ queryKey: ["host-capabilities"] });
+    },
+  });
+}
+
+export function useRespondPermissionRequest(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      username,
+      permission,
+      approved,
+      durationMinutes,
+    }: {
+      username: string;
+      permission: string;
+      approved: boolean;
+      durationMinutes?: number;
+    }) =>
+      ipc<void>("respond_permission_request", {
+        hostId,
+        username,
+        permission,
+        approved,
+        durationMinutes: durationMinutes ?? 60,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["permission-requests", hostId] });
+      void queryClient.invalidateQueries({ queryKey: ["host-capabilities", hostId] });
+    },
+  });
+}
+
+export function useRequestStatus(hostId: string) {
+  return useQuery({
+    queryKey: ["request-status", hostId],
+    queryFn: () => ipc<RequestStatus | null>("get_permission_request_status", { hostId }),
+  });
+}
+
+export function useCreatePermissionRequest(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      permission,
+      durationMinutes,
+      message,
+    }: {
+      permission: string;
+      durationMinutes: number;
+      message: string;
+    }) =>
+      ipc<void>("create_permission_request", {
+        hostId,
+        permission,
+        durationMinutes,
+        message,
+      }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["request-status", hostId] }),
+  });
+}
+
+export function useCancelPermissionRequest(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => ipc<void>("cancel_permission_request", { hostId }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["request-status", hostId] }),
   });
 }
 

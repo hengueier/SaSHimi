@@ -28,6 +28,7 @@ pub async fn list_system_users(
     id: String,
 ) -> Result<SystemUsersReport, CommandError> {
     let host = state.inventory.get_host(&id)?;
+    capabilities::require_permanent_admin(&app, state.inner(), &host).await?;
     let caps = capabilities::ensure_capabilities(&app, state.inner(), &host).await?;
 
     let base = remote::run(

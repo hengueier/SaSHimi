@@ -11,6 +11,7 @@ use uuid::Uuid;
 use crate::{
     capabilities::{HostCapabilities, SudoCapability},
     error::{CoreError, Result},
+    requests::{PendingPermissionRequest, TemporaryGrant},
 };
 
 const MIGRATIONS: &[(i64, &str)] = &[
@@ -24,6 +25,10 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (5, include_str!("../migrations/0005_snippets.sql")),
     (6, include_str!("../migrations/0006_host_capabilities.sql")),
     (7, include_str!("../migrations/0007_reset_capabilities.sql")),
+    (
+        8,
+        include_str!("../migrations/0008_permission_requests.sql"),
+    ),
 ];
 
 const HOST_COLUMNS: &str = "id, label, hostname, port, username, auth_method, key_id, tags, \
@@ -231,6 +236,8 @@ impl Inventory {
             return Err(CoreError::NotFound(id.to_string()));
         }
         conn.execute("DELETE FROM host_capabilities WHERE host_id = ?1", [id])?;
+        conn.execute("DELETE FROM permission_requests WHERE host_id = ?1", [id])?;
+        conn.execute("DELETE FROM temporary_grants WHERE host_id = ?1", [id])?;
         self.get(&conn, id)
     }
 
@@ -298,6 +305,102 @@ impl Inventory {
         conn.execute(
             "DELETE FROM host_capabilities WHERE host_id = ?1",
             [host_id],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_permission_requests(&self, host_id: &str) -> Result<Vec<PendingPermissionRequest>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT host_id, username, permission, duration_minutes, message, created_at \
+             FROM permission_requests WHERE host_id = ?1 ORDER BY created_at",
+        )?;
+        let rows = stmt.query_map([host_id], |row| {
+            Ok(PendingPermissionRequest {
+                host_id: row.get(0)?,
+                username: row.get(1)?,
+                permission: row.get(2)?,
+                duration_minutes: row.get::<_, i64>(3)? as u32,
+                message: row.get(4)?,
+                created_at: row.get(5)?,
+            })
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(Into::into)
+    }
+
+    pub fn save_permission_request(&self, request: &PendingPermissionRequest) -> Result<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO permission_requests \
+             (host_id, username, permission, duration_minutes, message, created_at) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
+             ON CONFLICT(host_id, username) DO UPDATE SET \
+             permission = excluded.permission, duration_minutes = excluded.duration_minutes, \
+             message = excluded.message, created_at = excluded.created_at",
+            params![
+                request.host_id,
+                request.username,
+                request.permission,
+                request.duration_minutes as i64,
+                request.message,
+                request.created_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn remove_permission_request(&self, host_id: &str, username: &str) -> Result<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "DELETE FROM permission_requests WHERE host_id = ?1 AND username = ?2",
+            params![host_id, username],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_temporary_grants(
+        &self,
+        host_id: &str,
+        username: &str,
+    ) -> Result<Vec<TemporaryGrant>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT host_id, username, permission, expires_at \
+             FROM temporary_grants WHERE host_id = ?1 AND username = ?2 AND expires_at > ?3",
+        )?;
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_secs() as i64)
+            .unwrap_or(0);
+        let rows = stmt.query_map(params![host_id, username, now], |row| {
+            Ok(TemporaryGrant {
+                host_id: row.get(0)?,
+                username: row.get(1)?,
+                permission: row.get(2)?,
+                expires_at: row.get(3)?,
+            })
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(Into::into)
+    }
+
+    pub fn save_temporary_grant(&self, grant: &TemporaryGrant) -> Result<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO temporary_grants (host_id, username, permission, expires_at) \
+             VALUES (?1, ?2, ?3, ?4) \
+             ON CONFLICT(host_id, username, permission) DO UPDATE SET expires_at = excluded.expires_at",
+            params![grant.host_id, grant.username, grant.permission, grant.expires_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn clear_temporary_grants(&self, host_id: &str, username: &str) -> Result<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "DELETE FROM temporary_grants WHERE host_id = ?1 AND username = ?2",
+            params![host_id, username],
         )?;
         Ok(())
     }

@@ -6,6 +6,7 @@ pub mod docker;
 pub mod inventory;
 pub mod keys;
 pub mod remote;
+pub mod requests;
 pub mod runner;
 pub mod scheduler;
 pub mod sftp;

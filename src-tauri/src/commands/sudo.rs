@@ -32,7 +32,7 @@ pub async fn set_user_sudo(
 ) -> Result<(), CommandError> {
     require_valid_username(&username)?;
     let host = state.inventory.get_host(&host_id)?;
-    capabilities::require_sudo(&app, state.inner(), &host).await?;
+    capabilities::require_permanent_admin(&app, state.inner(), &host).await?;
 
     run_sudo_script(&app, &host, &set_sudo_script(&username, enabled)).await?;
 
@@ -62,7 +62,7 @@ pub async fn grant_timed_sudo(
         )));
     }
     let host = state.inventory.get_host(&host_id)?;
-    capabilities::require_sudo(&app, state.inner(), &host).await?;
+    capabilities::require_permanent_admin(&app, state.inner(), &host).await?;
 
     run_sudo_script(&app, &host, &grant_timed_script(&username, minutes)).await?;
 
@@ -84,7 +84,7 @@ pub async fn cancel_timed_sudo(
 ) -> Result<(), CommandError> {
     require_valid_username(&username)?;
     let host = state.inventory.get_host(&host_id)?;
-    capabilities::require_sudo(&app, state.inner(), &host).await?;
+    capabilities::require_permanent_admin(&app, state.inner(), &host).await?;
 
     run_sudo_script(&app, &host, &cancel_timed_script(&username)).await?;
 
@@ -104,7 +104,7 @@ pub async fn list_timed_sudo(
     host_id: String,
 ) -> Result<Vec<TimedSudoGrant>, CommandError> {
     let host = state.inventory.get_host(&host_id)?;
-    capabilities::require_sudo(&app, state.inner(), &host).await?;
+    capabilities::require_permanent_admin(&app, state.inner(), &host).await?;
     let output = remote::run(&app, &host, LIST_TIMED_SCRIPT, None).await?;
     ensure_success(output.clone())?;
     Ok(parse_timed_grants(&output.stdout))

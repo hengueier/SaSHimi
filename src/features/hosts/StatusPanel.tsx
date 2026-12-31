@@ -6,7 +6,7 @@ import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
 import { errorMessage, ipc } from "@/lib/ipc";
 import type { ConnectionCheck, Host } from "@/lib/types";
-import { hostsKey, useHostCapabilitiesMap } from "./api";
+import { hostsKey, useAllPermissionRequests, useHostCapabilitiesMap } from "./api";
 import styles from "./StatusPanel.module.scss";
 
 type HostStatus =
@@ -68,6 +68,8 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
 
   const { concurrency, refreshIntervalMs } = useStatusPanelConfig();
   const capabilities = useHostCapabilitiesMap(hosts);
+  const pendingByHost = useAllPermissionRequests(hosts);
+  const totalPending = [...pendingByHost.values()].reduce((sum, list) => sum + list.length, 0);
 
   const update = useCallback((id: string, status: HostStatus) => {
     setStatuses((current) => ({ ...current, [id]: status }));
@@ -107,6 +109,7 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
       setRunning(false);
       void queryClient.invalidateQueries({ queryKey: hostsKey });
       void queryClient.invalidateQueries({ queryKey: ["host-capabilities"] });
+      void queryClient.invalidateQueries({ queryKey: ["permission-requests"] });
     }
   }, [hosts, checkHost, queryClient, concurrency]);
 
@@ -164,21 +167,33 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
           loading={running}
           disabled={hosts.length === 0}
         >
-          {t("status.check")}
+          {totalPending > 0
+            ? `${t("requests.check")} · ${t("requests.pending_count", { count: totalPending })}`
+            : t("status.check")}
         </Button>
       </header>
+
+      {totalPending > 0 && (
+        <div className={styles.requestBanner} role="status">
+          {t("requests.title")} · {t("requests.pending_count", { count: totalPending })}
+        </div>
+      )}
 
       <div className={styles.list}>
         {hosts.length === 0 && <p className={styles.empty}>{t("status.empty")}</p>}
         {hosts.map((host) => {
           const status: HostStatus = statuses[host.id] ?? { state: "unknown" };
+          const pendingCount = pendingByHost.get(host.id)?.length ?? 0;
           const caps = capabilities.get(host.id);
           const canSudo = caps !== undefined && caps.sudo !== "none";
           const canContainers = Boolean(
             caps?.docker_cli && (caps.docker_direct || canSudo),
           );
           return (
-            <div key={host.id} className={styles.item}>
+            <div
+              key={host.id}
+              className={`${styles.item} ${pendingCount > 0 ? styles.accentItem : ""}`}
+            >
               <span className={`${styles.dot} ${styles[status.state]}`} aria-hidden="true" />
               <div className={styles.info}>
                 <span className={styles.label}>{host.label}</span>
@@ -194,16 +209,23 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
                         ? t("status.state_checking")
                         : t("status.state_unknown")}
                 </span>
-                {(canSudo || canContainers) && (
+                {(canSudo || canContainers || pendingCount > 0) && (
                   <div className={styles.badges}>
                     {canSudo && (
                       <Badge tone="accent">
-                        {caps.sudo === "nopasswd"
-                          ? t("capabilities.sudo_nopasswd")
-                          : t("capabilities.sudo_password")}
+                        {caps?.sudo === "temporary"
+                          ? t("requests.sudo_temporary")
+                          : caps?.sudo === "nopasswd"
+                            ? t("capabilities.sudo_nopasswd")
+                            : t("capabilities.sudo_password")}
                       </Badge>
                     )}
                     {canContainers && <Badge tone="accent">{t("capabilities.docker")}</Badge>}
+                    {pendingCount > 0 && (
+                      <Badge tone="warning">
+                        {t("requests.pending_count", { count: pendingCount })}
+                      </Badge>
+                    )}
                   </div>
                 )}
               </div>

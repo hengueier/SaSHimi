@@ -9,6 +9,7 @@ pub enum SudoCapability {
     None,
     Password,
     Nopasswd,
+    Temporary,
 }
 
 impl SudoCapability {
@@ -17,6 +18,7 @@ impl SudoCapability {
             Self::None => "none",
             Self::Password => "password",
             Self::Nopasswd => "nopasswd",
+            Self::Temporary => "temporary",
         }
     }
 
@@ -25,6 +27,7 @@ impl SudoCapability {
             "none" => Ok(Self::None),
             "password" => Ok(Self::Password),
             "nopasswd" => Ok(Self::Nopasswd),
+            "temporary" => Ok(Self::Temporary),
             other => Err(CoreError::Validation(format!(
                 "unknown sudo capability: {other}"
             ))),
@@ -33,6 +36,10 @@ impl SudoCapability {
 
     pub fn is_admin(self) -> bool {
         !matches!(self, Self::None)
+    }
+
+    pub fn is_permanent_admin(self) -> bool {
+        matches!(self, Self::Password | Self::Nopasswd)
     }
 }
 
