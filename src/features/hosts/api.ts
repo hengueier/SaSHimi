@@ -1,8 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ipc } from "@/lib/ipc";
 import type {
   DiskUsage,
+  DockerAction,
+  DockerContainer,
+  DockerLogs,
   Host,
+  HostCapabilities,
   HostInput,
   RemoteDir,
   RemoteJob,
@@ -20,6 +24,46 @@ export function useHosts() {
   });
 }
 
+export function hostCapabilitiesKey(hostId: string) {
+  return ["host-capabilities", hostId] as const;
+}
+
+export function useHostCapabilities(hostId: string) {
+  return useQuery({
+    queryKey: hostCapabilitiesKey(hostId),
+    queryFn: () => ipc<HostCapabilities>("get_host_capabilities", { hostId }),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useHostCapabilitiesMap(hosts: Host[]) {
+  const results = useQueries({
+    queries: hosts.map((host) => ({
+      queryKey: hostCapabilitiesKey(host.id),
+      queryFn: () => ipc<HostCapabilities>("get_host_capabilities", { hostId: host.id }),
+      staleTime: 5 * 60 * 1000,
+    })),
+  });
+  const map = new Map<string, HostCapabilities>();
+  hosts.forEach((host, index) => {
+    const caps = results[index]?.data;
+    if (caps) map.set(host.id, caps);
+  });
+  return map;
+}
+
+export function useRefreshHostCapabilities() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (hostId: string) =>
+      ipc<HostCapabilities>("refresh_host_capabilities", { hostId }),
+    onSuccess: (_caps, hostId) => {
+      void queryClient.invalidateQueries({ queryKey: hostCapabilitiesKey(hostId) });
+      void queryClient.invalidateQueries({ queryKey: hostsKey });
+    },
+  });
+}
+
 export function useCreateHost() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -33,7 +77,10 @@ export function useUpdateHost() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: HostInput }) =>
       ipc<Host>("update_host", { id, input }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: hostsKey }),
+    onSuccess: (_host, { id }) => {
+      void queryClient.invalidateQueries({ queryKey: hostsKey });
+      void queryClient.invalidateQueries({ queryKey: hostCapabilitiesKey(id) });
+    },
   });
 }
 
@@ -280,5 +327,52 @@ export function useDiskUsage(hostId: string) {
     queryKey: ["disk-usage", hostId],
     queryFn: () => ipc<DiskUsage>("get_disk_usage", { id: hostId }),
     refetchInterval: 30 * 60 * 1000,
+  });
+}
+
+export function useDockerContainers(hostId: string) {
+  return useQuery({
+    queryKey: ["docker-containers", hostId],
+    queryFn: () => ipc<DockerContainer[]>("list_docker_containers", { hostId }),
+    refetchInterval: 20_000,
+  });
+}
+
+export function useDockerLogs(hostId: string, container: string | null, tail: number) {
+  return useQuery({
+    queryKey: ["docker-logs", hostId, container, tail],
+    queryFn: () => ipc<DockerLogs>("get_docker_container_logs", { hostId, container, tail }),
+    enabled: container !== null,
+  });
+}
+
+export function useDockerAction(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      container,
+      action,
+      force,
+    }: {
+      container: string;
+      action: DockerAction;
+      force?: boolean;
+    }) => ipc<void>("docker_container_action", { hostId, container, action, force: force ?? false }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["docker-containers", hostId] });
+      void queryClient.invalidateQueries({ queryKey: ["docker-logs", hostId] });
+    },
+  });
+}
+
+export function useSetDockerGroup(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ username, enabled }: { username: string; enabled: boolean }) =>
+      ipc<void>("set_docker_group_access", { hostId, username, enabled }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["system-users", hostId] });
+      void queryClient.invalidateQueries({ queryKey: ["docker-containers", hostId] });
+    },
   });
 }
