@@ -18,11 +18,10 @@ export function TerminalsPage() {
   const { t } = useTranslation();
   const { data: hosts } = useHosts();
   const capabilities = useHostCapabilitiesMap(hosts ?? []);
-  const sshHosts = (hosts ?? []).filter(
-    (host) =>
-      capabilities.get(host.id)?.sudo !== undefined &&
-      capabilities.get(host.id)?.sudo !== "none",
-  );
+  const sshHosts = (hosts ?? []).filter((host) => {
+    const sudo = capabilities.get(host.id)?.sudo;
+    return sudo === "nopasswd" || sudo === "password";
+  });
   const [selectedHostId, setSelectedHostId] = useState("");
   const effectiveHostId = sshHosts.some((host) => host.id === selectedHostId)
     ? selectedHostId
