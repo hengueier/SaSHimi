@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Terminal as TerminalIcon, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/ui/Button/Button";
-import { useHosts } from "@/features/hosts/api";
+import { useHostCapabilitiesMap, useHosts } from "@/features/hosts/api";
 import { errorMessage } from "@/lib/ipc";
 import { useSpawnTerminal, useTerminals, useCloseTerminal } from "./api";
 import { Terminal } from "./Terminal";
@@ -17,6 +17,16 @@ interface TerminalTabState {
 export function TerminalsPage() {
   const { t } = useTranslation();
   const { data: hosts } = useHosts();
+  const capabilities = useHostCapabilitiesMap(hosts ?? []);
+  const sshHosts = (hosts ?? []).filter(
+    (host) =>
+      capabilities.get(host.id)?.sudo !== undefined &&
+      capabilities.get(host.id)?.sudo !== "none",
+  );
+  const [selectedHostId, setSelectedHostId] = useState("");
+  const effectiveHostId = sshHosts.some((host) => host.id === selectedHostId)
+    ? selectedHostId
+    : (sshHosts[0]?.id ?? "");
   const { data: terminals = [], refetch } = useTerminals();
   const spawnTerminal = useSpawnTerminal();
   const closeTerminal = useCloseTerminal();
@@ -53,8 +63,15 @@ export function TerminalsPage() {
     async (hostId: string) => {
       setSpawnError(null);
       try {
-        const session = await spawnTerminal.mutateAsync({ type: "ssh", hostId });
-        handleAddTab(session.id, session.label, session.type as "local" | "ssh");
+        const session = await spawnTerminal.mutateAsync({
+          type: "ssh",
+          hostId,
+        });
+        handleAddTab(
+          session.id,
+          session.label,
+          session.type as "local" | "ssh",
+        );
         setActiveTabId(session.id);
         await refetch();
       } catch (error) {
@@ -111,17 +128,38 @@ export function TerminalsPage() {
           <Plus size={13} aria-hidden="true" />
           {t("terminals.new_local")}
         </Button>
-        {hosts && hosts.length > 0 && (
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => handleSpawnSsh(hosts[0].id)}
-            disabled={spawnTerminal.isPending}
+        {sshHosts.length > 0 ? (
+          <div
+            className={styles.spawnControls}
+            title={t("capabilities.terminal_admin_only")}
           >
-            <Plus size={13} aria-hidden="true" />
-            {t("terminals.new_ssh")}
-          </Button>
-        )}
+            <select
+              className={styles.hostSelect}
+              value={effectiveHostId}
+              onChange={(event) => setSelectedHostId(event.target.value)}
+              aria-label={t("capabilities.terminal_host")}
+            >
+              {sshHosts.map((host) => (
+                <option key={host.id} value={host.id}>
+                  {host.label}
+                </option>
+              ))}
+            </select>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => handleSpawnSsh(effectiveHostId)}
+              disabled={spawnTerminal.isPending}
+            >
+              <Plus size={13} aria-hidden="true" />
+              {t("terminals.new_ssh")}
+            </Button>
+          </div>
+        ) : hosts && hosts.length > 0 ? (
+          <p className={styles.spawnHint}>
+            {t("capabilities.terminal_no_eligible")}
+          </p>
+        ) : null}
       </header>
 
       {spawnError && (
@@ -140,7 +178,14 @@ export function TerminalsPage() {
             aria-label={tab.label}
           >
             {tab.type === "ssh" ? (
-              <span style={{ fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              <span
+                style={{
+                  fontSize: "12px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px",
+                }}
+              >
                 🖥️
               </span>
             ) : (
@@ -167,7 +212,9 @@ export function TerminalsPage() {
             <span className={styles.emptyStateIcon}>
               <TerminalIcon size={48} aria-hidden="true" />
             </span>
-            <h2 className={styles.emptyStateTitle}>{t("terminals.no_sessions")}</h2>
+            <h2 className={styles.emptyStateTitle}>
+              {t("terminals.no_sessions")}
+            </h2>
             <p className={styles.emptyStateHint}>
               {t("terminals.open_terminal_hint")}
             </p>
