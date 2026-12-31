@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS host_capabilities (
+    host_id TEXT PRIMARY KEY NOT NULL REFERENCES hosts(id) ON DELETE CASCADE,
+    sudo TEXT NOT NULL DEFAULT 'none',
+    docker_cli INTEGER NOT NULL DEFAULT 0,
+    docker_direct INTEGER NOT NULL DEFAULT 0,
+    checked_at INTEGER NOT NULL DEFAULT 0
+);
