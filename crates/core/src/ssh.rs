@@ -63,6 +63,12 @@ pub struct ConnectionCheck {
     pub latency_ms: u64,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HostKeyObservation {
+    pub fingerprint: String,
+    pub public_key_line: Option<String>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandStream {
     Stdout,
@@ -78,14 +84,14 @@ pub struct CommandResult {
 pub async fn check_connection(target: &SshTarget<'_>, auth: &SshAuth) -> Result<ConnectionCheck> {
     let started = Instant::now();
     let operation = async {
-        let (mut session, host_key_fingerprint) = connect(target, Some(INACTIVITY_TIMEOUT)).await?;
+        let (mut session, observation) = connect(target, Some(INACTIVITY_TIMEOUT)).await?;
         authenticate(&mut session, target, auth).await?;
         let _ = session
             .disconnect(Disconnect::ByApplication, "", "pt-BR")
             .await;
 
         Ok(ConnectionCheck {
-            host_key_fingerprint,
+            host_key_fingerprint: observation.fingerprint,
             latency_ms: started.elapsed().as_millis() as u64,
         })
     };
@@ -172,18 +178,26 @@ where
 pub(crate) async fn connect(
     target: &SshTarget<'_>,
     inactivity_timeout: Option<Duration>,
-) -> Result<(client::Handle<HostKeyHandler>, String)> {
+) -> Result<(client::Handle<HostKeyHandler>, HostKeyObservation)> {
     let observed = Arc::new(Mutex::new(None::<String>));
+    let observed_key = Arc::new(Mutex::new(None::<String>));
     let handler = HostKeyHandler {
         known: target.known_host_fingerprint.map(str::to_string),
         observed: Arc::clone(&observed),
+        observed_key: Arc::clone(&observed_key),
     };
     let mut config = client::Config::default();
     config.inactivity_timeout = inactivity_timeout;
     let config = Arc::new(config);
 
     match client::connect(config, (target.hostname, target.port), handler).await {
-        Ok(session) => Ok((session, take_observed(&observed).unwrap_or_default())),
+        Ok(session) => Ok((
+            session,
+            HostKeyObservation {
+                fingerprint: take_observed(&observed).unwrap_or_default(),
+                public_key_line: take_observed_key(&observed_key),
+            },
+        )),
         Err(err) => {
             if let (Some(expected), Some(actual)) =
                 (target.known_host_fingerprint, take_observed(&observed))
@@ -202,6 +216,14 @@ pub(crate) async fn connect(
             )))
         }
     }
+}
+
+pub async fn verify_host_key(target: &SshTarget<'_>) -> Result<HostKeyObservation> {
+    let (session, observation) = connect(target, None).await?;
+    let _ = session
+        .disconnect(Disconnect::ByApplication, "", "pt-BR")
+        .await;
+    Ok(observation)
 }
 
 pub(crate) async fn authenticate(
@@ -325,6 +347,10 @@ fn take_observed(observed: &Mutex<Option<String>>) -> Option<String> {
     observed.lock().ok().and_then(|mut guard| guard.take())
 }
 
+fn take_observed_key(observed: &Mutex<Option<String>>) -> Option<String> {
+    observed.lock().ok().and_then(|mut guard| guard.take())
+}
+
 fn fingerprint_of(key: &PublicKeyOrCertificate) -> String {
     match key {
         PublicKeyOrCertificate::PublicKey { key, .. } => {
@@ -337,9 +363,17 @@ fn fingerprint_of(key: &PublicKeyOrCertificate) -> String {
     }
 }
 
+fn public_key_line_of(key: &PublicKeyOrCertificate) -> Option<String> {
+    match key {
+        PublicKeyOrCertificate::PublicKey { key, .. } => key.to_openssh().ok(),
+        PublicKeyOrCertificate::Certificate(_) => key.public_key().to_openssh().ok(),
+    }
+}
+
 pub(crate) struct HostKeyHandler {
     known: Option<String>,
     observed: Arc<Mutex<Option<String>>>,
+    observed_key: Arc<Mutex<Option<String>>>,
 }
 
 impl client::Handler for HostKeyHandler {
@@ -352,6 +386,9 @@ impl client::Handler for HostKeyHandler {
         let fingerprint = fingerprint_of(server_public_key);
         if let Ok(mut guard) = self.observed.lock() {
             *guard = Some(fingerprint.clone());
+        }
+        if let Ok(mut guard) = self.observed_key.lock() {
+            *guard = public_key_line_of(server_public_key);
         }
         Ok(self
             .known
