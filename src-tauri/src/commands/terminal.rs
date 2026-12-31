@@ -29,6 +29,8 @@ use tokio::{
 };
 #[cfg(target_os = "linux")]
 use uuid::Uuid;
+#[cfg(target_os = "linux")]
+use zeroize::Zeroizing;
 
 #[cfg(target_os = "linux")]
 struct TerminalSession {
@@ -113,7 +115,7 @@ pub async fn terminal_spawn(
             cmd = cmd.args(&args).env("TERM", "xterm-256color");
             let password = crate::commands::credentials::ssh_password(&host_id)
                 .ok()
-                .map(|secret| format!("{}\n", secret.as_str()));
+                .map(|secret| Zeroizing::new(format!("{}\n", secret.as_str())));
             (format!("SSH: {}", host.label), cmd, password)
         }
         other => return Err(CommandError::new(format!("unknown terminal type: {other}"))),
