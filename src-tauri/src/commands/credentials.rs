@@ -46,10 +46,6 @@ pub fn has_ssh_password(state: State<'_, AppState>, id: String) -> Result<bool, 
     has_secret(state.inner(), &id, "ssh")
 }
 
-pub(crate) fn sudo_password(host_id: &str) -> Result<Zeroizing<String>, CommandError> {
-    read_secret(host_id, "sudo", "senha de sudo")
-}
-
 pub(crate) fn ssh_password(host_id: &str) -> Result<Zeroizing<String>, CommandError> {
     read_secret(host_id, "ssh", "senha SSH")
 }
@@ -69,13 +65,22 @@ fn store_secret(
     let secret = Zeroizing::new(secret);
     host_entry(id, kind)?
         .set_password(secret.as_str())
-        .map_err(|err| CommandError::new(format!("falha ao gravar no keyring: {err}")))
+        .map_err(|err| CommandError::new(format!("falha ao gravar no keyring: {err}")))?;
+    if kind == "sudo" {
+        state.inventory.clear_capabilities(id)?;
+    }
+    Ok(())
 }
 
 fn clear_secret(state: &AppState, id: &str, kind: &str) -> Result<(), CommandError> {
     state.inventory.get_host(id)?;
     match host_entry(id, kind)?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Ok(()) | Err(keyring::Error::NoEntry) => {
+            if kind == "sudo" {
+                state.inventory.clear_capabilities(id)?;
+            }
+            Ok(())
+        }
         Err(err) => Err(CommandError::new(format!(
             "falha ao remover do keyring: {err}"
         ))),
@@ -105,9 +110,14 @@ fn read_secret(host_id: &str, kind: &str, label: &str) -> Result<Zeroizing<Strin
 }
 
 pub(crate) fn optional_sudo_password(host_id: &str) -> Result<Option<SudoAuth>, CommandError> {
-    match host_entry(host_id, "sudo")?.get_password().map(Zeroizing::new) {
+    match host_entry(host_id, "sudo")?
+        .get_password()
+        .map(Zeroizing::new)
+    {
         Ok(password) => Ok(Some(SudoAuth::Password(password))),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(err) => Err(CommandError::new(format!("falha ao ler senha de sudo do keyring: {err}"))),
+        Err(err) => Err(CommandError::new(format!(
+            "falha ao ler senha de sudo do keyring: {err}"
+        ))),
     }
 }
