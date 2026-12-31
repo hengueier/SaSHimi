@@ -42,10 +42,7 @@ fn parse_df_output(output: &str) -> Result<DiskUsage, CommandError> {
         .parse()
         .map_err(|_| CommandError::new("failed to parse available bytes"))?;
 
-    let percent: u8 = fields[4]
-        .trim_end_matches('%')
-        .parse()
-        .unwrap_or(0);
+    let percent: u8 = fields[4].trim_end_matches('%').parse().unwrap_or(0);
 
     Ok(DiskUsage {
         total,
@@ -64,7 +61,12 @@ pub async fn get_disk_usage(
     let host = state.inventory.get_host(&id)?;
 
     // Acquire permit from the shared demand pool (max 2 concurrent)
-    let permit = state.inner().demand_pool.acquire().await.map_err(|e| CommandError::new(format!("failed to acquire disk permit: {e}")))?;
+    let permit = state
+        .inner()
+        .demand_pool
+        .acquire()
+        .await
+        .map_err(|e| CommandError::new(format!("failed to acquire disk permit: {e}")))?;
 
     let auth = build_auth(&app, &host)?;
     let target = build_target(&host);
@@ -90,7 +92,8 @@ pub async fn get_disk_usage(
     if result.exit_code != Some(0) {
         return Err(CommandError::new(format!(
             "df command failed with exit code {:?}: {}",
-            result.exit_code, output.stderr.trim()
+            result.exit_code,
+            output.stderr.trim()
         )));
     }
 
