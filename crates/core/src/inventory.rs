@@ -4,11 +4,14 @@ use std::{
     sync::{Mutex, MutexGuard},
 };
 
-use rusqlite::{params, Connection, Row};
+use rusqlite::{params, Connection, OptionalExtension, Row};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::error::{CoreError, Result};
+use crate::{
+    capabilities::{HostCapabilities, SudoCapability},
+    error::{CoreError, Result},
+};
 
 const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("../migrations/0001_init.sql")),
@@ -19,6 +22,8 @@ const MIGRATIONS: &[(i64, &str)] = &[
     ),
     (4, include_str!("../migrations/0004_audit_events.sql")),
     (5, include_str!("../migrations/0005_snippets.sql")),
+    (6, include_str!("../migrations/0006_host_capabilities.sql")),
+    (7, include_str!("../migrations/0007_reset_capabilities.sql")),
 ];
 
 const HOST_COLUMNS: &str = "id, label, hostname, port, username, auth_method, key_id, tags, \
@@ -225,6 +230,7 @@ impl Inventory {
         if changed == 0 {
             return Err(CoreError::NotFound(id.to_string()));
         }
+        conn.execute("DELETE FROM host_capabilities WHERE host_id = ?1", [id])?;
         self.get(&conn, id)
     }
 
@@ -246,6 +252,54 @@ impl Inventory {
         let sql = format!("DELETE FROM hosts WHERE id IN ({placeholders})");
         let changed = conn.execute(&sql, rusqlite::params_from_iter(ids))?;
         Ok(changed)
+    }
+
+    pub fn get_capabilities(&self, host_id: &str) -> Result<Option<HostCapabilities>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT sudo, docker_cli, docker_direct, checked_at FROM host_capabilities WHERE host_id = ?1",
+            [host_id],
+            |row| {
+                let sudo: String = row.get(0)?;
+                Ok(HostCapabilities {
+                    sudo: SudoCapability::parse(&sudo).unwrap_or_default(),
+                    docker_cli: row.get::<_, i64>(1)? != 0,
+                    docker_direct: row.get::<_, i64>(2)? != 0,
+                    checked_at: row.get(3)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn save_capabilities(&self, host_id: &str, caps: &HostCapabilities) -> Result<()> {
+        let conn = self.lock()?;
+        self.get(&conn, host_id)?;
+        conn.execute(
+            "INSERT INTO host_capabilities (host_id, sudo, docker_cli, docker_direct, checked_at) \
+             VALUES (?1, ?2, ?3, ?4, ?5) \
+             ON CONFLICT(host_id) DO UPDATE SET \
+             sudo = excluded.sudo, docker_cli = excluded.docker_cli, \
+             docker_direct = excluded.docker_direct, checked_at = excluded.checked_at",
+            params![
+                host_id,
+                caps.sudo.as_str(),
+                i64::from(caps.docker_cli),
+                i64::from(caps.docker_direct),
+                caps.checked_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn clear_capabilities(&self, host_id: &str) -> Result<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "DELETE FROM host_capabilities WHERE host_id = ?1",
+            [host_id],
+        )?;
+        Ok(())
     }
 
     pub fn record_connection(&self, id: &str, host_key_fingerprint: &str) -> Result<()> {
@@ -619,6 +673,57 @@ mod tests {
                 Err(CoreError::Validation(_))
             ));
         }
+    }
+
+    #[test]
+    fn stores_and_invalidates_capabilities_per_host() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let a = inventory.create_host(sample()).unwrap();
+        let b = inventory
+            .create_host(HostInput {
+                label: "db-01".into(),
+                hostname: "10.0.0.11".into(),
+                username: "web".into(),
+                ..sample()
+            })
+            .unwrap();
+
+        assert_eq!(inventory.get_capabilities(&a.id).unwrap(), None);
+
+        let caps_a = HostCapabilities {
+            sudo: SudoCapability::Nopasswd,
+            docker_cli: true,
+            docker_direct: true,
+            checked_at: 1000,
+        };
+        let caps_b = HostCapabilities {
+            sudo: SudoCapability::None,
+            docker_cli: false,
+            docker_direct: false,
+            checked_at: 1000,
+        };
+        inventory.save_capabilities(&a.id, &caps_a).unwrap();
+        inventory.save_capabilities(&b.id, &caps_b).unwrap();
+        assert_eq!(
+            inventory.get_capabilities(&a.id).unwrap(),
+            Some(caps_a.clone())
+        );
+        assert_eq!(inventory.get_capabilities(&b.id).unwrap(), Some(caps_b));
+
+        inventory
+            .update_host(
+                &a.id,
+                HostInput {
+                    username: "admin2".into(),
+                    ..sample()
+                },
+            )
+            .unwrap();
+        assert_eq!(inventory.get_capabilities(&a.id).unwrap(), None);
+        assert!(inventory.get_capabilities(&b.id).unwrap().is_some());
+
+        inventory.delete_host(&b.id).unwrap();
+        assert_eq!(inventory.get_capabilities(&b.id).unwrap(), None);
     }
 
     #[test]
