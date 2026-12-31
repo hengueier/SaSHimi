@@ -42,6 +42,11 @@ desktop só seu, sem abrir mão do SSH de verdade:
 - **Visibilidade por máquina e usuário**: o app detecta as capacidades do usuário SSH em
   cada host (sudo, acesso direto ao Docker) e mostra apenas as seções e ações disponíveis
   para aquela combinação — sem exigir que todos sejam administradores.
+- **Solicitações de permissão**: usuários sem sudo pedem permissões (sudo, Docker, arquivos
+  nginx, logs, apt, backups, deploy) via `.sashimi-lockfile` assinado na própria home;
+  admins revisam no diagnóstico a cada 2 minutos, com revogação automática em caso de
+  adulteração e aprovação automática para o grupo `trust`. Ver
+  [docs/permission-requests.md](docs/permission-requests.md).
 
 ## Funcionalidades
 
