@@ -385,6 +385,28 @@ impl Inventory {
             .map_err(Into::into)
     }
 
+    pub fn users_with_active_requests(&self, host_id: &str) -> Result<Vec<String>> {
+        let conn = self.lock()?;
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_secs() as i64)
+            .unwrap_or(0);
+        let mut stmt = conn.prepare(
+            "SELECT username FROM permission_requests WHERE host_id = ?1 \
+             UNION \
+             SELECT username FROM temporary_grants WHERE host_id = ?1 AND expires_at > ?2",
+        )?;
+        let rows = stmt.query_map(params![host_id, now], |row| row.get::<_, String>(0))?;
+        let mut users = Vec::new();
+        for user in rows {
+            let user: String = user?;
+            if !users.contains(&user) {
+                users.push(user);
+            }
+        }
+        Ok(users)
+    }
+
     pub fn save_temporary_grant(&self, grant: &TemporaryGrant) -> Result<()> {
         let conn = self.lock()?;
         conn.execute(
@@ -988,6 +1010,42 @@ mod tests {
             }),
             Err(CoreError::Validation(_))
         ));
+    }
+
+    #[test]
+    fn users_with_active_requests_unions_pending_and_active_grants() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let host = inventory.create_host(sample()).unwrap();
+        inventory
+            .save_permission_request(&PendingPermissionRequest {
+                host_id: host.id.clone(),
+                username: "web".into(),
+                permission: "sudo".into(),
+                duration_minutes: 60,
+                message: "pedido".into(),
+                created_at: 1,
+            })
+            .unwrap();
+        inventory
+            .save_temporary_grant(&TemporaryGrant {
+                host_id: host.id.clone(),
+                username: "ops".into(),
+                permission: "docker".into(),
+                expires_at: std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_secs() as i64
+                    + 3600,
+            })
+            .unwrap();
+
+        let users = inventory.users_with_active_requests(&host.id).unwrap();
+        assert!(users.contains(&"web".to_string()));
+        assert!(users.contains(&"ops".to_string()));
+        assert!(inventory
+            .users_with_active_requests("other")
+            .unwrap()
+            .is_empty());
     }
 
     #[test]
