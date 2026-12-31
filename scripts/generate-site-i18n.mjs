@@ -4,7 +4,7 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
 const siteDir = path.join(root, "site");
 const catalogDir = path.join(root, "scripts/site-i18n");
-const siteUrl = "https://hengueier.github.io/sashimi";
+const siteUrl = "https://hengueier.github.io/SaSHimi";
 const defaultLocale = "pt-BR";
 
 const locales = JSON.parse(
@@ -22,17 +22,17 @@ const terminalLines = [
 ];
 
 const aptCommands = `sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \\
+curl -fsSL ${siteUrl}/apt/sashimi-archive-keyring.gpg \\
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \\
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] ${siteUrl}/apt stable main" \\
   | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
 sudo apt update
 sudo apt install sashimi`;
 
 const aptUpgradeCommands = `sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \\
+curl -fsSL ${siteUrl}/apt/sashimi-archive-keyring.gpg \\
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \\
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] ${siteUrl}/apt stable main" \\
   | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
 sudo apt update
 sudo apt install sashimi
