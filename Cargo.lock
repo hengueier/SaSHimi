@@ -3781,7 +3781,7 @@ dependencies = [
 
 [[package]]
 name = "sashimi"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "keyring",
@@ -3799,7 +3799,7 @@ dependencies = [
 
 [[package]]
 name = "sashimi-core"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "glob",
