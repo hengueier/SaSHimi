@@ -5,7 +5,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-use crate::inventory::Host;
+use crate::{error::Result, inventory::Host, CoreError};
 
 const MAX_INCLUDE_DEPTH: usize = 10;
 
@@ -39,24 +39,35 @@ pub fn parse_file(
     Ok(parser.entries())
 }
 
-pub fn render(hosts: &[Host]) -> String {
+pub fn render(hosts: &[Host]) -> Result<String> {
     let mut used = std::collections::HashSet::new();
     let mut output = String::from("# Gerado pelo SaSHimi\n");
 
     for host in hosts {
         let alias = unique_alias(host, &mut used);
         output.push_str(&format!("\nHost {alias}\n"));
-        output.push_str(&format!("    HostName {}\n", host.hostname));
-        output.push_str(&format!("    User {}\n", host.username));
+        output.push_str(&format!("    HostName {}\n", quote_value(&host.hostname)?));
+        output.push_str(&format!("    User {}\n", quote_value(&host.username)?));
         if host.port != 22 {
             output.push_str(&format!("    Port {}\n", host.port));
         }
         for identity_file in &host.identity_files {
-            output.push_str(&format!("    IdentityFile {identity_file}\n"));
+            output.push_str(&format!(
+                "    IdentityFile {}\n",
+                quote_value(identity_file)?
+            ));
         }
     }
 
-    output
+    Ok(output)
+}
+
+fn quote_value(value: &str) -> Result<String> {
+    if value.is_empty() || value.chars().any(char::is_control) {
+        return Err(CoreError::Validation("invalid ssh config value".into()));
+    }
+    let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
+    Ok(format!("\"{escaped}\""))
 }
 
 #[derive(Debug, Default)]
@@ -616,14 +627,21 @@ Match host real
         ];
         hosts[0].identity_files = vec!["~/.ssh/id_ed25519".to_string()];
 
-        let rendered = render(&hosts);
+        let rendered = render(&hosts).unwrap();
 
-        assert!(rendered.contains("Host web-01\n    HostName 10.0.0.10\n    User deploy\n"));
-        assert!(rendered.contains("    IdentityFile ~/.ssh/id_ed25519\n"));
+        assert!(rendered.contains("Host web-01\n    HostName \"10.0.0.10\"\n    User \"deploy\"\n"));
+        assert!(rendered.contains("    IdentityFile \"~/.ssh/id_ed25519\"\n"));
         assert!(rendered.contains("Host web-01-2\n"));
-        assert!(rendered.contains("    HostName 10.0.0.11\n"));
+        assert!(rendered.contains("    HostName \"10.0.0.11\"\n"));
         assert!(rendered.contains("    Port 2222\n"));
         assert!(!rendered.contains("    Port 22\n"));
+    }
+
+    #[test]
+    fn rejects_newlines_in_rendered_values() {
+        let mut host = host("web-01", "10.0.0.10", "deploy", 22);
+        host.identity_files = vec!["~/.ssh/id\n    LocalCommand id".into()];
+        assert!(render(&[host]).is_err());
     }
 
     #[test]
@@ -633,7 +651,7 @@ Match host real
             host("db-01", "10.0.0.20", "postgres", 2222),
         ];
 
-        let entries = parse(&render(&hosts));
+        let entries = parse(&render(&hosts).unwrap());
 
         assert_eq!(entries.len(), 2);
         assert_eq!(entries[0].alias, "web-01");

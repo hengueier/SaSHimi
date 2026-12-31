@@ -32,7 +32,7 @@ pub fn read_ssh_config(app: AppHandle) -> Result<SshConfigPreview, CommandError>
 #[tauri::command]
 pub fn export_ssh_config(state: State<'_, AppState>) -> Result<String, CommandError> {
     let hosts = state.inventory.list_hosts()?;
-    Ok(ssh_config::render(&hosts))
+    Ok(ssh_config::render(&hosts)?)
 }
 
 #[tauri::command]
