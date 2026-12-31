@@ -95,6 +95,13 @@
   font-size: 10.5px;
 }
 
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
 .recheck {
   display: inline-flex;
   padding: 4px;
