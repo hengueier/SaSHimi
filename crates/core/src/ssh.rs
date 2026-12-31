@@ -13,6 +13,7 @@ use russh::{
     ChannelMsg, Disconnect,
 };
 use serde::{Deserialize, Serialize};
+use std::io::Cursor;
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
@@ -35,7 +36,7 @@ pub enum SshAuth {
     Agent,
     KeyFiles {
         paths: Vec<PathBuf>,
-        passphrase: Option<String>,
+        passphrase: Option<Zeroizing<String>>,
     },
     Password {
         password: Zeroizing<String>,
@@ -124,7 +125,7 @@ where
 
     if let Some(stdin) = stdin {
         channel
-            .data_bytes(stdin.to_vec())
+            .data(Cursor::new(stdin))
             .await
             .map_err(|err| CoreError::Ssh(err.to_string()))?;
         channel
@@ -220,7 +221,10 @@ pub(crate) async fn authenticate(
             let mut attempted = false;
 
             for path in paths {
-                let key = match russh::keys::load_secret_key(path, passphrase.as_deref()) {
+                let key = match russh::keys::load_secret_key(
+                    path,
+                    passphrase.as_ref().map(|passphrase| passphrase.as_str()),
+                ) {
                     Ok(key) => key,
                     Err(err) => {
                         load_errors
