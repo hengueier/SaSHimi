@@ -9,6 +9,18 @@ pub fn is_valid_permission(permission: &str) -> bool {
     CATALOG.contains(&permission)
 }
 
+fn validate_user_and_permission(user: &str, permission: &str) -> Result<()> {
+    if !crate::system_users::is_valid_username(user) {
+        return Err(CoreError::Validation("nome de usuário inválido".into()));
+    }
+    if !is_valid_permission(permission) {
+        return Err(CoreError::Validation(format!(
+            "unknown permission: {permission}"
+        )));
+    }
+    Ok(())
+}
+
 pub fn validate_duration(minutes: u32) -> Result<()> {
     if (1..=MAX_DURATION_MINUTES).contains(&minutes) {
         Ok(())
@@ -20,6 +32,7 @@ pub fn validate_duration(minutes: u32) -> Result<()> {
 }
 
 pub fn grant_script(user: &str, permission: &str) -> Result<String> {
+    validate_user_and_permission(user, permission)?;
     let group = match permission {
         "sudo" | "docker" | "adm" | "backup" | "deploy" => Some(match permission {
             "sudo" => "sudo",
@@ -92,6 +105,7 @@ fi
 }
 
 pub fn revoke_script(user: &str, permission: &str) -> Result<String> {
+    validate_user_and_permission(user, permission)?;
     let group = match permission {
         "sudo" | "docker" | "adm" | "backup" | "deploy" => Some(match permission {
             "sudo" => "sudo",
@@ -189,6 +203,9 @@ pub fn revoke_unit_base(user: &str, permission: &str) -> String {
 }
 
 pub fn revoke_all_script(user: &str) -> String {
+    if !crate::system_users::is_valid_username(user) {
+        return String::new();
+    }
     let mut script = format!(
         "set -e\nuser='{user}'\nfor timer in /etc/systemd/system/sashimi-revoke-*-\"$user\".timer; do\n  [ -f \"$timer\" ] || continue\n  unit=$(basename \"$timer\")\n  systemctl disable --now \"$unit\" >/dev/null 2>&1 || true\n  rm -f \"/etc/systemd/system/${{unit%.timer}}.service\" \"$timer\"\ndone\nrm -f /var/lib/sashimi/sashimi-revoke-*-\"$user\".sh\nrm -f /run/sudo/ts/\"$user\" || true\n"
     );
@@ -247,6 +264,15 @@ mod tests {
         assert!(grant.contains("gpasswd -a \"$user\" docker"));
         let revoke = revoke_script("web", "docker").unwrap();
         assert!(revoke.contains("gpasswd -d \"$user\" docker"));
+    }
+
+    #[test]
+    fn rejects_invalid_user_and_permission() {
+        assert!(grant_script("bad user", "docker").is_err());
+        assert!(grant_script("../evil", "docker").is_err());
+        assert!(grant_script("web", "root").is_err());
+        assert!(revoke_script("web", "root").is_err());
+        assert!(revoke_all_script("../evil").is_empty());
     }
 
     #[test]
