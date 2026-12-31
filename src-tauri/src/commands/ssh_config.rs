@@ -1,10 +1,8 @@
-use std::path::{Path, PathBuf};
-
 use sashimi_core::ssh_config::{self, SshConfigEntry};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
-use super::CommandError;
+use super::{local_path, CommandError};
 use crate::AppState;
 
 #[derive(Debug, Serialize)]
@@ -41,48 +39,8 @@ pub fn save_ssh_config_export(
     content: String,
     path: String,
 ) -> Result<String, CommandError> {
-    let target = resolve_path(&app, &path)?;
-    write_private_file(&target, &content)?;
+    let target = local_path::resolve_local_path(&app, &path)?;
+    local_path::write_private_file(&target, &content)
+        .map_err(|err| CommandError::new(format!("falha ao salvar arquivo: {err}")))?;
     Ok(target.display().to_string())
-}
-
-fn resolve_path(app: &AppHandle, path: &str) -> Result<PathBuf, CommandError> {
-    let home = app.path().home_dir()?;
-    let trimmed = path.trim();
-    if trimmed.is_empty() {
-        return Err(CommandError::new("informe um caminho para salvar"));
-    }
-
-    let expanded = if trimmed == "~" {
-        home.clone()
-    } else if let Some(rest) = trimmed.strip_prefix("~/") {
-        home.join(rest)
-    } else {
-        PathBuf::from(trimmed)
-    };
-
-    Ok(if expanded.is_absolute() {
-        expanded
-    } else {
-        home.join(expanded)
-    })
-}
-
-fn write_private_file(path: &Path, content: &str) -> std::io::Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-
-    let temp = path.with_extension("tmp-sashimi");
-    std::fs::write(&temp, content)?;
-
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let mut perms = std::fs::metadata(&temp)?.permissions();
-        perms.set_mode(0o600);
-        std::fs::set_permissions(&temp, perms)?;
-    }
-
-    std::fs::rename(&temp, path)
 }

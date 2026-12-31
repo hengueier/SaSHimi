@@ -5,6 +5,7 @@ pub mod disk;
 pub mod docker;
 pub mod inventory;
 pub mod keys;
+pub mod local_path;
 pub mod remote;
 pub mod requests;
 pub mod runner;
