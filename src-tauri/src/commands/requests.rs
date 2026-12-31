@@ -232,7 +232,10 @@ pub(crate) async fn own_temporary_receipt(app: &AppHandle, host: &Host) -> Optio
     .await
     .ok()?;
     let lockfile = requests::decode_and_verify(&output.stdout, key.as_str()).ok()?;
-    if lockfile.payload.kind != requests::RECEIPT_KIND || lockfile.payload.permission != "sudo" {
+    if lockfile.payload.kind != requests::RECEIPT_KIND
+        || lockfile.payload.permission != "sudo"
+        || lockfile.payload.user != host.username
+    {
         return None;
     }
     let granted = matches!(
@@ -281,6 +284,11 @@ pub(crate) async fn run_scan(
         };
 
         if lockfile.payload.kind != requests::REQUEST_KIND || lockfile.payload.user != home.user {
+            continue;
+        }
+        if !permissions::is_valid_permission(&lockfile.payload.permission) {
+            revoke_tampered_user(app, state, host, &home.user, content).await?;
+            report.tampered.push(home.user);
             continue;
         }
 
