@@ -1,13 +1,11 @@
-use std::{
-    path::Path,
-    time::{Duration, Instant},
-};
+use std::time::{Duration, Instant};
 
 use sashimi_core::sftp::{self, RemoteDir};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 
 use super::{
+    local_path,
     ssh::{build_auth, build_target},
     CommandError,
 };
@@ -132,15 +130,9 @@ pub async fn upload_remote_file(
     let host = state.inventory.get_host(&host_id)?;
     let auth = build_auth(&app, &host)?;
     let target = build_target(&host);
+    let local = local_path::resolve_local_path(&app, &local_path)?;
     let progress = transfer_reporter(app, transfer_id, "upload");
-    Ok(sftp::upload_file(
-        &target,
-        &auth,
-        &remote_dir,
-        Path::new(&local_path),
-        progress,
-    )
-    .await?)
+    Ok(sftp::upload_file(&target, &auth, &remote_dir, &local, progress).await?)
 }
 
 #[tauri::command]
@@ -155,15 +147,9 @@ pub async fn download_remote_file(
     let host = state.inventory.get_host(&host_id)?;
     let auth = build_auth(&app, &host)?;
     let target = build_target(&host);
+    let local = local_path::resolve_local_path(&app, &local_path)?;
     let progress = transfer_reporter(app, transfer_id, "download");
-    Ok(sftp::download_file(
-        &target,
-        &auth,
-        &remote_path,
-        Path::new(&local_path),
-        progress,
-    )
-    .await?)
+    Ok(sftp::download_file(&target, &auth, &remote_path, &local, progress).await?)
 }
 
 fn transfer_reporter(
