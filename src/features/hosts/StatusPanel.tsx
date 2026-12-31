@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { RotateCw, Settings } from "lucide-react";
+import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
 import { errorMessage, ipc } from "@/lib/ipc";
 import type { ConnectionCheck, Host } from "@/lib/types";
-import { hostsKey } from "./api";
+import { hostsKey, useHostCapabilitiesMap } from "./api";
 import styles from "./StatusPanel.module.scss";
 
 type HostStatus =
@@ -66,6 +67,7 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
   const runningRef = useRef(false);
 
   const { concurrency, refreshIntervalMs } = useStatusPanelConfig();
+  const capabilities = useHostCapabilitiesMap(hosts);
 
   const update = useCallback((id: string, status: HostStatus) => {
     setStatuses((current) => ({ ...current, [id]: status }));
@@ -104,6 +106,7 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
       runningRef.current = false;
       setRunning(false);
       void queryClient.invalidateQueries({ queryKey: hostsKey });
+      void queryClient.invalidateQueries({ queryKey: ["host-capabilities"] });
     }
   }, [hosts, checkHost, queryClient, concurrency]);
 
@@ -127,6 +130,7 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
   async function recheck(host: Host) {
     await checkHost(host);
     void queryClient.invalidateQueries({ queryKey: hostsKey });
+    void queryClient.invalidateQueries({ queryKey: ["host-capabilities"] });
   }
 
   const summary = useMemo(() => {
@@ -168,6 +172,11 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
         {hosts.length === 0 && <p className={styles.empty}>{t("status.empty")}</p>}
         {hosts.map((host) => {
           const status: HostStatus = statuses[host.id] ?? { state: "unknown" };
+          const caps = capabilities.get(host.id);
+          const canSudo = caps !== undefined && caps.sudo !== "none";
+          const canContainers = Boolean(
+            caps?.docker_cli && (caps.docker_direct || canSudo),
+          );
           return (
             <div key={host.id} className={styles.item}>
               <span className={`${styles.dot} ${styles[status.state]}`} aria-hidden="true" />
@@ -185,6 +194,18 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
                         ? t("status.state_checking")
                         : t("status.state_unknown")}
                 </span>
+                {(canSudo || canContainers) && (
+                  <div className={styles.badges}>
+                    {canSudo && (
+                      <Badge tone="accent">
+                        {caps.sudo === "nopasswd"
+                          ? t("capabilities.sudo_nopasswd")
+                          : t("capabilities.sudo_password")}
+                      </Badge>
+                    )}
+                    {canContainers && <Badge tone="accent">{t("capabilities.docker")}</Badge>}
+                  </div>
+                )}
               </div>
               <button
                 type="button"
