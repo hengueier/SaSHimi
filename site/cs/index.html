@@ -7,6 +7,7 @@
     <meta name="description" content="Desktopová konzole pro správu strojů založených na Debianu přes SSH: inventář, dávkové příkazy, sudo, plány, klíče, úryvky a SFTP." />
     <link rel="icon" type="image/svg+xml" href="../assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="../assets/style.css" />
+    <script type="application/json" id="locale-map">{"pt-br":"../","pt-pt":"../pt-PT/","en":"../en/","es-es":"../es-ES/","es-mx":"../es-MX/","es-ar":"../es-AR/","es-co":"../es-CO/","es-cl":"../es-CL/","es-419":"../es-419/","fr":"../fr/","de":"../de/","it":"../it/","nl":"../nl/","ru":"../ru/","uk":"../uk/","pl":"../pl/","cs":"","ro":"../ro/","el":"../el/","hu":"../hu/","sv":"../sv/","tr":"../tr/","ar":"../ar/","he":"../he/","fa":"../fa/","ur":"../ur/","zh-cn":"../zh-CN/","zh-tw":"../zh-TW/","ja":"../ja/","ko":"../ko/","hi":"../hi/","th":"../th/","id":"../id/","vi":"../vi/","pt":"../","zh-hans":"../zh-CN/","zh-hant":"../zh-TW/","zh":"../zh-CN/","es":"../es-ES/"}</script>
     <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/" />
     <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/" />
     <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/" />
@@ -45,18 +46,20 @@
     <link rel="canonical" href="https://hengueier.github.io/sashimi/cs/" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="./">
-        <img src="../assets/sashimi-mark.svg" alt="" />
-        SaSHimi
-      </a>
-      <nav>
-        <a href="docs/">Docs</a>
-        <a href="https://github.com/hengueier/sashimi">GitHub</a>
-        <a href="#apoie">Podpora</a>
-        <label class="lang-switcher">
+    <header class="site-header">
+      <div class="topbar">
+        <a class="brand" href="./">
+          <img src="../assets/sashimi-mark.svg" alt="" />
+          SaSHimi
+        </a>
+        <nav>
+          <a href="docs/">Docs</a>
+          <a href="https://github.com/hengueier/sashimi">GitHub</a>
+          <a href="#contato">Napsat vývojáři</a>
+          <a href="#apoie">Podpora</a>
+          <label class="lang-switcher">
           <span class="visually-hidden">Jazyk</span>
-          <select aria-label="Jazyk" onchange="location.href=this.value">
+          <select aria-label="Jazyk" onchange="try{localStorage.setItem('sashimi:site-locale',this.value)}catch(e){};location.href=this.value">
             <option value="../">Português (Brasil)</option>
             <option value="../pt-PT/">Português (Portugal)</option>
             <option value="../en/">English</option>
@@ -93,30 +96,39 @@
             <option value="../vi/">Tiếng Việt</option>
           </select>
         </label>
-      </nav>
-    </header>
+        </nav>
+      </div>
 
-    <main>
-      <section class="hero">
-        <img class="hero-logo" src="../assets/sashimi-mark.svg" alt="Logo SaSHimi" />
-        <p class="eyebrow">Tauri · Rust · React · SSH</p>
-        <h1>Spravujte své stroje<br />jako kuchař.</h1>
-        <p class="lead">
-          Inventář SSH, dávkové příkazy, správa sudo, plány, klíče, úryvky a vzdálené soubory ve vaší vlastní desktopové konzoli. Vše je lokální, nic nejde přes zprostředkující server.
-        </p>
-        <div class="cta">
-          <a class="button primary" href="#instalacao">Instalovat</a>
-          <a class="button" href="docs/">Přečtěte si dokumentaci</a>
-          <a class="button" href="https://github.com/hengueier/sashimi">Zobrazit na GitHubu</a>
-        </div>
+      <section class="hero" id="inicio">
+        <div class="hero-inner">
+          <div class="hero-heading">
+            <img class="hero-logo" src="../assets/sashimi-mark.svg" alt="Logo SaSHimi" />
+            <img class="hero-sushi" src="../assets/sushi/sushi-chef.svg" alt="" aria-hidden="true" />
+          </div>
+          <h1>Spravujte své stroje<br />jako kuchař.</h1>
+          <p class="lead">
+            Inventář SSH, dávkové příkazy, správa sudo, plány, klíče, úryvky a vzdálené soubory ve vaší vlastní desktopové konzoli. Vše je lokální, nic nejde přes zprostředkující server.
+          </p>
+          <div class="cta">
+            <a class="button primary" href="#instalacao">Instalovat</a>
+            <a class="button" href="docs/">Přečtěte si dokumentaci</a>
+            <a class="button" href="https://github.com/hengueier/sashimi">Zobrazit na GitHubu</a>
+          </div>
 
-        <pre class="terminal"><span class="prompt">$</span> sashimi --check prod-*
+          <pre class="terminal"><span class="prompt">$</span> sashimi --check prod-*
 <span class="ok">✔</span> prod-web-01     online · 42 ms
 <span class="ok">✔</span> prod-db-01      online · 87 ms
 <span class="warn">▲</span> prod-cache-01   sudo vyprší za 12m
 <span class="prompt">$</span> <span class="cursor">▌</span></pre>
+        </div>
+        <a class="scroll-cue" href="#features">
+          <span>Prozkoumat</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v11m0 0-4-4m4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </section>
+    </header>
 
+    <main>
       <section id="features">
         <h2>Každodenní život v infrastruktuře na jednom místě</h2>
         <p class="section-lead">
@@ -124,55 +136,147 @@
         </p>
         <div class="grid">
           <article class="card">
-            <span class="icon">[ssh]</span>
-            <h3>Inventář strojů</h3>
-            <p>Zaregistrujte hostitele pomocí značek, poznámek a online/offline stavu s latencí.</p>
-          </article>
+             <span class="icon">[ssh]</span>
+             <h3>Inventář strojů</h3>
+             <p>Zaregistrujte hostitele pomocí značek, poznámek a online/offline stavu s latencí.</p>
+           </article>
           <article class="card">
-            <span class="icon">[config]</span>
-            <h3>Importovat ~/.ssh/config</h3>
-            <p>Řeší bloky podle prefixu, zástupných znaků, negací a zahrnutí jako OpenSSH.</p>
-          </article>
+             <span class="icon">[config]</span>
+             <h3>Importovat ~/.ssh/config</h3>
+             <p>Řeší bloky podle prefixu, zástupných znaků, negací a zahrnutí jako OpenSSH.</p>
+           </article>
           <article class="card">
-            <span class="icon">[run]</span>
-            <h3>Dávkové příkazy</h3>
-            <p>Spustit na více strojích paralelně s živým výstupem a zrušením.</p>
-          </article>
+             <span class="icon">[run]</span>
+             <h3>Dávkové příkazy</h3>
+             <p>Spustit na více strojích paralelně s živým výstupem a zrušením.</p>
+           </article>
           <article class="card">
-            <span class="icon">[sudo]</span>
-            <h3>Sudo pod kontrolou</h3>
-            <p>Udělit/odvolat sudo a naplánovat automatické odvolání podle času.</p>
-          </article>
+             <span class="icon">[sudo]</span>
+             <h3>Sudo pod kontrolou</h3>
+             <p>Udělit/odvolat sudo a naplánovat automatické odvolání podle času.</p>
+           </article>
           <article class="card">
-            <span class="icon">[cron]</span>
-            <h3>Vzdálené schůzky</h3>
-            <p>Specifické příkazy přes systemd, které se spouštějí, i když je aplikace zavřená.</p>
-          </article>
+             <span class="icon">[cron]</span>
+             <h3>Vzdálené schůzky</h3>
+             <p>Specifické příkazy přes systemd, které se spouštějí, i když je aplikace zavřená.</p>
+           </article>
           <article class="card">
-            <span class="icon">[keys]</span>
-            <h3>SSH klíče</h3>
-            <p>Generujte, testujte, instalujte na hostitele a odstraňte klíče chráněné proti použití.</p>
-          </article>
+             <span class="icon">[keys]</span>
+             <h3>SSH klíče</h3>
+             <p>Generujte, testujte, instalujte na hostitele a odstraňte klíče chráněné proti použití.</p>
+           </article>
           <article class="card">
-            <span class="icon">[sftp]</span>
-            <h3>Vzdálené soubory</h3>
-            <p>Procházejte, upravujte, posílejte, stahujte a organizujte soubory přes SFTP, aniž byste museli opustit konzoli.</p>
-          </article>
+             <span class="icon">[sftp]</span>
+             <h3>Vzdálené soubory</h3>
+             <p>Procházejte, upravujte, posílejte, stahujte a organizujte soubory přes SFTP, aniž byste museli opustit konzoli.</p>
+           </article>
           <article class="card">
-            <span class="icon">[audit]</span>
-            <h3>Místní audit</h3>
-            <p>Historie privilegovaných operací s tajemstvími mimo banku.</p>
-          </article>
+             <span class="icon">[audit]</span>
+             <h3>Místní audit</h3>
+             <p>Historie privilegovaných operací s tajemstvími mimo banku.</p>
+           </article>
         </div>
       </section>
 
-      <section id="instalacao">
+      <section id="showcase" class="section-alt">
+        <div class="section-heading">
+          <div>
+            <h2>SaSHimi v akci</h2>
+            <p class="section-lead">Přehledné obrazovky pro každodenní infru bez desítky otevřených terminálů.</p>
+          </div>
+          <img class="section-sushi" src="../assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+        </div>
+        <div class="showcase-grid">
+          <figure class="showcase-item">
+            <div class="showcase-frame">
+              <img src="../assets/screenshots/app-inventory.svg" alt="Inventář strojů — Zaregistrujte hostitele pomocí značek, poznámek a online/offline stavu s latencí." loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Inventář strojů</strong>
+              <span>Zaregistrujte hostitele pomocí značek, poznámek a online/offline stavu s latencí.</span>
+            </figcaption>
+          </figure>
+          <figure class="showcase-item">
+            <div class="showcase-frame">
+              <img src="../assets/screenshots/app-runner.svg" alt="Dávkové příkazy — Spustit na více strojích paralelně s živým výstupem a zrušením." loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Dávkové příkazy</strong>
+              <span>Spustit na více strojích paralelně s živým výstupem a zrušením.</span>
+            </figcaption>
+          </figure>
+          <figure class="showcase-item">
+            <div class="showcase-frame">
+              <img src="../assets/screenshots/app-keys.svg" alt="SSH klíče — Generujte, testujte, instalujte na hostitele a odstraňte klíče chráněné proti použití." loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>SSH klíče</strong>
+              <span>Generujte, testujte, instalujte na hostitele a odstraňte klíče chráněné proti použití.</span>
+            </figcaption>
+          </figure>
+          <figure class="showcase-item">
+            <div class="showcase-frame">
+              <img src="../assets/screenshots/app-files.svg" alt="Vzdálené soubory — Procházejte, upravujte, posílejte, stahujte a organizujte soubory přes SFTP, aniž byste museli opustit konzoli." loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Vzdálené soubory</strong>
+              <span>Procházejte, upravujte, posílejte, stahujte a organizujte soubory přes SFTP, aniž byste museli opustit konzoli.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="tecnologia">
+        <h2>Technologie s důvodem</h2>
+        <p class="section-lead">Každá vrstva má svůj důvod: bezpečnost, lehkost a lokální kontrola.</p>
+        <div class="tech-grid">
+          <article class="tech-card">
+            <span class="tech-index">01</span>
+            <h3>Rust + russh</h3>
+            <p>Nativní SSH a SFTP v Rustu (russh) s ověřením host key a paralelními dávkami bez zaseknutí rozhraní.</p>
+          </article>
+          <article class="tech-card">
+            <span class="tech-index">02</span>
+            <h3>Tauri 2 + WebKitGTK</h3>
+            <p>Tauri 2 + WebKitGTK: lehká desktopová aplikace napojená na systémový keyring, bez zabaleného prohlížeče.</p>
+          </article>
+          <article class="tech-card">
+            <span class="tech-index">03</span>
+            <h3>React + TypeScript</h3>
+            <p>React + TypeScript + Vite + Sass Modules: typované rozhraní, 34 jazyků, konzistentní témata a RTL.</p>
+          </article>
+          <article class="tech-card">
+            <span class="tech-index">04</span>
+            <h3>SQLite + keyring</h3>
+            <p>SQLite pro inventář, snippetů a lokální audit; hesla jen v keyringu, nikdy v databázi.</p>
+          </article>
+          <article class="tech-card">
+            <span class="tech-index">05</span>
+            <h3>systemd</h3>
+            <p>Timery systemd na hostech: dočasné sudo vyprší a úlohy běží i se zavřenou aplikací.</p>
+          </article>
+        </div>
+        <div class="note tech-note">
+          <img src="../assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <p>Bez Pythonu, prostředníkového serveru i vestavěného interaktivního terminálu: skutečné SSH bez zbytečného tření.</p>
+        </div>
+      </section>
+
+      <section id="instalacao" class="section-alt">
         <h2>Instalace</h2>
         <p class="section-lead">
           Linux založený na Debianu (Debian 12+, Ubuntu 22.04/24.04). Nainstalujte z úložiště APT nebo si stáhněte artefakty z vydání.
         </p>
-        <div class="card">
+        <div class="card install-card">
           <h3>Debian/Ubuntu přes APT</h3>
+          <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">APT</span>
+            <button type="button" class="copy-button" data-copy="Kopírovat" data-copied="Zkopírováno!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Kopírovat</span>
+            </button>
+          </div>
           <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
@@ -180,19 +284,45 @@ echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://heng
   | sudo tee /etc/apt/sources.list.d/sashimi.list &gt;/dev/null
 sudo apt update
 sudo apt install sashimi</code></pre>
-          <p class="muted" style="margin-top: 12px">
+        </div>
+          <p class="muted install-note">
             Úložiště podepsané klíčem SaSHimi Archiv · otisk <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>. Aktualizujte pomocí <code>sudo apt update &amp;&amp; sudo apt upgrade</code>.
           </p>
         </div>
-        <div class="install-grid" style="margin-top: 14px">
+        <div class="install-grid">
           <div class="card">
             <h3>Direct .deb (Debian/Ubuntu)</h3>
-            <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb</code></pre>
+            <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">.deb</span>
+            <button type="button" class="copy-button" data-copy="Kopírovat" data-copied="Zkopírováno!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Kopírovat</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb</code></pre>
+        </div>
           </div>
           <div class="card">
             <h3>AppImage</h3>
-            <pre><code>chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
+            <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">AppImage</span>
+            <button type="button" class="copy-button" data-copy="Kopírovat" data-copied="Zkopírováno!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Kopírovat</span>
+            </button>
+          </div>
+          <pre><code>chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
 ./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        </div>
+          </div>
+        </div>
+        <div class="distro-callout">
+          <img src="../assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <h3>Brzy: další distribuce Linuxu</h3>
+            <p>v1 se zaměřuje na Debian a Ubuntu (APT, .deb a AppImage). Fedora, Arch, openSUSE a další jsou v plánu; AppImage už funguje tam, kde je WebKitGTK 4.1.</p>
           </div>
         </div>
         <p class="muted">
@@ -200,7 +330,43 @@ sudo apt install sashimi</code></pre>
         </p>
       </section>
 
+      <section id="contato">
+        <div class="contact-intro">
+          <img class="contact-sushi" src="../assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h2>Napsat vývojáři</h2>
+            <p class="section-lead">Chyba, nápad nebo jen ahoj? Vyplňte formulář a poštovní klient otevře připravenou zprávu.</p>
+          </div>
+        </div>
+        <form id="contact-form" class="contact-form">
+          <div class="form-row">
+            <label>
+              <span>Vaše jméno</span>
+              <input type="text" name="name" required autocomplete="name" />
+            </label>
+            <label>
+              <span>Váš e-mail</span>
+              <input type="email" name="email" required autocomplete="email" />
+            </label>
+          </div>
+          <label>
+            <span>Předmět</span>
+            <input type="text" name="subject" placeholder="SaSHimi" />
+          </label>
+          <label>
+            <span>Zpráva</span>
+            <textarea name="message" rows="5" required></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="button primary">Otevřít v e-mailu</button>
+            <a href="mailto:heflerdev@gmail.com">heflerdev@gmail.com</a>
+          </div>
+          <p class="muted">Nic se neodesílá na server: formulář sestaví mailto na heflerdev@gmail.com ve vašem poštovním klientovi.</p>
+        </form>
+      </section>
+
       <section class="support" id="apoie">
+        <img class="support-sushi" src="../assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
         <h2>Podpořte projekt</h2>
         <p>
           SaSHimi je bezplatný a otevřený zdroj. Pokud vám to ušetří čas, zvažte podporu vývoje prostřednictvím sponzorů GitHub.
@@ -222,14 +388,94 @@ sudo apt install sashimi</code></pre>
           >
             Zanechte hvězdu ⭐
           </a>
+          <a class="button" href="https://heflerdev.github.io" target="_blank" rel="noopener">
+            Web vývojáře
+          </a>
         </div>
       </section>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="https://github.com/hengueier/sashimi">GitHub</a> ·
+      <div class="footer-links">
+      <span>SaSHimi © 2026 Hengueier</span>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">PolyForm Noncommercial 1.0.0</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/hengueier/sashimi">GitHub</a>
+      <span aria-hidden="true">·</span>
       <a href="docs/">Dokumentace</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://heflerdev.github.io" target="_blank" rel="noopener">Web vývojáře</a>
+      <span aria-hidden="true">·</span>
+      <a href="docs/#contato">Napsat vývojáři</a>
+      </div>
     </footer>
+    <script>
+(function(){
+  try{if(localStorage.getItem('sashimi:site-locale'))return;}catch(e){}
+  var map=JSON.parse(document.getElementById('locale-map').textContent);
+  var raw=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']);
+  for(var i=0;i<raw.length;i++){
+    var lang=String(raw[i]).toLowerCase().replace(/_/g,'-');
+    var candidates=[lang,lang.split('-')[0]];
+    for(var j=0;j<candidates.length;j++){
+      if(Object.prototype.hasOwnProperty.call(map,candidates[j])){
+        if(map[candidates[j]])location.replace(map[candidates[j]]);
+        return;
+      }
+    }
+  }
+})();
+(function(){
+  var buttons=document.querySelectorAll('.copy-button');
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){
+      var block=button.closest('.code-block');
+      var code=block?block.querySelector('code'):null;
+      if(!code)return;
+      var text=code.textContent;
+      function done(){
+        button.classList.add('copied');
+        button.querySelector('span').textContent=button.dataset.copied;
+        setTimeout(function(){
+          button.classList.remove('copied');
+          button.querySelector('span').textContent=button.dataset.copy;
+        },1800);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done);});
+      }else{
+        fallbackCopy(text,done);
+      }
+    });
+  });
+  function fallbackCopy(text,done){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(area);
+  }
+})();
+(function(){
+  var form=document.getElementById('contact-form');
+  if(!form)return;
+  form.addEventListener('submit',function(event){
+    event.preventDefault();
+    var data=new FormData(form);
+    var name=String(data.get('name')||'').trim();
+    var email=String(data.get('email')||'').trim();
+    var subject=String(data.get('subject')||'').trim();
+    var message=String(data.get('message')||'').trim();
+    if(!name||!email||!message)return;
+    var body='Nome: '+name+'\nE-mail: '+email+'\n\n'+message;
+    window.location.href='mailto:heflerdev@gmail.com?subject='+encodeURIComponent(subject||'SaSHimi')+'&body='+encodeURIComponent(body);
+  });
+})();
+</script>
   </body>
 </html>

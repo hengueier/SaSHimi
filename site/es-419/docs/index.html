@@ -7,6 +7,7 @@
     <meta name="description" content="SaSHimi guía de uso: inventario SSH, runner, sudo, programaciones, claves, fragmentos y SFTP." />
     <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="../../assets/style.css" />
+    <script type="application/json" id="locale-map">{"pt-br":"../../docs/","pt-pt":"../../pt-PT/docs/","en":"../../en/docs/","es-es":"../../es-ES/docs/","es-mx":"../../es-MX/docs/","es-ar":"../../es-AR/docs/","es-co":"../../es-CO/docs/","es-cl":"../../es-CL/docs/","es-419":"","fr":"../../fr/docs/","de":"../../de/docs/","it":"../../it/docs/","nl":"../../nl/docs/","ru":"../../ru/docs/","uk":"../../uk/docs/","pl":"../../pl/docs/","cs":"../../cs/docs/","ro":"../../ro/docs/","el":"../../el/docs/","hu":"../../hu/docs/","sv":"../../sv/docs/","tr":"../../tr/docs/","ar":"../../ar/docs/","he":"../../he/docs/","fa":"../../fa/docs/","ur":"../../ur/docs/","zh-cn":"../../zh-CN/docs/","zh-tw":"../../zh-TW/docs/","ja":"../../ja/docs/","ko":"../../ko/docs/","hi":"../../hi/docs/","th":"../../th/docs/","id":"../../id/docs/","vi":"../../vi/docs/","pt":"../../docs/","zh-hans":"../../zh-CN/docs/","zh-hant":"../../zh-TW/docs/","zh":"../../zh-CN/docs/","es":"../../es-ES/docs/"}</script>
     <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
     <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
     <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
@@ -45,7 +46,7 @@
     <link rel="canonical" href="https://hengueier.github.io/sashimi/es-419/docs/" />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar docs-topbar">
       <a class="brand" href="../">
         <img src="../../assets/sashimi-mark.svg" alt="" />
         SaSHimi
@@ -53,10 +54,11 @@
       <nav>
         <a href="../">Comenzar</a>
         <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="../#contato">Habla con el dev</a>
         <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">Apoyo</a>
         <label class="lang-switcher">
           <span class="visually-hidden">Idioma</span>
-          <select aria-label="Idioma" onchange="location.href=this.value">
+          <select aria-label="Idioma" onchange="try{localStorage.setItem('sashimi:site-locale',this.value)}catch(e){};location.href=this.value">
             <option value="../../docs/">Português (Brasil)</option>
             <option value="../../pt-PT/docs/">Português (Portugal)</option>
             <option value="../../en/docs/">English</option>
@@ -99,6 +101,7 @@
     <main class="docs-layout">
       <nav class="docs-nav" aria-label="Secciones de documentación">
         <strong>Documentación</strong>
+        <a href="#boas-vindas">Bienvenido a bordo</a>
         <a href="#instalacao">Instalación</a>
         <a href="#primeiro-host">Primer anfitrión</a>
         <a href="#ssh-config">Importar ~/.ssh/config</a>
@@ -113,17 +116,40 @@
       </nav>
 
       <article class="prose">
-        <h1>Documentación</h1>
+        <div class="welcome-card" id="boas-vindas">
+          <img src="../../assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h1>Bienvenido a bordo</h1>
+            <p>Esta guía va al grano: en pocos minutos das de alta tu primer host y empiezas a administrar todo desde aquí.</p>
+          </div>
+        </div>
         <p>
           SaSHimi es una consola de escritorio Linux para administrar máquinas basadas en Debian a través de SSH. Esta página cubre el flujo del día a día; La contribución y las convenciones internas se encuentran en <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> del repositorio.
         </p>
+
+        <div class="quickstart">
+          <h2>Empieza en 3 pasos</h2>
+          <ol>
+            <li>Instala por APT o descarga el AppImage.</li>
+            <li>Añade una máquina o importa tu ~/.ssh/config.</li>
+            <li>Ejecuta un comando en lote y explora las pestañas del host.</li>
+          </ol>
+        </div>
 
         <h2 id="instalacao">Instalación</h2>
         <h3>Repositorio APT (recomendado)</h3>
         <p>
           Agregue la clave pública y el repositorio firmado de SaSHimi; luego instale y actualice con APT.
         </p>
-        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">APT</span>
+            <button type="button" class="copy-button" data-copy="Copiar" data-copied="¡Copiado!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Copiar</span>
+            </button>
+          </div>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
@@ -131,17 +157,35 @@ echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://heng
 sudo apt update
 sudo apt install sashimi
 sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        </div>
         <p>
           Repositorio firmado por clave SaSHimi Archivo, huella digital <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>.
         </p>
 
         <h3>Descarga directa</h3>
         <p>Descargue <code>.deb</code> o AppImage desde la página de Lanzamientos.</p>
-        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">.deb / AppImage</span>
+            <button type="button" class="copy-button" data-copy="Copiar" data-copied="¡Copiado!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Copiar</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
 
 chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
 ./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        </div>
         <p>Requisitos: Linux con WebKitGTK 4.1 (el .deb resuelve las dependencias) y <code>openssh-client</code>.</p>
+
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <strong>Próximamente: otras distribuciones Linux</strong>
+            <p>La v1 se centra en Debian y Ubuntu (APT, .deb y AppImage). Fedora, Arch, openSUSE y otras están planificadas; AppImage ya funciona donde haya WebKitGTK 4.1.</p>
+          </div>
+        </div>
 
         <h2 id="primeiro-host">Primer anfitrión</h2>
         <ol>
@@ -170,7 +214,16 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         <p>
           Seleccione una o varias máquinas, escriba el comando y ejecútelo. La salida es retransmitida en directo por presentador, con código de salida, duración y cancelación. Hasta 4 hosts se ejecutan en paralelo.
         </p>
-        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Exemplo</span>
+            <button type="button" class="copy-button" data-copy="Copiar" data-copied="¡Copiado!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Copiar</span>
+            </button>
+          </div>
+          <pre><code>uptime &amp;&amp; df -h</code></pre>
+        </div>
         <p>También puede cargar un fragmento guardado en el campo de comando.</p>
 
         <h2 id="usuarios">Usuarios y sudo</h2>
@@ -183,7 +236,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           <li>La revocación manual también elimina el temporizador pendiente.</li>
         </ul>
         <div class="note">
-          Las operaciones privilegiadas utilizan la contraseña Sudo del host, almacenada en el conjunto de claves del sistema (pestaña Descripción general → Credencial Sudo). Nunca va a argv, base de datos o registros.
+          <strong>Consejo:</strong> Las operaciones privilegiadas utilizan la contraseña Sudo del host, almacenada en el conjunto de claves del sistema (pestaña Descripción general → Credencial Sudo). Nunca va a argv, base de datos o registros.
         </div>
 
         <h2 id="agendamentos">Equipo</h2>
@@ -191,7 +244,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           En la pestaña <strong>Programaciones</strong>, programa un comando específico para que se ejecute en la máquina. El trabajo lo ejecuta systemd como usuario administrador del host, con persistencia (si la máquina estaba apagada, se ejecuta cuando se enciende). Puede ver registros, ejecutar ahora y cancelar.
         </p>
         <div class="note">
-          Los comandos programados que requieren privilegios solo funcionan con <code>sudo -n</code> (NOPASSWD), porque no hay interacción para ingresar una contraseña.
+          <strong>Consejo:</strong> Los comandos programados que requieren privilegios solo funcionan con <code>sudo -n</code> (NOPASSWD), porque no hay interacción para ingresar una contraseña.
         </div>
 
         <h2 id="chaves">Claves SSH</h2>
@@ -217,20 +270,32 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         </p>
 
         <h2 id="seguranca">Seguridad</h2>
-        <ul>
-          <li>Las contraseñas (SSH y sudo) están en el conjunto de claves del sistema, nunca en SQLite.</li>
-          <li>Se verifican las claves del host (TOFU) y una falta de coincidencia bloquea la conexión.</li>
-          <li>La contraseña de Sudo se envía a través de stdin y se restablece desde la memoria después de su uso.</li>
-          <li>Las operaciones privilegiadas se registran en la auditoría local (Configuración → Auditoría).</li>
-          <li>El banco local está en <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
-        </ul>
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <ul>
+            <li>Las contraseñas (SSH y sudo) están en el conjunto de claves del sistema, nunca en SQLite.</li>
+            <li>Se verifican las claves del host (TOFU) y una falta de coincidencia bloquea la conexión.</li>
+            <li>La contraseña de Sudo se envía a través de stdin y se restablece desde la memoria después de su uso.</li>
+            <li>Las operaciones privilegiadas se registran en la auditoría local (Configuración → Auditoría).</li>
+            <li>El banco local está en <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
+          </ul>
+        </div>
 
         <h2 id="fonte">compilar desde la fuente</h2>
-        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Fonte</span>
+            <button type="button" class="copy-button" data-copy="Copiar" data-copied="¡Copiado!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Copiar</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
   libayatana-appindicator3-dev librsvg2-dev openssh-client
 npm install
 npm run tauri dev
 npm run tauri build</code></pre>
+        </div>
         <p>
           Código en <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>. Las contribuciones son bienvenidas: lea <code>AGENTS.md</code> y <code>docs/</code> primero.
         </p>
@@ -238,9 +303,70 @@ npm run tauri build</code></pre>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="../">Comenzar</a> ·
-      <a href="https://github.com/sponsors/hengueier">Apoyo</a>
+      <div class="footer-links">
+        <span>SaSHimi © 2026 Hengueier</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">PolyForm Noncommercial 1.0.0</a>
+        <span aria-hidden="true">·</span>
+        <a href="../">Comenzar</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://heflerdev.github.io" target="_blank" rel="noopener">Web del dev</a>
+        <span aria-hidden="true">·</span>
+        <a href="../#contato">Habla con el dev</a>
+      </div>
     </footer>
+    <script>
+(function(){
+  try{if(localStorage.getItem('sashimi:site-locale'))return;}catch(e){}
+  var map=JSON.parse(document.getElementById('locale-map').textContent);
+  var raw=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']);
+  for(var i=0;i<raw.length;i++){
+    var lang=String(raw[i]).toLowerCase().replace(/_/g,'-');
+    var candidates=[lang,lang.split('-')[0]];
+    for(var j=0;j<candidates.length;j++){
+      if(Object.prototype.hasOwnProperty.call(map,candidates[j])){
+        if(map[candidates[j]])location.replace(map[candidates[j]]);
+        return;
+      }
+    }
+  }
+})();
+(function(){
+  var buttons=document.querySelectorAll('.copy-button');
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){
+      var block=button.closest('.code-block');
+      var code=block?block.querySelector('code'):null;
+      if(!code)return;
+      var text=code.textContent;
+      function done(){
+        button.classList.add('copied');
+        button.querySelector('span').textContent=button.dataset.copied;
+        setTimeout(function(){
+          button.classList.remove('copied');
+          button.querySelector('span').textContent=button.dataset.copy;
+        },1800);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done);});
+      }else{
+        fallbackCopy(text,done);
+      }
+    });
+  });
+  function fallbackCopy(text,done){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(area);
+  }
+})();
+
+</script>
   </body>
 </html>

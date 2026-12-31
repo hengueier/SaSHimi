@@ -7,6 +7,7 @@
     <meta name="description" content="SaSHimi használati útmutató: SSH-leltár, futó, sudo, ütemezések, kulcsok, kódrészletek és SFTP." />
     <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="../../assets/style.css" />
+    <script type="application/json" id="locale-map">{"pt-br":"../../docs/","pt-pt":"../../pt-PT/docs/","en":"../../en/docs/","es-es":"../../es-ES/docs/","es-mx":"../../es-MX/docs/","es-ar":"../../es-AR/docs/","es-co":"../../es-CO/docs/","es-cl":"../../es-CL/docs/","es-419":"../../es-419/docs/","fr":"../../fr/docs/","de":"../../de/docs/","it":"../../it/docs/","nl":"../../nl/docs/","ru":"../../ru/docs/","uk":"../../uk/docs/","pl":"../../pl/docs/","cs":"../../cs/docs/","ro":"../../ro/docs/","el":"../../el/docs/","hu":"","sv":"../../sv/docs/","tr":"../../tr/docs/","ar":"../../ar/docs/","he":"../../he/docs/","fa":"../../fa/docs/","ur":"../../ur/docs/","zh-cn":"../../zh-CN/docs/","zh-tw":"../../zh-TW/docs/","ja":"../../ja/docs/","ko":"../../ko/docs/","hi":"../../hi/docs/","th":"../../th/docs/","id":"../../id/docs/","vi":"../../vi/docs/","pt":"../../docs/","zh-hans":"../../zh-CN/docs/","zh-hant":"../../zh-TW/docs/","zh":"../../zh-CN/docs/","es":"../../es-ES/docs/"}</script>
     <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
     <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
     <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
@@ -45,7 +46,7 @@
     <link rel="canonical" href="https://hengueier.github.io/sashimi/hu/docs/" />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar docs-topbar">
       <a class="brand" href="../">
         <img src="../../assets/sashimi-mark.svg" alt="" />
         SaSHimi
@@ -53,10 +54,11 @@
       <nav>
         <a href="../">Indul</a>
         <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="../#contato">Írj a fejlesztőnek</a>
         <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">Támogatás</a>
         <label class="lang-switcher">
           <span class="visually-hidden">Nyelv</span>
-          <select aria-label="Nyelv" onchange="location.href=this.value">
+          <select aria-label="Nyelv" onchange="try{localStorage.setItem('sashimi:site-locale',this.value)}catch(e){};location.href=this.value">
             <option value="../../docs/">Português (Brasil)</option>
             <option value="../../pt-PT/docs/">Português (Portugal)</option>
             <option value="../../en/docs/">English</option>
@@ -99,6 +101,7 @@
     <main class="docs-layout">
       <nav class="docs-nav" aria-label="Dokumentációs szakaszok">
         <strong>Dokumentáció</strong>
+        <a href="#boas-vindas">Üdv a fedélzeten</a>
         <a href="#instalacao">Telepítés</a>
         <a href="#primeiro-host">Első házigazda</a>
         <a href="#ssh-config">Import ~/.ssh/config</a>
@@ -113,17 +116,40 @@
       </nav>
 
       <article class="prose">
-        <h1>Dokumentáció</h1>
+        <div class="welcome-card" id="boas-vindas">
+          <img src="../../assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h1>Üdv a fedélzeten</h1>
+            <p>Ez az útmutató tömör: néhány perc alatt felveszed az első hostot, és innen kezeled az egészet.</p>
+          </div>
+        </div>
         <p>
           A SaSHimi egy Linux asztali konzol Debian-alapú gépek SSH-n keresztüli adminisztrálására. Ez az oldal a napi áramlást fedi le; A hozzájárulás és a belső konvenciók a tárhely <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> mappájában találhatók.
         </p>
+
+        <div class="quickstart">
+          <h2>Indulás 3 lépésben</h2>
+          <ol>
+            <li>Telepíts APT-vel vagy töltsd le az AppImage-et.</li>
+            <li>Adj hozzá egy gépet vagy importáld a ~/.ssh/config fájlt.</li>
+            <li>Futtass kötegelt parancsot és fedezd fel a host füleit.</li>
+          </ol>
+        </div>
 
         <h2 id="instalacao">Telepítés</h2>
         <h3>APT adattár (ajánlott)</h3>
         <p>
           Adja hozzá a SaSHimi nyilvános kulcsát és aláírt tárolóját; majd telepítse és frissítse magával az APT-vel.
         </p>
-        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">APT</span>
+            <button type="button" class="copy-button" data-copy="Másolás" data-copied="Másolva!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Másolás</span>
+            </button>
+          </div>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
@@ -131,17 +157,35 @@ echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://heng
 sudo apt update
 sudo apt install sashimi
 sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        </div>
         <p>
           A tároló aláírt kulccsal SaSHimi Archívum, ujjlenyomat <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>.
         </p>
 
         <h3>Közvetlen letöltés</h3>
         <p>Töltse le a <code>.deb</code> vagy az AppImage alkalmazást a Releases oldalról.</p>
-        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">.deb / AppImage</span>
+            <button type="button" class="copy-button" data-copy="Másolás" data-copied="Másolva!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Másolás</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
 
 chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
 ./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        </div>
         <p>Követelmények: Linux WebKitGTK 4.1-el (a .deb feloldja a függőségeket) és <code>openssh-client</code>.</p>
+
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <strong>Hamarosan: más Linux disztribúciók</strong>
+            <p>A v1 a Debianra és Ubuntura összpontosít (APT, .deb, AppImage). A Fedora, Arch, openSUSE és mások tervben vannak; az AppImage már működik, ahol van WebKitGTK 4.1.</p>
+          </div>
+        </div>
 
         <h2 id="primeiro-host">Első házigazda</h2>
         <ol>
@@ -170,7 +214,16 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         <p>
           Válasszon ki egy vagy több gépet, írja be a parancsot és hajtsa végre. A kimenetet a gazdagép élőben közvetíti, kilépési kóddal, időtartammal és törléssel. Legfeljebb 4 gazdagép fut párhuzamosan.
         </p>
-        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Exemplo</span>
+            <button type="button" class="copy-button" data-copy="Másolás" data-copied="Másolva!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Másolás</span>
+            </button>
+          </div>
+          <pre><code>uptime &amp;&amp; df -h</code></pre>
+        </div>
         <p>Mentett töredéket is betölthet a parancsmezőbe.</p>
 
         <h2 id="usuarios">Felhasználók és sudo</h2>
@@ -183,7 +236,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           <li>A kézi visszavonás a függőben lévő időzítőt is eltávolítja.</li>
         </ul>
         <div class="note">
-          A privilegizált műveletek a gazdagép sudo jelszavát használják, amelyet a rendszer kulcstartójában tárolnak (Áttekintés lap → Sudo hitelesítési adatok). Soha nem megy argv-be, adatbázisba vagy naplókba.
+          <strong>Tipp:</strong> A privilegizált műveletek a gazdagép sudo jelszavát használják, amelyet a rendszer kulcstartójában tárolnak (Áttekintés lap → Sudo hitelesítési adatok). Soha nem megy argv-be, adatbázisba vagy naplókba.
         </div>
 
         <h2 id="agendamentos">Találkozók</h2>
@@ -191,7 +244,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           Az <strong>Ütemezések</strong> lapon ütemezheti egy adott parancs futtatását a gépen. A jobot a systemd a gazdagép adminisztrátoraként futtatja, kitartóan (ha a gép ki volt kapcsolva, bekapcsoláskor fut). Megtekintheti a naplókat, futtathatja most és törölheti.
         </p>
         <div class="note">
-          A jogosultságot igénylő ütemezett parancsok csak a <code>sudo -n</code> (NOPASSWD) esetén működnek, mivel nincs szükség jelszó megadására.
+          <strong>Tipp:</strong> A jogosultságot igénylő ütemezett parancsok csak a <code>sudo -n</code> (NOPASSWD) esetén működnek, mivel nincs szükség jelszó megadására.
         </div>
 
         <h2 id="chaves">SSH kulcsok</h2>
@@ -217,20 +270,32 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         </p>
 
         <h2 id="seguranca">Biztonság</h2>
-        <ul>
-          <li>A jelszavak (SSH és sudo) a rendszer kulcstartójában vannak, az SQLite-ban soha.</li>
-          <li>A gazdagép kulcsok ellenőrzése megtörténik (TOFU), és az eltérés blokkolja a kapcsolatot.</li>
-          <li>A Sudo jelszó stdin-n keresztül kerül elküldésre, és használat után visszaáll a memóriából.</li>
-          <li>A kiemelt műveleteket a helyi ellenőrzés rögzíti (Beállítások → Audit).</li>
-          <li>A helyi bank a következő címen található: <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
-        </ul>
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <ul>
+            <li>A jelszavak (SSH és sudo) a rendszer kulcstartójában vannak, az SQLite-ban soha.</li>
+            <li>A gazdagép kulcsok ellenőrzése megtörténik (TOFU), és az eltérés blokkolja a kapcsolatot.</li>
+            <li>A Sudo jelszó stdin-n keresztül kerül elküldésre, és használat után visszaáll a memóriából.</li>
+            <li>A kiemelt műveleteket a helyi ellenőrzés rögzíti (Beállítások → Audit).</li>
+            <li>A helyi bank a következő címen található: <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
+          </ul>
+        </div>
 
         <h2 id="fonte">Forrásból fordítsd le</h2>
-        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Fonte</span>
+            <button type="button" class="copy-button" data-copy="Másolás" data-copied="Másolva!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Másolás</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
   libayatana-appindicator3-dev librsvg2-dev openssh-client
 npm install
 npm run tauri dev
 npm run tauri build</code></pre>
+        </div>
         <p>
           Kód: <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>. Hozzájárulásokat szívesen fogadunk: először olvassa el a <code>AGENTS.md</code> és <code>docs/</code> elemet.
         </p>
@@ -238,9 +303,70 @@ npm run tauri build</code></pre>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="../">Indul</a> ·
-      <a href="https://github.com/sponsors/hengueier">Támogatás</a>
+      <div class="footer-links">
+        <span>SaSHimi © 2026 Hengueier</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">PolyForm Noncommercial 1.0.0</a>
+        <span aria-hidden="true">·</span>
+        <a href="../">Indul</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://heflerdev.github.io" target="_blank" rel="noopener">Fejlesztő oldala</a>
+        <span aria-hidden="true">·</span>
+        <a href="../#contato">Írj a fejlesztőnek</a>
+      </div>
     </footer>
+    <script>
+(function(){
+  try{if(localStorage.getItem('sashimi:site-locale'))return;}catch(e){}
+  var map=JSON.parse(document.getElementById('locale-map').textContent);
+  var raw=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']);
+  for(var i=0;i<raw.length;i++){
+    var lang=String(raw[i]).toLowerCase().replace(/_/g,'-');
+    var candidates=[lang,lang.split('-')[0]];
+    for(var j=0;j<candidates.length;j++){
+      if(Object.prototype.hasOwnProperty.call(map,candidates[j])){
+        if(map[candidates[j]])location.replace(map[candidates[j]]);
+        return;
+      }
+    }
+  }
+})();
+(function(){
+  var buttons=document.querySelectorAll('.copy-button');
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){
+      var block=button.closest('.code-block');
+      var code=block?block.querySelector('code'):null;
+      if(!code)return;
+      var text=code.textContent;
+      function done(){
+        button.classList.add('copied');
+        button.querySelector('span').textContent=button.dataset.copied;
+        setTimeout(function(){
+          button.classList.remove('copied');
+          button.querySelector('span').textContent=button.dataset.copy;
+        },1800);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done);});
+      }else{
+        fallbackCopy(text,done);
+      }
+    });
+  });
+  function fallbackCopy(text,done){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(area);
+  }
+})();
+
+</script>
   </body>
 </html>

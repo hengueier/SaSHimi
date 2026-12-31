@@ -7,6 +7,7 @@
     <meta name="description" content="SaSHimi 使用指南：SSH 库存、运行程序、sudo、时间表、密钥、片段和 SFTP。" />
     <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="../../assets/style.css" />
+    <script type="application/json" id="locale-map">{"pt-br":"../../docs/","pt-pt":"../../pt-PT/docs/","en":"../../en/docs/","es-es":"../../es-ES/docs/","es-mx":"../../es-MX/docs/","es-ar":"../../es-AR/docs/","es-co":"../../es-CO/docs/","es-cl":"../../es-CL/docs/","es-419":"../../es-419/docs/","fr":"../../fr/docs/","de":"../../de/docs/","it":"../../it/docs/","nl":"../../nl/docs/","ru":"../../ru/docs/","uk":"../../uk/docs/","pl":"../../pl/docs/","cs":"../../cs/docs/","ro":"../../ro/docs/","el":"../../el/docs/","hu":"../../hu/docs/","sv":"../../sv/docs/","tr":"../../tr/docs/","ar":"../../ar/docs/","he":"../../he/docs/","fa":"../../fa/docs/","ur":"../../ur/docs/","zh-cn":"","zh-tw":"../../zh-TW/docs/","ja":"../../ja/docs/","ko":"../../ko/docs/","hi":"../../hi/docs/","th":"../../th/docs/","id":"../../id/docs/","vi":"../../vi/docs/","pt":"../../docs/","zh-hans":"","zh-hant":"../../zh-TW/docs/","zh":"","es":"../../es-ES/docs/"}</script>
     <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
     <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
     <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
@@ -45,7 +46,7 @@
     <link rel="canonical" href="https://hengueier.github.io/sashimi/zh-CN/docs/" />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar docs-topbar">
       <a class="brand" href="../">
         <img src="../../assets/sashimi-mark.svg" alt="" />
         SaSHimi
@@ -53,10 +54,11 @@
       <nav>
         <a href="../">开始</a>
         <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="../#contato">联系开发者</a>
         <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">支持</a>
         <label class="lang-switcher">
           <span class="visually-hidden">语言</span>
-          <select aria-label="语言" onchange="location.href=this.value">
+          <select aria-label="语言" onchange="try{localStorage.setItem('sashimi:site-locale',this.value)}catch(e){};location.href=this.value">
             <option value="../../docs/">Português (Brasil)</option>
             <option value="../../pt-PT/docs/">Português (Portugal)</option>
             <option value="../../en/docs/">English</option>
@@ -99,6 +101,7 @@
     <main class="docs-layout">
       <nav class="docs-nav" aria-label="文档部分">
         <strong>文档</strong>
+        <a href="#boas-vindas">欢迎上船</a>
         <a href="#instalacao">安装</a>
         <a href="#primeiro-host">第一主持人</a>
         <a href="#ssh-config">导入 ~/.ssh/config</a>
@@ -113,17 +116,40 @@
       </nav>
 
       <article class="prose">
-        <h1>文档</h1>
+        <div class="welcome-card" id="boas-vindas">
+          <img src="../../assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h1>欢迎上船</h1>
+            <p>这份指南直奔主题：几分钟内添加第一台主机，从这里开始管理一切。</p>
+          </div>
+        </div>
         <p>
           SaSHimi 是一个 Linux 桌面控制台，用于通过 SSH 管理基于 Debian 的计算机。此页面涵盖日常流程；贡献和内部约定位于存储库的 <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> 中。
         </p>
+
+        <div class="quickstart">
+          <h2>3 步开始</h2>
+          <ol>
+            <li>通过 APT 安装或下载 AppImage。</li>
+            <li>添加一台机器或导入 ~/.ssh/config。</li>
+            <li>执行一条批量命令，浏览主机各个标签页。</li>
+          </ol>
+        </div>
 
         <h2 id="instalacao">安装</h2>
         <h3>APT 存储库（推荐）</h3>
         <p>
           添加SaSHimi的公钥和签名存储库；然后使用 APT 本身进行安装和更新。
         </p>
-        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">APT</span>
+            <button type="button" class="copy-button" data-copy="复制" data-copied="已复制!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">复制</span>
+            </button>
+          </div>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
@@ -131,17 +157,35 @@ echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://heng
 sudo apt update
 sudo apt install sashimi
 sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        </div>
         <p>
           存储库由密钥 SaSHimi 签名，存档，指纹 <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>。
         </p>
 
         <h3>直接下载</h3>
         <p>从发布页面下载 <code>.deb</code> 或 AppImage。</p>
-        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">.deb / AppImage</span>
+            <button type="button" class="copy-button" data-copy="复制" data-copied="已复制!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">复制</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
 
 chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
 ./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        </div>
         <p>要求：带有 WebKitGTK 4.1 的 Linux（.deb 解决了依赖关系）和 <code>openssh-client</code>。</p>
+
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <strong>即将支持：更多 Linux 发行版</strong>
+            <p>v1 专注 Debian 与 Ubuntu（APT、.deb、AppImage）。Fedora、Arch、openSUSE 等已在计划中；有 WebKitGTK 4.1 的环境即可运行 AppImage。</p>
+          </div>
+        </div>
 
         <h2 id="primeiro-host">第一主持人</h2>
         <ol>
@@ -170,7 +214,16 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         <p>
           选择一台或多台机器，编写命令并执行。输出由主持人现场直播，包括退出代码、持续时间和取消。最多 4 个主机并行运行。
         </p>
-        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Exemplo</span>
+            <button type="button" class="copy-button" data-copy="复制" data-copied="已复制!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">复制</span>
+            </button>
+          </div>
+          <pre><code>uptime &amp;&amp; df -h</code></pre>
+        </div>
         <p>您还可以将保存的片段加载到命令字段中。</p>
 
         <h2 id="usuarios">用户和 sudo</h2>
@@ -183,7 +236,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           <li>手动撤销也会删除挂起的计时器。</li>
         </ul>
         <div class="note">
-          特权操作使用主机的 sudo 密码，该密码存储在系统密钥环中（“概述”选项卡→“Sudo 凭据”）。它永远不会进入 argv、数据库或日志。
+          <strong>提示:</strong> 特权操作使用主机的 sudo 密码，该密码存储在系统密钥环中（“概述”选项卡→“Sudo 凭据”）。它永远不会进入 argv、数据库或日志。
         </div>
 
         <h2 id="agendamentos">预约</h2>
@@ -191,7 +244,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           在<strong>计划</strong>选项卡中，您可以计划在计算机上运行的特定命令。该作业由 systemd 作为主机的管理员用户运行，具有持久性（如果机器已关闭，则在打开时运行）。您可以查看日志、立即运行和取消。
         </p>
         <div class="note">
-          需要特权的计划命令仅适用于 <code>sudo -n</code> (NOPASSWD)，因为没有输入密码的交互。
+          <strong>提示:</strong> 需要特权的计划命令仅适用于 <code>sudo -n</code> (NOPASSWD)，因为没有输入密码的交互。
         </div>
 
         <h2 id="chaves">SSH 密钥</h2>
@@ -217,20 +270,32 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         </p>
 
         <h2 id="seguranca">安全</h2>
-        <ul>
-          <li>密码（SSH 和 sudo）位于系统密钥环中，而不是 SQLite 中。</li>
-          <li>检查主机密钥 (TOFU)，不匹配会阻止连接。</li>
-          <li>Sudo 密码通过 stdin 发送，并在使用后从内存中重置。</li>
-          <li>特权操作记录在本地审计中（设置→审计）。</li>
-          <li>当地银行地址为<code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>。</li>
-        </ul>
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <ul>
+            <li>密码（SSH 和 sudo）位于系统密钥环中，而不是 SQLite 中。</li>
+            <li>检查主机密钥 (TOFU)，不匹配会阻止连接。</li>
+            <li>Sudo 密码通过 stdin 发送，并在使用后从内存中重置。</li>
+            <li>特权操作记录在本地审计中（设置→审计）。</li>
+            <li>当地银行地址为<code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>。</li>
+          </ul>
+        </div>
 
         <h2 id="fonte">从源代码编译</h2>
-        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Fonte</span>
+            <button type="button" class="copy-button" data-copy="复制" data-copied="已复制!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">复制</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
   libayatana-appindicator3-dev librsvg2-dev openssh-client
 npm install
 npm run tauri dev
 npm run tauri build</code></pre>
+        </div>
         <p>
           代码位于 <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>。欢迎贡献：首先阅读 <code>AGENTS.md</code> 和 <code>docs/</code>。
         </p>
@@ -238,9 +303,70 @@ npm run tauri build</code></pre>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="../">开始</a> ·
-      <a href="https://github.com/sponsors/hengueier">支持</a>
+      <div class="footer-links">
+        <span>SaSHimi © 2026 Hengueier</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">PolyForm Noncommercial 1.0.0</a>
+        <span aria-hidden="true">·</span>
+        <a href="../">开始</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://heflerdev.github.io" target="_blank" rel="noopener">开发者网站</a>
+        <span aria-hidden="true">·</span>
+        <a href="../#contato">联系开发者</a>
+      </div>
     </footer>
+    <script>
+(function(){
+  try{if(localStorage.getItem('sashimi:site-locale'))return;}catch(e){}
+  var map=JSON.parse(document.getElementById('locale-map').textContent);
+  var raw=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']);
+  for(var i=0;i<raw.length;i++){
+    var lang=String(raw[i]).toLowerCase().replace(/_/g,'-');
+    var candidates=[lang,lang.split('-')[0]];
+    for(var j=0;j<candidates.length;j++){
+      if(Object.prototype.hasOwnProperty.call(map,candidates[j])){
+        if(map[candidates[j]])location.replace(map[candidates[j]]);
+        return;
+      }
+    }
+  }
+})();
+(function(){
+  var buttons=document.querySelectorAll('.copy-button');
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){
+      var block=button.closest('.code-block');
+      var code=block?block.querySelector('code'):null;
+      if(!code)return;
+      var text=code.textContent;
+      function done(){
+        button.classList.add('copied');
+        button.querySelector('span').textContent=button.dataset.copied;
+        setTimeout(function(){
+          button.classList.remove('copied');
+          button.querySelector('span').textContent=button.dataset.copy;
+        },1800);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done);});
+      }else{
+        fallbackCopy(text,done);
+      }
+    });
+  });
+  function fallbackCopy(text,done){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(area);
+  }
+})();
+
+</script>
   </body>
 </html>

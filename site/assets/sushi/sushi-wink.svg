@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Sushi piscando">
+  <circle cx="80" cy="80" r="70" fill="#86c56f" opacity="0.10"/>
+  <ellipse cx="80" cy="130" rx="46" ry="8" fill="#0f1315" opacity="0.25"/>
+  <rect x="34" y="40" width="92" height="86" rx="24" fill="#0f1315"/>
+  <rect x="42" y="48" width="76" height="70" rx="18" fill="#ece6d8"/>
+  <circle cx="80" cy="83" r="29" fill="#ef7566"/>
+  <circle cx="80" cy="83" r="21" fill="#f78d80" opacity="0.55"/>
+  <circle cx="67" cy="79" r="3.8" fill="#0f1315"/>
+  <path d="M87 79 Q94 73 101 79" fill="none" stroke="#0f1315" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M70 91 Q80 100 91 90" fill="none" stroke="#0f1315" stroke-width="3.8" stroke-linecap="round"/>
+  <circle cx="62" cy="88" r="4" fill="#f78d80" opacity="0.8"/>
+  <circle cx="103" cy="88" r="4" fill="#f78d80" opacity="0.8"/>
+  <path d="M138 38 L141 45 L148 48 L141 51 L138 58 L135 51 L128 48 L135 45 Z" fill="#d9a441"/>
+  <circle cx="24" cy="60" r="4" fill="#ef7566"/>
+  <circle cx="30" cy="36" r="3" fill="#86c56f"/>
+</svg>

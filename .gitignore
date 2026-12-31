@@ -11,6 +11,7 @@ src-tauri/gen/schemas/
 # local plans and notes (never versioned)
 .opencode/
 docs/local/
+OTP/
 
 # generated APT repository metadata and packages
 site/apt/dists/

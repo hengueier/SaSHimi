@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Sushi comemorando">
+  <circle cx="80" cy="84" r="70" fill="#d9a441" opacity="0.10"/>
+  <ellipse cx="80" cy="134" rx="50" ry="8" fill="#0f1315" opacity="0.25"/>
+  <path d="M80 14 L98 50 L62 50 Z" fill="#86c56f"/>
+  <circle cx="80" cy="14" r="6" fill="#ef7566"/>
+  <path d="M62 50 L98 50" stroke="#ece6d8" stroke-width="4" stroke-linecap="round"/>
+  <rect x="34" y="94" width="92" height="36" rx="18" fill="#ece6d8"/>
+  <path d="M34 94 C34 56 54 44 80 44 C106 44 126 56 126 94 Z" fill="#ef7566"/>
+  <path d="M46 84 C46 64 60 54 80 54 C100 54 114 64 114 84" fill="none" stroke="#f7a79b" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="66" cy="80" r="4" fill="#0f1315"/>
+  <circle cx="94" cy="80" r="4" fill="#0f1315"/>
+  <path d="M68 90 Q80 104 92 90 Z" fill="#0f1315"/>
+  <path d="M73 94 Q80 100 87 94" fill="none" stroke="#f78d80" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="52" cy="87" r="5" fill="#f78d80" opacity="0.7"/>
+  <circle cx="108" cy="87" r="5" fill="#f78d80" opacity="0.7"/>
+  <rect x="24" y="58" width="7" height="14" rx="3" fill="#86c56f" transform="rotate(-25 27 65)"/>
+  <rect x="130" y="52" width="7" height="14" rx="3" fill="#ef7566" transform="rotate(30 133 59)"/>
+  <circle cx="137" cy="96" r="4" fill="#d9a441"/>
+  <circle cx="20" cy="100" r="3.5" fill="#86c56f"/>
+</svg>
