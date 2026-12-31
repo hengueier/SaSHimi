@@ -1,5 +1,7 @@
 use serde::Serialize;
 
+#[cfg(target_os = "linux")]
+use super::capabilities;
 use super::CommandError;
 #[cfg(target_os = "linux")]
 use crate::AppState;
@@ -104,6 +106,7 @@ pub async fn terminal_spawn(
         "ssh" => {
             let host_id = host_id.ok_or_else(|| CommandError::new("missing hostId"))?;
             let host = state.inventory.get_host(&host_id)?;
+            capabilities::require_sudo(&app, state.inner(), &host).await?;
             let args = ssh_args(&app, &host);
             let mut cmd = pty_process::Command::new("ssh");
             cmd = cmd.args(&args).env("TERM", "xterm-256color");
