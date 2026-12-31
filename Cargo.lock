@@ -3801,12 +3801,16 @@ dependencies = [
 name = "sashimi-core"
 version = "0.1.4"
 dependencies = [
+ "base64 0.23.1",
  "glob",
+ "hex",
+ "hmac",
  "rusqlite",
  "russh",
  "russh-sftp",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror 2.0.27",
  "tokio",
  "uuid",
