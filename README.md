@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://hengueier.github.io/sashimi/">Site</a> ·
-  <a href="https://hengueier.github.io/sashimi/docs/">Documentação</a> ·
+  <a href="https://hengueier.github.io/SaSHimi/">Site</a> ·
+  <a href="https://hengueier.github.io/SaSHimi/docs/">Documentação</a> ·
   <a href="#instalação">Instalação</a> ·
   <a href="#apoie-o-projeto">Apoie</a>
 </p>
@@ -76,9 +76,9 @@ React + TypeScript + Vite + Sass Modules no frontend.
 
 ```bash
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+curl -fsSL https://hengueier.github.io/SaSHimi/apt/sashimi-archive-keyring.gpg \
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/SaSHimi/apt stable main" \
   | sudo tee /etc/apt/sources.list.d/sashimi.list >/dev/null
 sudo apt update
 sudo apt install sashimi
