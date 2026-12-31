@@ -7,6 +7,7 @@
     <meta name="description" content="SaSHimi panduan penggunaan: inventaris SSH, runner, sudo, jadwal, kunci, cuplikan, dan SFTP." />
     <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="../../assets/style.css" />
+    <script type="application/json" id="locale-map">{"pt-br":"../../docs/","pt-pt":"../../pt-PT/docs/","en":"../../en/docs/","es-es":"../../es-ES/docs/","es-mx":"../../es-MX/docs/","es-ar":"../../es-AR/docs/","es-co":"../../es-CO/docs/","es-cl":"../../es-CL/docs/","es-419":"../../es-419/docs/","fr":"../../fr/docs/","de":"../../de/docs/","it":"../../it/docs/","nl":"../../nl/docs/","ru":"../../ru/docs/","uk":"../../uk/docs/","pl":"../../pl/docs/","cs":"../../cs/docs/","ro":"../../ro/docs/","el":"../../el/docs/","hu":"../../hu/docs/","sv":"../../sv/docs/","tr":"../../tr/docs/","ar":"../../ar/docs/","he":"../../he/docs/","fa":"../../fa/docs/","ur":"../../ur/docs/","zh-cn":"../../zh-CN/docs/","zh-tw":"../../zh-TW/docs/","ja":"../../ja/docs/","ko":"../../ko/docs/","hi":"../../hi/docs/","th":"../../th/docs/","id":"","vi":"../../vi/docs/","pt":"../../docs/","zh-hans":"../../zh-CN/docs/","zh-hant":"../../zh-TW/docs/","zh":"../../zh-CN/docs/","es":"../../es-ES/docs/"}</script>
     <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
     <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
     <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
@@ -45,7 +46,7 @@
     <link rel="canonical" href="https://hengueier.github.io/sashimi/id/docs/" />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar docs-topbar">
       <a class="brand" href="../">
         <img src="../../assets/sashimi-mark.svg" alt="" />
         SaSHimi
@@ -53,10 +54,11 @@
       <nav>
         <a href="../">Awal</a>
         <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="../#contato">Hubungi dev</a>
         <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">Mendukung</a>
         <label class="lang-switcher">
           <span class="visually-hidden">Bahasa</span>
-          <select aria-label="Bahasa" onchange="location.href=this.value">
+          <select aria-label="Bahasa" onchange="try{localStorage.setItem('sashimi:site-locale',this.value)}catch(e){};location.href=this.value">
             <option value="../../docs/">Português (Brasil)</option>
             <option value="../../pt-PT/docs/">Português (Portugal)</option>
             <option value="../../en/docs/">English</option>
@@ -99,6 +101,7 @@
     <main class="docs-layout">
       <nav class="docs-nav" aria-label="Bagian dokumentasi">
         <strong>Dokumentasi</strong>
+        <a href="#boas-vindas">Selamat datang</a>
         <a href="#instalacao">Instalasi</a>
         <a href="#primeiro-host">Tuan rumah pertama</a>
         <a href="#ssh-config">Impor ~/.ssh/config</a>
@@ -113,17 +116,40 @@
       </nav>
 
       <article class="prose">
-        <h1>Dokumentasi</h1>
+        <div class="welcome-card" id="boas-vindas">
+          <img src="../../assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h1>Selamat datang</h1>
+            <p>Panduan ini langsung ke inti: dalam beberapa menit Anda menambahkan host pertama dan mengelola semuanya dari sini.</p>
+          </div>
+        </div>
         <p>
           SaSHimi adalah konsol desktop Linux untuk mengelola mesin berbasis Debian melalui SSH. Halaman ini mencakup arus sehari-hari; kontribusi dan konvensi internal ada di <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> repositori.
         </p>
+
+        <div class="quickstart">
+          <h2>Mulai dalam 3 langkah</h2>
+          <ol>
+            <li>Pasang lewat APT atau unduh AppImage.</li>
+            <li>Tambahkan mesin atau impor ~/.ssh/config Anda.</li>
+            <li>Jalankan perintah batch dan jelajahi tab host.</li>
+          </ol>
+        </div>
 
         <h2 id="instalacao">Instalasi</h2>
         <h3>Repositori APT (disarankan)</h3>
         <p>
           Tambahkan kunci publik dan repositori bertanda tangan SaSHimi; kemudian instal dan perbarui dengan APT itu sendiri.
         </p>
-        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">APT</span>
+            <button type="button" class="copy-button" data-copy="Salin" data-copied="Tersalin!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Salin</span>
+            </button>
+          </div>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
@@ -131,17 +157,35 @@ echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://heng
 sudo apt update
 sudo apt install sashimi
 sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        </div>
         <p>
           Repositori ditandatangani dengan kunci SaSHimi Arsip, sidik jari <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>.
         </p>
 
         <h3>Unduh langsung</h3>
         <p>Unduh <code>.deb</code> atau AppImage dari halaman Rilis.</p>
-        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">.deb / AppImage</span>
+            <button type="button" class="copy-button" data-copy="Salin" data-copied="Tersalin!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Salin</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
 
 chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
 ./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        </div>
         <p>Persyaratan: Linux dengan WebKitGTK 4.1 (.deb menyelesaikan dependensi) dan <code>openssh-client</code>.</p>
+
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <strong>Segera: distro Linux lainnya</strong>
+            <p>v1 fokus pada Debian dan Ubuntu (APT, .deb, AppImage). Fedora, Arch, openSUSE dan lainnya direncanakan; AppImage sudah jalan di mana ada WebKitGTK 4.1.</p>
+          </div>
+        </div>
 
         <h2 id="primeiro-host">Tuan rumah pertama</h2>
         <ol>
@@ -170,7 +214,16 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         <p>
           Pilih satu atau beberapa mesin, tulis perintah dan jalankan. Outputnya disiarkan langsung oleh host, dengan kode keluar, durasi dan pembatalan. Hingga 4 host berjalan secara paralel.
         </p>
-        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Exemplo</span>
+            <button type="button" class="copy-button" data-copy="Salin" data-copied="Tersalin!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Salin</span>
+            </button>
+          </div>
+          <pre><code>uptime &amp;&amp; df -h</code></pre>
+        </div>
         <p>Anda juga dapat memuat cuplikan tersimpan ke dalam kolom perintah.</p>
 
         <h2 id="usuarios">Pengguna dan sudo</h2>
@@ -183,7 +236,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           <li>Mencabut secara manual juga menghilangkan timer yang tertunda.</li>
         </ul>
         <div class="note">
-          Operasi istimewa menggunakan kata sandi sudo host, yang disimpan dalam keyring sistem (tab Ikhtisar → Sudo Credential). Itu tidak pernah masuk ke argv, database atau log.
+          <strong>Tip:</strong> Operasi istimewa menggunakan kata sandi sudo host, yang disimpan dalam keyring sistem (tab Ikhtisar → Sudo Credential). Itu tidak pernah masuk ke argv, database atau log.
         </div>
 
         <h2 id="agendamentos">Janji temu</h2>
@@ -191,7 +244,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           Di tab <strong>Jadwal</strong> Anda menjadwalkan perintah tertentu untuk dijalankan pada mesin. Pekerjaan dijalankan oleh systemd sebagai pengguna administrator host, dengan persistensi (jika mesin dimatikan, pekerjaan akan dijalankan saat dihidupkan). Anda dapat melihat log, menjalankannya sekarang dan membatalkan.
         </p>
         <div class="note">
-          Perintah terjadwal yang memerlukan hak istimewa hanya berfungsi dengan <code>sudo -n</code> (NOPASSWD), karena tidak ada interaksi untuk memasukkan kata sandi.
+          <strong>Tip:</strong> Perintah terjadwal yang memerlukan hak istimewa hanya berfungsi dengan <code>sudo -n</code> (NOPASSWD), karena tidak ada interaksi untuk memasukkan kata sandi.
         </div>
 
         <h2 id="chaves">kunci SSH</h2>
@@ -217,20 +270,32 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         </p>
 
         <h2 id="seguranca">Keamanan</h2>
-        <ul>
-          <li>Kata sandi (SSH dan Sudo) ada di keyring sistem, tidak pernah di SQLite.</li>
-          <li>Kunci host diperiksa (TOFU) dan ketidakcocokan memblokir koneksi.</li>
-          <li>Kata sandi Sudo dikirim melalui stdin dan diatur ulang dari memori setelah digunakan.</li>
-          <li>Operasi istimewa dicatat dalam audit lokal (Pengaturan → Audit).</li>
-          <li>Bank lokal ada di <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
-        </ul>
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <ul>
+            <li>Kata sandi (SSH dan Sudo) ada di keyring sistem, tidak pernah di SQLite.</li>
+            <li>Kunci host diperiksa (TOFU) dan ketidakcocokan memblokir koneksi.</li>
+            <li>Kata sandi Sudo dikirim melalui stdin dan diatur ulang dari memori setelah digunakan.</li>
+            <li>Operasi istimewa dicatat dalam audit lokal (Pengaturan → Audit).</li>
+            <li>Bank lokal ada di <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
+          </ul>
+        </div>
 
         <h2 id="fonte">Kompilasi dari sumber</h2>
-        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Fonte</span>
+            <button type="button" class="copy-button" data-copy="Salin" data-copied="Tersalin!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Salin</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
   libayatana-appindicator3-dev librsvg2-dev openssh-client
 npm install
 npm run tauri dev
 npm run tauri build</code></pre>
+        </div>
         <p>
           Kode di <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>. Kontribusi dipersilakan: baca <code>AGENTS.md</code> dan <code>docs/</code> terlebih dahulu.
         </p>
@@ -238,9 +303,70 @@ npm run tauri build</code></pre>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="../">Awal</a> ·
-      <a href="https://github.com/sponsors/hengueier">Mendukung</a>
+      <div class="footer-links">
+        <span>SaSHimi © 2026 Hengueier</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">PolyForm Noncommercial 1.0.0</a>
+        <span aria-hidden="true">·</span>
+        <a href="../">Awal</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://heflerdev.github.io" target="_blank" rel="noopener">Situs dev</a>
+        <span aria-hidden="true">·</span>
+        <a href="../#contato">Hubungi dev</a>
+      </div>
     </footer>
+    <script>
+(function(){
+  try{if(localStorage.getItem('sashimi:site-locale'))return;}catch(e){}
+  var map=JSON.parse(document.getElementById('locale-map').textContent);
+  var raw=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']);
+  for(var i=0;i<raw.length;i++){
+    var lang=String(raw[i]).toLowerCase().replace(/_/g,'-');
+    var candidates=[lang,lang.split('-')[0]];
+    for(var j=0;j<candidates.length;j++){
+      if(Object.prototype.hasOwnProperty.call(map,candidates[j])){
+        if(map[candidates[j]])location.replace(map[candidates[j]]);
+        return;
+      }
+    }
+  }
+})();
+(function(){
+  var buttons=document.querySelectorAll('.copy-button');
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){
+      var block=button.closest('.code-block');
+      var code=block?block.querySelector('code'):null;
+      if(!code)return;
+      var text=code.textContent;
+      function done(){
+        button.classList.add('copied');
+        button.querySelector('span').textContent=button.dataset.copied;
+        setTimeout(function(){
+          button.classList.remove('copied');
+          button.querySelector('span').textContent=button.dataset.copy;
+        },1800);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done);});
+      }else{
+        fallbackCopy(text,done);
+      }
+    });
+  });
+  function fallbackCopy(text,done){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(area);
+  }
+})();
+
+</script>
   </body>
 </html>

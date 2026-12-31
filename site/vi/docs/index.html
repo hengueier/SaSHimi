@@ -7,6 +7,7 @@
     <meta name="description" content="SaSHimi hướng dẫn sử dụng: Kho lưu trữ SSH, trình chạy, sudo, lịch trình, khóa, đoạn mã và SFTP." />
     <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="../../assets/style.css" />
+    <script type="application/json" id="locale-map">{"pt-br":"../../docs/","pt-pt":"../../pt-PT/docs/","en":"../../en/docs/","es-es":"../../es-ES/docs/","es-mx":"../../es-MX/docs/","es-ar":"../../es-AR/docs/","es-co":"../../es-CO/docs/","es-cl":"../../es-CL/docs/","es-419":"../../es-419/docs/","fr":"../../fr/docs/","de":"../../de/docs/","it":"../../it/docs/","nl":"../../nl/docs/","ru":"../../ru/docs/","uk":"../../uk/docs/","pl":"../../pl/docs/","cs":"../../cs/docs/","ro":"../../ro/docs/","el":"../../el/docs/","hu":"../../hu/docs/","sv":"../../sv/docs/","tr":"../../tr/docs/","ar":"../../ar/docs/","he":"../../he/docs/","fa":"../../fa/docs/","ur":"../../ur/docs/","zh-cn":"../../zh-CN/docs/","zh-tw":"../../zh-TW/docs/","ja":"../../ja/docs/","ko":"../../ko/docs/","hi":"../../hi/docs/","th":"../../th/docs/","id":"../../id/docs/","vi":"","pt":"../../docs/","zh-hans":"../../zh-CN/docs/","zh-hant":"../../zh-TW/docs/","zh":"../../zh-CN/docs/","es":"../../es-ES/docs/"}</script>
     <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
     <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
     <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
@@ -45,7 +46,7 @@
     <link rel="canonical" href="https://hengueier.github.io/sashimi/vi/docs/" />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar docs-topbar">
       <a class="brand" href="../">
         <img src="../../assets/sashimi-mark.svg" alt="" />
         SaSHimi
@@ -53,10 +54,11 @@
       <nav>
         <a href="../">Bắt đầu</a>
         <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="../#contato">Liên hệ dev</a>
         <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">Ủng hộ</a>
         <label class="lang-switcher">
           <span class="visually-hidden">Ngôn ngữ</span>
-          <select aria-label="Ngôn ngữ" onchange="location.href=this.value">
+          <select aria-label="Ngôn ngữ" onchange="try{localStorage.setItem('sashimi:site-locale',this.value)}catch(e){};location.href=this.value">
             <option value="../../docs/">Português (Brasil)</option>
             <option value="../../pt-PT/docs/">Português (Portugal)</option>
             <option value="../../en/docs/">English</option>
@@ -99,6 +101,7 @@
     <main class="docs-layout">
       <nav class="docs-nav" aria-label="Phần tài liệu">
         <strong>Tài liệu</strong>
+        <a href="#boas-vindas">Chào mừng lên tàu</a>
         <a href="#instalacao">Cài đặt</a>
         <a href="#primeiro-host">Máy chủ đầu tiên</a>
         <a href="#ssh-config">Nhập ~/.ssh/config</a>
@@ -113,17 +116,40 @@
       </nav>
 
       <article class="prose">
-        <h1>Tài liệu</h1>
+        <div class="welcome-card" id="boas-vindas">
+          <img src="../../assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h1>Chào mừng lên tàu</h1>
+            <p>Hướng dẫn này đi thẳng vào vấn đề: chỉ vài phút để thêm host đầu tiên và quản lý mọi thứ tại đây.</p>
+          </div>
+        </div>
         <p>
           SaSHimi là bảng điều khiển máy tính để bàn Linux để quản trị các máy dựa trên Debian thông qua SSH. Trang này bao gồm dòng chảy hàng ngày; sự đóng góp và quy ước nội bộ có trong <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a> của kho lưu trữ.
         </p>
+
+        <div class="quickstart">
+          <h2>Bắt đầu trong 3 bước</h2>
+          <ol>
+            <li>Cài qua APT hoặc tải AppImage.</li>
+            <li>Thêm một máy hoặc nhập ~/.ssh/config.</li>
+            <li>Chạy lệnh hàng loạt và khám phá các tab của host.</li>
+          </ol>
+        </div>
 
         <h2 id="instalacao">Cài đặt</h2>
         <h3>Kho lưu trữ APT (được khuyến nghị)</h3>
         <p>
           Thêm khóa chung và kho lưu trữ đã ký của SaSHimi; sau đó cài đặt và cập nhật bằng chính APT.
         </p>
-        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">APT</span>
+            <button type="button" class="copy-button" data-copy="Sao chép" data-copied="Đã sao chép!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Sao chép</span>
+            </button>
+          </div>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
@@ -131,17 +157,35 @@ echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://heng
 sudo apt update
 sudo apt install sashimi
 sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        </div>
         <p>
           Kho lưu trữ được ký bằng khóa SaSHimi Lưu trữ, dấu vân tay <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>.
         </p>
 
         <h3>Tải xuống trực tiếp</h3>
         <p>Tải xuống <code>.deb</code> hoặc AppImage từ trang Phát hành.</p>
-        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">.deb / AppImage</span>
+            <button type="button" class="copy-button" data-copy="Sao chép" data-copied="Đã sao chép!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Sao chép</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
 
 chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
 ./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        </div>
         <p>Yêu cầu: Linux với WebKitGTK 4.1 (tệp .deb giải quyết các phần phụ thuộc) và <code>openssh-client</code>.</p>
+
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <strong>Sắp ra mắt: các bản phân phối Linux khác</strong>
+            <p>v1 tập trung vào Debian và Ubuntu (APT, .deb, AppImage). Fedora, Arch, openSUSE và các bản khác đang trong kế hoạch; AppImage đã chạy được nơi có WebKitGTK 4.1.</p>
+          </div>
+        </div>
 
         <h2 id="primeiro-host">Máy chủ đầu tiên</h2>
         <ol>
@@ -170,7 +214,16 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         <p>
           Chọn một hoặc nhiều máy, viết lệnh và thực hiện. Đầu ra được phát trực tiếp bởi máy chủ, có mã thoát, thời lượng và hủy. Tối đa 4 máy chủ chạy song song.
         </p>
-        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Exemplo</span>
+            <button type="button" class="copy-button" data-copy="Sao chép" data-copied="Đã sao chép!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Sao chép</span>
+            </button>
+          </div>
+          <pre><code>uptime &amp;&amp; df -h</code></pre>
+        </div>
         <p>Bạn cũng có thể tải đoạn mã đã lưu vào trường lệnh.</p>
 
         <h2 id="usuarios">Người dùng và sudo</h2>
@@ -183,7 +236,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           <li>Việc thu hồi thủ công cũng sẽ xóa bộ hẹn giờ đang chờ xử lý.</li>
         </ul>
         <div class="note">
-          Các hoạt động đặc quyền sử dụng mật khẩu sudo của máy chủ, được lưu trong khóa hệ thống (tab Tổng quan → Thông tin xác thực Sudo). Nó không bao giờ đi tới argv, cơ sở dữ liệu hoặc nhật ký.
+          <strong>Mẹo:</strong> Các hoạt động đặc quyền sử dụng mật khẩu sudo của máy chủ, được lưu trong khóa hệ thống (tab Tổng quan → Thông tin xác thực Sudo). Nó không bao giờ đi tới argv, cơ sở dữ liệu hoặc nhật ký.
         </div>
 
         <h2 id="agendamentos">Cuộc hẹn</h2>
@@ -191,7 +244,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           Trong tab <strong>Lịch biểu</strong>, bạn lập lịch cho một lệnh cụ thể để chạy trên máy. Công việc được systemd thực hiện với tư cách là người dùng quản trị viên của máy chủ, với tính liên tục (nếu máy đã tắt, nó sẽ chạy khi bật). Bạn có thể xem nhật ký, chạy ngay và hủy.
         </p>
         <div class="note">
-          Các lệnh được lập lịch yêu cầu đặc quyền chỉ hoạt động với <code>sudo -n</code> (NOPASSWD), vì không có tương tác để nhập mật khẩu.
+          <strong>Mẹo:</strong> Các lệnh được lập lịch yêu cầu đặc quyền chỉ hoạt động với <code>sudo -n</code> (NOPASSWD), vì không có tương tác để nhập mật khẩu.
         </div>
 
         <h2 id="chaves">Khóa SSH</h2>
@@ -217,20 +270,32 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         </p>
 
         <h2 id="seguranca">Bảo vệ</h2>
-        <ul>
-          <li>Mật khẩu (SSH và sudo) nằm trong khóa hệ thống, không bao giờ có trong SQLite.</li>
-          <li>Khóa máy chủ được kiểm tra (TOFU) và khóa không khớp sẽ chặn kết nối.</li>
-          <li>Mật khẩu Sudo được gửi qua stdin và được đặt lại từ bộ nhớ sau khi sử dụng.</li>
-          <li>Các hoạt động đặc quyền được ghi lại trong quá trình kiểm tra cục bộ (Cài đặt → Kiểm tra).</li>
-          <li>Ngân hàng địa phương ở <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
-        </ul>
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <ul>
+            <li>Mật khẩu (SSH và sudo) nằm trong khóa hệ thống, không bao giờ có trong SQLite.</li>
+            <li>Khóa máy chủ được kiểm tra (TOFU) và khóa không khớp sẽ chặn kết nối.</li>
+            <li>Mật khẩu Sudo được gửi qua stdin và được đặt lại từ bộ nhớ sau khi sử dụng.</li>
+            <li>Các hoạt động đặc quyền được ghi lại trong quá trình kiểm tra cục bộ (Cài đặt → Kiểm tra).</li>
+            <li>Ngân hàng địa phương ở <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
+          </ul>
+        </div>
 
         <h2 id="fonte">Biên dịch từ nguồn</h2>
-        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Fonte</span>
+            <button type="button" class="copy-button" data-copy="Sao chép" data-copied="Đã sao chép!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">Sao chép</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
   libayatana-appindicator3-dev librsvg2-dev openssh-client
 npm install
 npm run tauri dev
 npm run tauri build</code></pre>
+        </div>
         <p>
           Mã tại <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>. Những đóng góp đều được chào đón: hãy đọc <code>AGENTS.md</code> và <code>docs/</code> trước.
         </p>
@@ -238,9 +303,70 @@ npm run tauri build</code></pre>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="../">Bắt đầu</a> ·
-      <a href="https://github.com/sponsors/hengueier">Ủng hộ</a>
+      <div class="footer-links">
+        <span>SaSHimi © 2026 Hengueier</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">PolyForm Noncommercial 1.0.0</a>
+        <span aria-hidden="true">·</span>
+        <a href="../">Bắt đầu</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://heflerdev.github.io" target="_blank" rel="noopener">Trang dev</a>
+        <span aria-hidden="true">·</span>
+        <a href="../#contato">Liên hệ dev</a>
+      </div>
     </footer>
+    <script>
+(function(){
+  try{if(localStorage.getItem('sashimi:site-locale'))return;}catch(e){}
+  var map=JSON.parse(document.getElementById('locale-map').textContent);
+  var raw=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']);
+  for(var i=0;i<raw.length;i++){
+    var lang=String(raw[i]).toLowerCase().replace(/_/g,'-');
+    var candidates=[lang,lang.split('-')[0]];
+    for(var j=0;j<candidates.length;j++){
+      if(Object.prototype.hasOwnProperty.call(map,candidates[j])){
+        if(map[candidates[j]])location.replace(map[candidates[j]]);
+        return;
+      }
+    }
+  }
+})();
+(function(){
+  var buttons=document.querySelectorAll('.copy-button');
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){
+      var block=button.closest('.code-block');
+      var code=block?block.querySelector('code'):null;
+      if(!code)return;
+      var text=code.textContent;
+      function done(){
+        button.classList.add('copied');
+        button.querySelector('span').textContent=button.dataset.copied;
+        setTimeout(function(){
+          button.classList.remove('copied');
+          button.querySelector('span').textContent=button.dataset.copy;
+        },1800);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done);});
+      }else{
+        fallbackCopy(text,done);
+      }
+    });
+  });
+  function fallbackCopy(text,done){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(area);
+  }
+})();
+
+</script>
   </body>
 </html>

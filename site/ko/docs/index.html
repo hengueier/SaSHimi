@@ -7,6 +7,7 @@
     <meta name="description" content="SaSHimi 사용 가이드: SSH 인벤토리, 실행기, sudo, 일정, 키, 스니펫 및 SFTP." />
     <link rel="icon" type="image/svg+xml" href="../../assets/sashimi-mark.svg" />
     <link rel="stylesheet" href="../../assets/style.css" />
+    <script type="application/json" id="locale-map">{"pt-br":"../../docs/","pt-pt":"../../pt-PT/docs/","en":"../../en/docs/","es-es":"../../es-ES/docs/","es-mx":"../../es-MX/docs/","es-ar":"../../es-AR/docs/","es-co":"../../es-CO/docs/","es-cl":"../../es-CL/docs/","es-419":"../../es-419/docs/","fr":"../../fr/docs/","de":"../../de/docs/","it":"../../it/docs/","nl":"../../nl/docs/","ru":"../../ru/docs/","uk":"../../uk/docs/","pl":"../../pl/docs/","cs":"../../cs/docs/","ro":"../../ro/docs/","el":"../../el/docs/","hu":"../../hu/docs/","sv":"../../sv/docs/","tr":"../../tr/docs/","ar":"../../ar/docs/","he":"../../he/docs/","fa":"../../fa/docs/","ur":"../../ur/docs/","zh-cn":"../../zh-CN/docs/","zh-tw":"../../zh-TW/docs/","ja":"../../ja/docs/","ko":"","hi":"../../hi/docs/","th":"../../th/docs/","id":"../../id/docs/","vi":"../../vi/docs/","pt":"../../docs/","zh-hans":"../../zh-CN/docs/","zh-hant":"../../zh-TW/docs/","zh":"../../zh-CN/docs/","es":"../../es-ES/docs/"}</script>
     <link rel="alternate" hreflang="pt-BR" href="https://hengueier.github.io/sashimi/docs/" />
     <link rel="alternate" hreflang="pt-PT" href="https://hengueier.github.io/sashimi/pt-PT/docs/" />
     <link rel="alternate" hreflang="en" href="https://hengueier.github.io/sashimi/en/docs/" />
@@ -45,7 +46,7 @@
     <link rel="canonical" href="https://hengueier.github.io/sashimi/ko/docs/" />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar docs-topbar">
       <a class="brand" href="../">
         <img src="../../assets/sashimi-mark.svg" alt="" />
         SaSHimi
@@ -53,10 +54,11 @@
       <nav>
         <a href="../">시작</a>
         <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="../#contato">개발자에게 문의</a>
         <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">지원하다</a>
         <label class="lang-switcher">
           <span class="visually-hidden">언어</span>
-          <select aria-label="언어" onchange="location.href=this.value">
+          <select aria-label="언어" onchange="try{localStorage.setItem('sashimi:site-locale',this.value)}catch(e){};location.href=this.value">
             <option value="../../docs/">Português (Brasil)</option>
             <option value="../../pt-PT/docs/">Português (Portugal)</option>
             <option value="../../en/docs/">English</option>
@@ -99,6 +101,7 @@
     <main class="docs-layout">
       <nav class="docs-nav" aria-label="문서 섹션">
         <strong>선적 서류 비치</strong>
+        <a href="#boas-vindas">환영합니다</a>
         <a href="#instalacao">설치</a>
         <a href="#primeiro-host">첫 번째 호스트</a>
         <a href="#ssh-config">~/.ssh/config 가져오기</a>
@@ -113,17 +116,40 @@
       </nav>
 
       <article class="prose">
-        <h1>선적 서류 비치</h1>
+        <div class="welcome-card" id="boas-vindas">
+          <img src="../../assets/sushi/sushi-happy.svg" alt="" aria-hidden="true" />
+          <div>
+            <h1>환영합니다</h1>
+            <p>이 가이드는 핵심만 담았습니다: 몇 분 안에 첫 호스트를 등록하고 여기서 모두 관리할 수 있습니다.</p>
+          </div>
+        </div>
         <p>
           SaSHimi은 SSH를 통해 Debian 기반 컴퓨터를 관리하기 위한 Linux 데스크톱 콘솔입니다. 이 페이지에서는 일상적인 흐름을 다룹니다. 기여 및 내부 규칙은 저장소의 <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs</a>에 있습니다.
         </p>
+
+        <div class="quickstart">
+          <h2>3단계로 시작</h2>
+          <ol>
+            <li>APT로 설치하거나 AppImage를 다운로드하세요.</li>
+            <li>머신을 추가하거나 ~/.ssh/config를 가져오세요.</li>
+            <li>일괄 명령을 실행하고 호스트 탭을 살펴보세요.</li>
+          </ol>
+        </div>
 
         <h2 id="instalacao">설치</h2>
         <h3>APT 저장소(권장)</h3>
         <p>
           SaSHimi의 공개 키와 서명된 저장소를 추가합니다. 그런 다음 APT 자체를 설치하고 업데이트합니다.
         </p>
-        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">APT</span>
+            <button type="button" class="copy-button" data-copy="복사" data-copied="복사됨!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">복사</span>
+            </button>
+          </div>
+          <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
   | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg &gt;/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
@@ -131,17 +157,35 @@ echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://heng
 sudo apt update
 sudo apt install sashimi
 sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        </div>
         <p>
           키 SaSHimi 아카이브, 지문 <code>1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6</code>로 서명된 저장소.
         </p>
 
         <h3>직접 다운로드</h3>
         <p>릴리스 페이지에서 <code>.deb</code> 또는 AppImage를 다운로드하세요.</p>
-        <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">.deb / AppImage</span>
+            <button type="button" class="copy-button" data-copy="복사" data-copied="복사됨!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">복사</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install ./SaSHimi_&lt;versão&gt;_amd64.deb
 
 chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
 ./SaSHimi_&lt;versão&gt;_amd64.AppImage</code></pre>
+        </div>
         <p>요구사항: WebKitGTK 4.1(.deb는 종속성을 해결함) 및 <code>openssh-client</code>이 설치된 Linux.</p>
+
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-party.svg" alt="" aria-hidden="true" />
+          <div>
+            <strong>곧 지원: 다른 Linux 배포판</strong>
+            <p>v1은 Debian / Ubuntu(APT, .deb, AppImage)에 집중합니다. Fedora, Arch, openSUSE 등이 계획되어 있으며 WebKitGTK 4.1이 있으면 AppImage가 동작합니다.</p>
+          </div>
+        </div>
 
         <h2 id="primeiro-host">첫 번째 호스트</h2>
         <ol>
@@ -170,7 +214,16 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         <p>
           하나 또는 여러 머신을 선택하고 명령을 작성하고 실행합니다. 출력은 종료 코드, 기간 및 취소와 함께 호스트에 의해 실시간으로 방송됩니다. 최대 4개의 호스트가 병렬로 실행됩니다.
         </p>
-        <pre><code>uptime &amp;&amp; df -h</code></pre>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Exemplo</span>
+            <button type="button" class="copy-button" data-copy="복사" data-copied="복사됨!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">복사</span>
+            </button>
+          </div>
+          <pre><code>uptime &amp;&amp; df -h</code></pre>
+        </div>
         <p>저장된 조각을 명령 필드에 로드할 수도 있습니다.</p>
 
         <h2 id="usuarios">사용자 및 sudo</h2>
@@ -183,7 +236,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           <li>수동으로 취소하면 대기 중인 타이머도 제거됩니다.</li>
         </ul>
         <div class="note">
-          권한 있는 작업은 시스템 키링(개요 탭 → Sudo 자격 증명)에 저장된 호스트의 sudo 비밀번호를 사용합니다. argv, 데이터베이스 또는 로그로 이동하지 않습니다.
+          <strong>팁:</strong> 권한 있는 작업은 시스템 키링(개요 탭 → Sudo 자격 증명)에 저장된 호스트의 sudo 비밀번호를 사용합니다. argv, 데이터베이스 또는 로그로 이동하지 않습니다.
         </div>
 
         <h2 id="agendamentos">설비</h2>
@@ -191,7 +244,7 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
           <strong>일정</strong> 탭에서는 컴퓨터에서 실행할 특정 명령을 예약합니다. 작업은 지속성을 가지고 호스트의 관리자로 systemd에 의해 실행됩니다(머신이 꺼진 경우 켜질 때 실행됩니다). 로그를 보고 지금 실행하고 취소할 수 있습니다.
         </p>
         <div class="note">
-          권한이 필요한 예약된 명령은 암호를 입력하는 상호 작용이 없기 때문에 <code>sudo -n</code> (NOPASSWD)에서만 작동합니다.
+          <strong>팁:</strong> 권한이 필요한 예약된 명령은 암호를 입력하는 상호 작용이 없기 때문에 <code>sudo -n</code> (NOPASSWD)에서만 작동합니다.
         </div>
 
         <h2 id="chaves">SSH 키</h2>
@@ -217,20 +270,32 @@ chmod +x SaSHimi_&lt;versão&gt;_amd64.AppImage
         </p>
 
         <h2 id="seguranca">보안</h2>
-        <ul>
-          <li>비밀번호(SSH 및 sudo)는 시스템 키링에 있으며 SQLite에는 없습니다.</li>
-          <li>호스트 키가 확인되고(TOFU) 불일치로 인해 연결이 차단됩니다.</li>
-          <li>Sudo 비밀번호는 stdin을 통해 전송되며 사용 후 메모리에서 재설정됩니다.</li>
-          <li>권한 있는 작업은 로컬 감사(설정 → 감사)에 기록됩니다.</li>
-          <li>현지 은행은 <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>에 있습니다.</li>
-        </ul>
+        <div class="note note-sushi">
+          <img src="../../assets/sushi/sushi-wink.svg" alt="" aria-hidden="true" />
+          <ul>
+            <li>비밀번호(SSH 및 sudo)는 시스템 키링에 있으며 SQLite에는 없습니다.</li>
+            <li>호스트 키가 확인되고(TOFU) 불일치로 인해 연결이 차단됩니다.</li>
+            <li>Sudo 비밀번호는 stdin을 통해 전송되며 사용 후 메모리에서 재설정됩니다.</li>
+            <li>권한 있는 작업은 로컬 감사(설정 → 감사)에 기록됩니다.</li>
+            <li>현지 은행은 <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>에 있습니다.</li>
+          </ul>
+        </div>
 
         <h2 id="fonte">소스에서 컴파일</h2>
-        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-head-label">Fonte</span>
+            <button type="button" class="copy-button" data-copy="복사" data-copied="복사됨!">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span aria-live="polite">복사</span>
+            </button>
+          </div>
+          <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
   libayatana-appindicator3-dev librsvg2-dev openssh-client
 npm install
 npm run tauri dev
 npm run tauri build</code></pre>
+        </div>
         <p>
           <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>에서 코드를 작성하세요. 기여를 환영합니다. <code>AGENTS.md</code> 및 <code>docs/</code>을 먼저 읽어보세요.
         </p>
@@ -238,9 +303,70 @@ npm run tauri build</code></pre>
     </main>
 
     <footer>
-      SaSHimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
-      <a href="../">시작</a> ·
-      <a href="https://github.com/sponsors/hengueier">지원하다</a>
+      <div class="footer-links">
+        <span>SaSHimi © 2026 Hengueier</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">PolyForm Noncommercial 1.0.0</a>
+        <span aria-hidden="true">·</span>
+        <a href="../">시작</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://heflerdev.github.io" target="_blank" rel="noopener">개발자 사이트</a>
+        <span aria-hidden="true">·</span>
+        <a href="../#contato">개발자에게 문의</a>
+      </div>
     </footer>
+    <script>
+(function(){
+  try{if(localStorage.getItem('sashimi:site-locale'))return;}catch(e){}
+  var map=JSON.parse(document.getElementById('locale-map').textContent);
+  var raw=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']);
+  for(var i=0;i<raw.length;i++){
+    var lang=String(raw[i]).toLowerCase().replace(/_/g,'-');
+    var candidates=[lang,lang.split('-')[0]];
+    for(var j=0;j<candidates.length;j++){
+      if(Object.prototype.hasOwnProperty.call(map,candidates[j])){
+        if(map[candidates[j]])location.replace(map[candidates[j]]);
+        return;
+      }
+    }
+  }
+})();
+(function(){
+  var buttons=document.querySelectorAll('.copy-button');
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){
+      var block=button.closest('.code-block');
+      var code=block?block.querySelector('code'):null;
+      if(!code)return;
+      var text=code.textContent;
+      function done(){
+        button.classList.add('copied');
+        button.querySelector('span').textContent=button.dataset.copied;
+        setTimeout(function(){
+          button.classList.remove('copied');
+          button.querySelector('span').textContent=button.dataset.copy;
+        },1800);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done);});
+      }else{
+        fallbackCopy(text,done);
+      }
+    });
+  });
+  function fallbackCopy(text,done){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(area);
+  }
+})();
+
+</script>
   </body>
 </html>
